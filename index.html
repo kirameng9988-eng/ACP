@@ -8,46 +8,48 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
-  <div class="app-wrapper">
-    <!-- Sidebar - 由 sidebar.js 动态渲染 -->
-    <aside class="app-sidebar" id="app-sidebar">
-      <div class="sidebar-logo">
-        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
-        <span class="sidebar-logo-text">AI能力开放平台</span>
+  <!-- 顶部导航栏 -->
+  <header class="top-header">
+    <div class="top-header-logo">
+      <div class="top-header-logo-icon">
+        <i class="fa-solid fa-brain"></i>
       </div>
+      <span class="top-header-logo-text">AI能力开放平台</span>
+    </div>
+    <div class="top-header-actions">
+      <button class="header-action-btn" title="消息中心">
+        <i class="fa-regular fa-bell"></i>
+      </button>
+      <button class="header-action-btn" title="帮助中心">
+        <i class="fa-regular fa-circle-question"></i>
+      </button>
+      <div class="header-user">
+        <div class="header-avatar">管</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主容器 -->
+  <div class="app-container">
+    <!-- 左侧功能菜单 -->
+    <aside class="app-sidebar" id="app-sidebar">
       <nav class="sidebar-nav" id="sidebar-nav">
-        <!-- 菜单由 sidebar.js 动态生成 -->
+        <!-- 由 sidebar.js 动态渲染 -->
       </nav>
     </aside>
 
-    <!-- Main - iframe 内容区 -->
+    <!-- 主内容区 -->
     <main class="app-main">
-      <header class="app-header">
-        <div class="header-left">
-          <span class="header-breadcrumb" id="header-breadcrumb">
-            <span>AI能力开放平台</span>
-            <span class="separator">/</span>
-            <span class="current" id="breadcrumb-current">运营总览</span>
-          </span>
-        </div>
-        <div class="header-right">
-          <div class="header-user">
-            <div class="header-avatar">管</div>
-            <span class="header-username">管理员</span>
-            <div class="header-dropdown">
-              <div class="header-dropdown-item">个人中心</div>
-              <div class="header-dropdown-divider"></div>
-              <div class="header-dropdown-item">退出登录</div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <!-- 面包屑 -->
+      <div class="content-breadcrumb" id="content-breadcrumb">
+        <span>运营总览</span>
+      </div>
 
       <!-- iframe 内容区域 -->
-      <div class="app-content app-content-iframe">
+      <div class="app-content-iframe">
         <iframe
-          name="content-frame"
           id="content-frame"
+          name="content-frame"
           src="dashboard.html"
           frameborder="0"
           scrolling="yes"

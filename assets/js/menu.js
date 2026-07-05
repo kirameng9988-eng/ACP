@@ -126,8 +126,8 @@ window.MENU_CONFIG = {
       ]
     },
     {
-      // 系统管理
-      title: '系统管理',
+      // 系统配置
+      title: '系统配置',
       items: [
         {
           name: '用户管理',

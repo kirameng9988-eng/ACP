@@ -12,7 +12,7 @@
   --color-primary-dark: #1E1B4B;         /* Primary dark */
 
   /* === Semantic Colors === */
-  --color-success: #10B981;              /* Emerald - success */
+  --color-success: #108981;              /* Emerald - success */
   --color-success-light: #ECFDF5;
   --color-success-dark: #059669;
 
@@ -46,16 +46,17 @@
   --color-surface: #FFFFFF;              /* Card, panel surface */
   --color-surface-elevated: #FFFFFF;     /* Elevated surface */
 
-  /* === Sidebar === */
+  /* === Sidebar (Light Theme) === */
   --sidebar-width: 240px;
-  --sidebar-bg: #1E293B;                 /* Slate 800 */
-  --sidebar-text: #CBD5E1;
-  --sidebar-text-muted: #94A3B8;
-  --sidebar-item-hover: #334155;
-  --sidebar-item-active: #818CF8;        /* Indigo 400 */
-  --sidebar-item-active-bg: rgba(79, 70, 229, 0.15);
-  --sidebar-group-title: #64748B;
-  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-bg: #FFFFFF;                 /* White background */
+  --sidebar-text: #1F2937;               /* Dark text */
+  --sidebar-text-muted: #687280;        /* Secondary text */
+  --sidebar-item-hover: #F3F4F6;         /* Light gray hover */
+  --sidebar-item-active: #4F46E5;        /* Primary blue */
+  --sidebar-item-active-bg: #EEF2FF;     /* Light primary bg */
+  --sidebar-group-title: #1F2937;        /* Bold dark text */
+  --sidebar-border: #E5E7EB;             /* Light border */
+  --sidebar-secondary-item-bg: #F9FAFB;  /* Secondary item bg */
 
   /* === Header === */
   --header-height: 60px;

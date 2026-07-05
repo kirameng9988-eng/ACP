@@ -1,13 +1,13 @@
 /* =====================================================
    AI Capability Open Platform - Sidebar Controller
-   统一Sidebar渲染 + iframe联动高亮
+   左侧菜单渲染 + 展开/折叠 + iframe联动
    ===================================================== */
 
-// 当前高亮的菜单项
-let currentActiveItem = null;
+// 存储折叠状态
+const collapsedGroups = new Set();
 
 /**
- * 从 menu.js 配置动态渲染侧边栏
+ * 渲染侧边栏菜单
  */
 function renderSidebar() {
   const nav = document.getElementById('sidebar-nav');
@@ -15,57 +15,155 @@ function renderSidebar() {
 
   let html = '';
 
-  MENU_CONFIG.groups.forEach(group => {
-    // 分组标题（如有）
-    if (group.title) {
-      html += `<div class="sidebar-group-title">${escapeHtml(group.title)}</div>`;
-    }
+  window.MENU_CONFIG.groups.forEach((group, groupIndex) => {
+    const hasSubItems = group.items && group.items.length > 1;
+    const groupId = `group-${groupIndex}`;
 
-    // 分组容器
-    html += '<div class="sidebar-group">';
+    if (hasSubItems) {
+      // 有二级菜单：渲染为可折叠分组
+      const isExpanded = !collapsedGroups.has(groupId);
+      const activeIndex = findActiveItemIndex(group);
 
-    // 菜单项
-    group.items.forEach(item => {
-      const activeClass = isItemActive(item.url) ? 'active' : '';
       html += `
-        <a href="${escapeHtml(item.url)}"
-           class="sidebar-item ${activeClass}"
-           data-url="${escapeHtml(item.url)}"
-           target="${escapeHtml(item.target || '_self')}">
-          <span class="sidebar-item-icon">
-            <i class="fa-solid ${escapeHtml(item.icon)}"></i>
-          </span>
-          ${escapeHtml(item.name)}
-        </a>
+        <div class="sidebar-group ${isExpanded ? 'expanded' : ''}" data-group-id="${groupId}">
+          <div class="sidebar-group-header ${activeIndex >= 0 ? 'active' : ''}" data-group-index="${groupIndex}">
+            <div class="sidebar-group-left">
+              <span class="sidebar-group-icon">
+                <i class="fa-solid ${group.items[0].icon || 'fa-folder'}"></i>
+              </span>
+              <span>${escapeHtml(group.title || group.items[0].name)}</span>
+            </div>
+            <span class="sidebar-group-arrow">
+              <i class="fa-solid fa-chevron-down"></i>
+            </span>
+          </div>
+          <div class="sidebar-group-items">
+            ${group.items.map((item, itemIndex) => {
+              const isActive = isItemActive(item.url);
+              return `
+                <a href="${escapeHtml(item.url)}"
+                   target="${item.target || 'content-frame'}"
+                   class="sidebar-item-secondary ${isActive ? 'active' : ''}"
+                   data-group-index="${groupIndex}"
+                   data-item-index="${itemIndex}">
+                  ${escapeHtml(item.name)}
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
       `;
-    });
-
-    html += '</div>';
+    } else {
+      // 单项菜单（如运营总览）
+      const item = group.items[0];
+      const isActive = isItemActive(item.url);
+      html += `
+        <div class="sidebar-group">
+          <a href="${escapeHtml(item.url)}"
+             target="${item.target || 'content-frame'}"
+             class="sidebar-item-single ${isActive ? 'active' : ''}">
+            <span class="sidebar-group-icon">
+              <i class="fa-solid ${item.icon || 'fa-chart-pie'}"></i>
+            </span>
+            <span>${escapeHtml(item.name)}</span>
+          </a>
+        </div>
+      `;
+    }
   });
 
   nav.innerHTML = html;
 
-  // 绑定点击事件
-  nav.querySelectorAll('.sidebar-item').forEach(item => {
-    item.addEventListener('click', handleMenuClick);
-  });
-
-  // 初始化高亮
-  updateActiveMenu();
+  // 绑定事件
+  bindSidebarEvents();
+  updateBreadcrumb();
 }
 
 /**
- * 判断菜单项是否应该高亮
+ * 绑定侧边栏事件
+ */
+function bindSidebarEvents() {
+  const nav = document.getElementById('sidebar-nav');
+
+  // 绑定分组头部点击（展开/折叠）
+  nav.querySelectorAll('.sidebar-group-header').forEach(header => {
+    header.addEventListener('click', handleGroupClick);
+  });
+
+  // 绑定二级菜单项点击
+  nav.querySelectorAll('.sidebar-item-secondary').forEach(item => {
+    item.addEventListener('click', handleItemClick);
+  });
+
+  // 绑定单项菜单点击
+  nav.querySelectorAll('.sidebar-item-single').forEach(item => {
+    item.addEventListener('click', handleItemClick);
+  });
+}
+
+/**
+ * 处理分组头部点击（展开/折叠）
+ */
+function handleGroupClick(e) {
+  const header = e.currentTarget;
+  const group = header.closest('.sidebar-group');
+  const groupId = group.dataset.groupId;
+
+  // 切换折叠状态
+  if (collapsedGroups.has(groupId)) {
+    collapsedGroups.delete(groupId);
+    group.classList.add('expanded');
+  } else {
+    collapsedGroups.add(groupId);
+    group.classList.remove('expanded');
+  }
+}
+
+/**
+ * 处理菜单项点击
+ */
+function handleItemClick(e) {
+  // 更新高亮状态
+  updateActiveState(e.currentTarget);
+}
+
+/**
+ * 更新当前高亮状态
+ */
+function updateActiveState(activeItem) {
+  const nav = document.getElementById('sidebar-nav');
+
+  // 移除所有高亮
+  nav.querySelectorAll('.active').forEach(item => {
+    item.classList.remove('active');
+  });
+
+  // 设置新高亮
+  activeItem.classList.add('active');
+
+  // 同时高亮父级分组头部
+  const group = activeItem.closest('.sidebar-group');
+  if (group) {
+    const header = group.querySelector('.sidebar-group-header');
+    if (header) {
+      header.classList.add('active');
+    }
+  }
+
+  // 更新面包屑
+  updateBreadcrumb();
+}
+
+/**
+ * 判断菜单项是否高亮
  */
 function isItemActive(url) {
-  // 优先从 iframe 获取当前页面
   const iframe = document.getElementById('content-frame');
   if (iframe && iframe.src) {
     const iframePath = iframe.src.split('/').pop();
     const itemPath = url.split('/').pop();
     return iframePath === itemPath;
   }
-  // 降级：从当前窗口 URL 判断（支持独立页面访问）
   const currentPath = window.location.pathname;
   const currentFile = currentPath.split('/').pop() || 'index.html';
   const itemFile = url.split('/').pop();
@@ -73,86 +171,55 @@ function isItemActive(url) {
 }
 
 /**
- * 菜单点击处理
+ * 查找当前活动项的索引
  */
-function handleMenuClick(e) {
-  const item = e.currentTarget;
-  const url = item.getAttribute('href');
-  const target = item.getAttribute('target');
-
-  // 更新高亮
-  updateActiveMenu(item);
-
-  // 如果是 iframe 内导航，不阻止默认行为
-  // 如果 target 是 content-frame，浏览器会自动处理
-}
-
-/**
- * 更新当前高亮菜单
- */
-function updateActiveMenu(activeItem) {
-  const nav = document.getElementById('sidebar-nav');
-  if (!nav) return;
-
-  // 移除所有高亮
-  nav.querySelectorAll('.sidebar-item').forEach(item => {
-    item.classList.remove('active');
-  });
-
-  // 设置新高亮
-  const itemToActivate = activeItem || findActiveItem();
-  if (itemToActivate) {
-    itemToActivate.classList.add('active');
-    currentActiveItem = itemToActivate;
-
-    // 更新面包屑
-    updateBreadcrumb(itemToActivate);
-  }
-}
-
-/**
- * 查找当前应该高亮的菜单项
- */
-function findActiveItem() {
+function findActiveItemIndex(group) {
+  if (!group.items) return -1;
   const iframe = document.getElementById('content-frame');
-  let currentFile = 'dashboard.html'; // 默认
-
+  let currentFile = 'dashboard.html';
   if (iframe && iframe.src) {
     currentFile = iframe.src.split('/').pop();
   }
-
-  const nav = document.getElementById('sidebar-nav');
-  if (!nav) return null;
-
-  // 精确匹配
-  let match = nav.querySelector(`.sidebar-item[data-url="${currentFile}"]`);
-
-  // 如果没找到，尝试模糊匹配（处理子目录路径）
-  if (!match) {
-    const currentUrl = iframe ? iframe.src : window.location.href;
-    nav.querySelectorAll('.sidebar-item').forEach(item => {
-      if (currentUrl.includes(item.getAttribute('data-url'))) {
-        match = item;
-      }
-    });
-  }
-
-  return match;
+  return group.items.findIndex(item => {
+    const itemFile = item.url.split('/').pop();
+    return itemFile === currentFile;
+  });
 }
 
 /**
  * 更新面包屑
  */
-function updateBreadcrumb(item) {
-  const breadcrumbCurrent = document.getElementById('breadcrumb-current');
-  if (!breadcrumbCurrent || !item) return;
+function updateBreadcrumb() {
+  const breadcrumb = document.getElementById('content-breadcrumb');
+  if (!breadcrumb) return;
 
-  const text = item.textContent.trim();
-  breadcrumbCurrent.textContent = text;
+  const activeItem = document.querySelector('.sidebar-item-secondary.active, .sidebar-item-single.active');
+  const activeGroup = document.querySelector('.sidebar-group-header.active');
+
+  let html = '<span>AI能力开放平台</span>';
+
+  if (activeGroup) {
+    const groupName = activeGroup.querySelector('span:last-child')?.textContent;
+    if (groupName && groupName !== '运营总览') {
+      html += '<span class="separator">/</span>';
+      html += `<span>${escapeHtml(groupName)}</span>`;
+    }
+  }
+
+  if (activeItem) {
+    const itemName = activeItem.textContent.trim();
+    html += '<span class="separator">/</span>';
+    html += `<span class="current">${escapeHtml(itemName)}</span>`;
+  } else {
+    html += '<span class="separator">/</span>';
+    html += '<span class="current">运营总览</span>';
+  }
+
+  breadcrumb.innerHTML = html;
 }
 
 /**
- * HTML转义（防止XSS）
+ * HTML转义
  */
 function escapeHtml(text) {
   const div = document.createElement('div');
@@ -161,27 +228,20 @@ function escapeHtml(text) {
 }
 
 /**
- * 监听 iframe 加载完成事件，更新高亮
+ * 设置iframe监听
  */
 function setupIframeListener() {
   const iframe = document.getElementById('content-frame');
   if (!iframe) return;
 
   iframe.addEventListener('load', () => {
-    updateActiveMenu();
+    renderSidebar(); // 重新渲染以更新高亮
   });
 
-  // 监听 iframe 发来的消息（跨域情况下不生效，但同源可以）
+  // 监听iframe消息
   window.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'menuHighlight') {
-      const { url } = e.data;
-      const nav = document.getElementById('sidebar-nav');
-      if (nav) {
-        const item = nav.querySelector(`.sidebar-item[data-url="${url}"]`);
-        if (item) {
-          updateActiveMenu(item);
-        }
-      }
+      renderSidebar();
     }
   });
 }
@@ -190,40 +250,10 @@ function setupIframeListener() {
  * 初始化侧边栏
  */
 function initSidebar() {
-  // 渲染菜单
   renderSidebar();
-
-  // 设置 iframe 监听
   setupIframeListener();
-
-  // 绑定 header 下拉菜单
-  initHeaderDropdown();
 }
 
-/**
- * Header 用户下拉菜单
- */
-function initHeaderDropdown() {
-  const userBlock = document.querySelector('.header-user');
-  if (!userBlock) return;
-
-  userBlock.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const dropdown = userBlock.querySelector('.header-dropdown');
-    if (dropdown) {
-      dropdown.classList.toggle('show');
-    }
-  });
-
-  document.addEventListener('click', () => {
-    const dropdown = document.querySelector('.header-dropdown');
-    if (dropdown) dropdown.classList.remove('show');
-  });
-}
-
-// 兼容独立页面模式
-if (typeof window !== 'undefined') {
-  window.initSidebar = initSidebar;
-  window.renderSidebar = renderSidebar;
-  window.updateActiveMenu = updateActiveMenu;
-}
+// 导出到window
+window.initSidebar = initSidebar;
+window.renderSidebar = renderSidebar;
