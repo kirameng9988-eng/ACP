@@ -1,0 +1,281 @@
+{
+  "overview": {
+    "slogan": "一次发布，多种开放方式，让 AI 能力快速接入业务系统。",
+    "kpis": {
+      "openCapabilities": { "value": 48, "change": 5, "trend": "up", "label": "开放能力数" },
+      "mcpServices": { "value": 12, "change": 2, "trend": "up", "label": "MCP服务" },
+      "apiCount": { "value": 36, "change": 8, "trend": "up", "label": "API数量" },
+      "sdkCount": { "value": 5, "change": 0, "trend": "neutral", "label": "SDK数量" },
+      "totalCalls": { "value": 2846390, "change": 23, "trend": "up", "label": "调用次数" },
+      "appCount": { "value": 28, "change": 3, "trend": "up", "label": "接入应用" }
+    }
+  },
+  "flow": {
+    "steps": [
+      { "stage": "AI能力", "label": "AI能力", "icon": "fa-brain", "desc": "平台建设的AI能力" },
+      { "stage": "发布", "label": "发布", "icon": "fa-rocket", "desc": "发布至开放中心" },
+      { "stage": "Gateway", "label": "Gateway", "icon": "fa-server", "desc": "统一接入网关" },
+      { "stage": "开放协议", "label": "MCP / API / SDK", "icon": "fa-plug", "desc": "多协议适配" },
+      { "stage": "业务系统", "label": "业务系统", "icon": "fa-building", "desc": "业务平台调用" }
+    ]
+  },
+  "mcp": {
+    "servers": [
+      {
+        "id": "mcp-001",
+        "name": "文件系统MCP",
+        "description": "提供本地文件系统读写操作的MCP服务",
+        "endpoint": "http://mcp-gateway.local:8080/filesystem",
+        "status": "healthy",
+        "calls": 89234,
+        "tools": 8,
+        "resources": 12,
+        "prompts": 3,
+        "healthScore": 99.8,
+        "avgLatency": 45,
+        "lastHeartbeat": "2026-06-28 10:25:30"
+      },
+      {
+        "id": "mcp-002",
+        "name": "数据库MCP",
+        "description": "支持多类型数据库查询和操作的MCP服务",
+        "endpoint": "http://mcp-gateway.local:8080/database",
+        "status": "healthy",
+        "calls": 156780,
+        "tools": 15,
+        "resources": 24,
+        "prompts": 2,
+        "healthScore": 99.5,
+        "avgLatency": 82,
+        "lastHeartbeat": "2026-06-28 10:25:28"
+      },
+      {
+        "id": "mcp-003",
+        "name": "API网关MCP",
+        "description": "统一代理外部API调用的MCP服务",
+        "endpoint": "http://mcp-gateway.local:8080/apigateway",
+        "status": "healthy",
+        "calls": 234560,
+        "tools": 20,
+        "resources": 8,
+        "prompts": 1,
+        "healthScore": 99.9,
+        "avgLatency": 120,
+        "lastHeartbeat": "2026-06-28 10:25:26"
+      },
+      {
+        "id": "mcp-004",
+        "name": "搜索MCP",
+        "description": "企业级全文检索和语义搜索MCP服务",
+        "endpoint": "http://mcp-gateway.local:8080/search",
+        "status": "degraded",
+        "calls": 67890,
+        "tools": 5,
+        "resources": 3,
+        "prompts": 2,
+        "healthScore": 85.2,
+        "avgLatency": 380,
+        "lastHeartbeat": "2026-06-28 10:24:50"
+      },
+      {
+        "id": "mcp-005",
+        "name": "邮件MCP",
+        "description": "邮件发送和管理的MCP服务",
+        "endpoint": "http://mcp-gateway.local:8080/email",
+        "status": "healthy",
+        "calls": 34560,
+        "tools": 6,
+        "resources": 2,
+        "prompts": 1,
+        "healthScore": 99.7,
+        "avgLatency": 210,
+        "lastHeartbeat": "2026-06-28 10:25:20"
+      },
+      {
+        "id": "mcp-006",
+        "name": "日志MCP",
+        "description": "集中式日志查询和分析MCP服务",
+        "endpoint": "http://mcp-gateway.local:8080/logs",
+        "status": "healthy",
+        "calls": 123450,
+        "tools": 10,
+        "resources": 15,
+        "prompts": 2,
+        "healthScore": 99.6,
+        "avgLatency": 95,
+        "lastHeartbeat": "2026-06-28 10:25:24"
+      }
+    ]
+  },
+  "api": {
+    "apis": [
+      {
+        "id": "api-001",
+        "name": "智能编目",
+        "url": "https://api.example.com/v1/capabilities/smart-catalog",
+        "method": "POST",
+        "auth": "Bearer Token",
+        "version": "v2.1.0",
+        "status": "published",
+        "calls": 28430,
+        "description": "对数据集进行自动分类、标签标注和目录编制",
+        "category": "数据治理"
+      },
+      {
+        "id": "api-002",
+        "name": "找数寻源",
+        "url": "https://api.example.com/v1/capabilities/data-search",
+        "method": "POST",
+        "auth": "Bearer Token",
+        "version": "v1.8.0",
+        "status": "published",
+        "calls": 21890,
+        "description": "根据自然语言描述定位数据资产及其来源",
+        "category": "数据检索"
+      },
+      {
+        "id": "api-003",
+        "name": "运营助手",
+        "url": "https://api.example.com/v1/capabilities/ops-assistant",
+        "method": "POST",
+        "auth": "API Key",
+        "version": "v1.5.0",
+        "status": "published",
+        "calls": 19240,
+        "description": "数据质量监控和问题诊断",
+        "category": "运营支持"
+      },
+      {
+        "id": "api-004",
+        "name": "开发助手",
+        "url": "https://api.example.com/v1/capabilities/dev-assistant",
+        "method": "POST",
+        "auth": "OAuth2.0",
+        "version": "v2.0.0",
+        "status": "published",
+        "calls": 14560,
+        "description": "接口文档生成和示例代码编写",
+        "category": "开发支持"
+      },
+      {
+        "id": "api-005",
+        "name": "数据脱敏",
+        "url": "https://api.example.com/v1/capabilities/data-mask",
+        "method": "POST",
+        "auth": "Bearer Token",
+        "version": "v1.2.0",
+        "status": "published",
+        "calls": 9870,
+        "description": "敏感数据自动识别和脱敏处理",
+        "category": "数据安全"
+      },
+      {
+        "id": "api-006",
+        "name": "指标预测",
+        "url": "https://api.example.com/v1/capabilities/metric-forecast",
+        "method": "POST",
+        "auth": "API Key",
+        "version": "v1.0.0",
+        "status": "published",
+        "calls": 8560,
+        "description": "关键业务指标趋势预测",
+        "category": "数据治理"
+      },
+      {
+        "id": "api-007",
+        "name": "数据血缘分析",
+        "url": "https://api.example.com/v1/capabilities/data-lineage",
+        "method": "GET",
+        "auth": "Bearer Token",
+        "version": "v0.9.0",
+        "status": "testing",
+        "calls": 0,
+        "description": "追踪和可视化数据流转路径",
+        "category": "数据治理"
+      },
+      {
+        "id": "api-008",
+        "name": "知识问答",
+        "url": "https://api.example.com/v1/capabilities/kb-qa",
+        "method": "POST",
+        "auth": "OAuth2.0",
+        "version": "v2.2.0",
+        "status": "published",
+        "calls": 32100,
+        "description": "基于知识库的智能问答",
+        "category": "运营支持"
+      }
+    ]
+  },
+  "sdk": {
+    "sdks": [
+      {
+        "language": "Java",
+        "version": "v2.1.0",
+        "updatedAt": "2026-06-20",
+        "downloads": 4823,
+        "docUrl": "#",
+        "exampleCode": "import com.example.ai.*;\n\nAIClient client = new AICient(\"your-api-key\");\nCapabilityResult result = client.invoke(\"智能编目\",\n  Map.of(\"text\", \"数据集描述\"));\nSystem.out.println(result.getData());",
+        "package": "com.example:ai-sdk:2.1.0"
+      },
+      {
+        "language": "Python",
+        "version": "v2.1.0",
+        "updatedAt": "2026-06-20",
+        "downloads": 8921,
+        "docUrl": "#",
+        "exampleCode": "from ai_sdk import AIClient\n\nclient = AIClient(api_key=\"your-api-key\")\nresult = client.invoke(\"智能编目\",\n  text=\"数据集描述\")\nprint(result.data)",
+        "package": "pip install ai-sdk==2.1.0"
+      },
+      {
+        "language": "Go",
+        "version": "v1.8.0",
+        "updatedAt": "2026-06-15",
+        "downloads": 2341,
+        "docUrl": "#",
+        "exampleCode": "import \"github.com/example/ai-sdk-go\"\n\nclient := ai.NewClient(\"your-api-key\")\nresult, err := client.Invoke(\"智能编目\",\n  map[string]interface{}{\n    \"text\": \"数据集描述\",\n  })",
+        "package": "go get github.com/example/ai-sdk-go@v1.8.0"
+      },
+      {
+        "language": "Node.js",
+        "version": "v2.0.0",
+        "updatedAt": "2026-06-18",
+        "downloads": 6543,
+        "docUrl": "#",
+        "exampleCode": "const { AIClient } = require('ai-sdk');\n\nconst client = new AIClient({ apiKey: 'your-api-key' });\nconst result = await client.invoke('智能编目', {\n  text: '数据集描述'\n});",
+        "package": "npm install ai-sdk@2.0.0"
+      },
+      {
+        "language": "C#",
+        "version": "v1.5.0",
+        "updatedAt": "2026-06-10",
+        "downloads": 1567,
+        "docUrl": "#",
+        "exampleCode": "using AiSdk;\n\nvar client = new AIClient(\"your-api-key\");\nvar result = await client.InvokeAsync(\"智能编目\",\n  new { text = \"数据集描述\" });\nConsole.WriteLine(result.Data);",
+        "package": "dotnet add package AiSdk --version 1.5.0"
+      }
+    ]
+  },
+  "playground": {
+    "mcpServers": [
+      { "id": "mcp-001", "name": "文件系统MCP" },
+      { "id": "mcp-002", "name": "数据库MCP" },
+      { "id": "mcp-003", "name": "API网关MCP" },
+      { "id": "mcp-005", "name": "邮件MCP" },
+      { "id": "mcp-006", "name": "日志MCP" }
+    ],
+    "sampleResponse": {
+      "success": true,
+      "data": {
+        "result": "智能分类完成，共处理 128 条数据记录。",
+        "tags": ["政务数据", "公共数据", "高价值数据集"],
+        "catalogLevel": 2,
+        "confidence": 0.94,
+        "processingTime": "45ms"
+      },
+      "requestId": "req-20260628-102530-a1b2c3",
+      "latency": 45,
+      "tokens": { "input": 320, "output": 280 }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日志管理 - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="content-page">
+  <div class="app-content" id="app-content">
+    <div class="page-header"><h1 class="page-title">日志管理</h1><p class="page-subtitle">平台操作日志和审计追踪</p></div>
+    <div class="empty-state"><div class="empty-state-icon"><i class="fa-solid fa-file-lines"></i></div><div class="empty-state-title">系统管理页面</div><div class="empty-state-desc">日志管理功能待后续 Sprint 开发</div></div>
+  </div>
+
+  <script src="../../assets/js/admin.js"></script>
+
+  <script>
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'menuHighlight', url: 'logs.html' }, '*');
+    }
+  </script>
+</body>
+</html>

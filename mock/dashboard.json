@@ -1,0 +1,44 @@
+{
+  "overview": {
+    "totalCapabilities": 48,
+    "activeCapabilities": 42,
+    "totalCalls": 128394,
+    "todayCalls": 3847,
+    "registeredApps": 16,
+    "avgLatency": 230
+  },
+  "trend": [
+    { "date": "2026-06-22", "calls": 3210 },
+    { "date": "2026-06-23", "calls": 3456 },
+    { "date": "2026-06-24", "calls": 3892 },
+    { "date": "2026-06-25", "calls": 3567 },
+    { "date": "2026-06-26", "calls": 4123 },
+    { "date": "2026-06-27", "calls": 3847 }
+  ],
+  "topCapabilities": [
+    { "id": "cap-001", "name": "智能编目", "calls": 28430, "change": 12.5 },
+    { "id": "cap-002", "name": "找数寻源", "calls": 21890, "change": 8.3 },
+    { "id": "cap-003", "name": "运营助手", "calls": 19240, "change": -3.2 },
+    { "id": "cap-004", "name": "开发助手", "calls": 14560, "change": 22.1 },
+    { "id": "cap-005", "name": "数据脱敏", "calls": 9870, "change": 5.7 }
+  ],
+  "recentActivities": [
+    { "time": "2026-06-28 10:23", "action": "能力发布", "target": "智能编目 v2.1", "user": "管理员" },
+    { "time": "2026-06-28 09:45", "action": "MCP服务激活", "target": "文件系统-MCP", "user": "系统" },
+    { "time": "2026-06-28 09:12", "action": "知识库更新", "target": "政企数据标准库", "user": "数据运营组" },
+    { "time": "2026-06-27 17:30", "action": "能力创建", "target": "数据血缘分析", "user": "算法工程师" },
+    { "time": "2026-06-27 16:08", "action": "SDK发布", "target": "Python SDK v1.2", "user": "管理员" }
+  ],
+  "modelUsage": [
+    { "model": "GPT-4o", "calls": 48230, "ratio": 37.6 },
+    { "model": "Claude-3.5-Sonnet", "calls": 35420, "ratio": 27.6 },
+    { "model": "Qwen-Max", "calls": 28100, "ratio": 21.9 },
+    { "model": "ERNIE-4", "calls": 16644, "ratio": 12.9 }
+  ],
+  "systemHealth": {
+    "status": "healthy",
+    "uptime": 99.97,
+    "errorRate": 0.12,
+    "avgResponseTime": 230
+  }
+}

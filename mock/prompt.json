@@ -1,0 +1,255 @@
+{
+  "overview": {
+    "total": 24,
+    "published": 18,
+    "draft": 4,
+    "testing": 2,
+    "totalCalls": 284930,
+    "categories": [
+      { "name": "数据问答", "count": 6 },
+      { "name": "数据编目", "count": 4 },
+      { "name": "数据开发", "count": 3 },
+      { "name": "运营助手", "count": 5 },
+      { "name": "审批助手", "count": 2 },
+      { "name": "开发助手", "count": 2 },
+      { "name": "知识问答", "count": 1 },
+      { "name": "Agent Prompt", "count": 1 }
+    ]
+  },
+  "promptList": [
+    {
+      "id": "prompt-001",
+      "name": "数据编目Prompt v3",
+      "description": "用于智能编目场景的提示词模板，支持多维度分类和标签生成",
+      "category": "数据编目",
+      "tags": ["数据治理", "智能分类", "标签生成"],
+      "model": "GPT-4o",
+      "variables": [
+        { "name": "数据集名称", "type": "string", "required": true },
+        { "name": "数据集描述", "type": "textarea", "required": true },
+        { "name": "数据字段列表", "type": "array", "required": true }
+      ],
+      "status": "published",
+      "calls": 28430,
+      "owner": "张明",
+      "createdAt": "2026-05-10",
+      "updatedAt": "2026-06-20",
+      "version": "3.2",
+      "versions": ["1.0", "2.0", "3.0", "3.1", "3.2"]
+    },
+    {
+      "id": "prompt-002",
+      "name": "数据检索Prompt v2",
+      "description": "用于语义检索场景，支持自然语言查询转换为结构化查询条件",
+      "category": "数据问答",
+      "tags": ["检索", "语义理解", "结构化查询"],
+      "model": "Claude-3.5-Sonnet",
+      "variables": [
+        { "name": "用户查询", "type": "string", "required": true },
+        { "name": "检索范围", "type": "select", "required": false, "options": ["全量", "指定库", "指定表"] }
+      ],
+      "status": "published",
+      "calls": 21890,
+      "owner": "李华",
+      "createdAt": "2026-05-15",
+      "updatedAt": "2026-06-18",
+      "version": "2.1",
+      "versions": ["1.0", "1.5", "2.0", "2.1"]
+    },
+    {
+      "id": "prompt-003",
+      "name": "运营助手Prompt v1",
+      "description": "用于数据运营辅助诊断，支持异常指标解读和质量报告生成",
+      "category": "运营助手",
+      "tags": ["运营", "诊断", "报告生成"],
+      "model": "Qwen-Max",
+      "variables": [
+        { "name": "异常指标", "type": "string", "required": true },
+        { "name": "上下文数据", "type": "json", "required": false }
+      ],
+      "status": "published",
+      "calls": 19240,
+      "owner": "王芳",
+      "createdAt": "2026-05-20",
+      "updatedAt": "2026-06-15",
+      "version": "1.3",
+      "versions": ["1.0", "1.1", "1.2", "1.3"]
+    },
+    {
+      "id": "prompt-004",
+      "name": "开发助手Prompt v4",
+      "description": "用于接口文档生成和示例代码编写，支持多语言输出",
+      "category": "开发助手",
+      "tags": ["代码生成", "文档生成", "多语言"],
+      "model": "GPT-4o",
+      "variables": [
+        { "name": "接口描述", "type": "textarea", "required": true },
+        { "name": "请求参数", "type": "json", "required": true },
+        { "name": "输出格式", "type": "select", "required": true, "options": ["JSON", "XML", "Markdown"] }
+      ],
+      "status": "published",
+      "calls": 14560,
+      "owner": "赵强",
+      "createdAt": "2026-06-01",
+      "updatedAt": "2026-06-22",
+      "version": "4.0",
+      "versions": ["1.0", "2.0", "3.0", "4.0"]
+    },
+    {
+      "id": "prompt-005",
+      "name": "数据脱敏Prompt v1",
+      "description": "用于敏感数据识别和脱敏处理规则生成",
+      "category": "数据开发",
+      "tags": ["数据安全", "脱敏", "隐私保护"],
+      "model": "ERNIE-4",
+      "variables": [
+        { "name": "原始数据", "type": "textarea", "required": true },
+        { "name": "数据类型", "type": "select", "required": true, "options": ["手机号", "身份证", "银行卡", "邮箱", "地址"] }
+      ],
+      "status": "published",
+      "calls": 9870,
+      "owner": "周琳",
+      "createdAt": "2026-06-05",
+      "updatedAt": "2026-06-19",
+      "version": "1.2",
+      "versions": ["1.0", "1.1", "1.2"]
+    },
+    {
+      "id": "prompt-006",
+      "name": "血缘分析Prompt v0",
+      "description": "用于数据血缘关系抽取和分析（草稿版本）",
+      "category": "数据编目",
+      "tags": ["血缘分析", "数据治理", "草稿"],
+      "model": "Claude-3.5-Sonnet",
+      "variables": [
+        { "name": "表名列表", "type": "array", "required": true },
+        { "name": "字段映射", "type": "json", "required": false }
+      ],
+      "status": "draft",
+      "calls": 0,
+      "owner": "张明",
+      "createdAt": "2026-06-25",
+      "updatedAt": "2026-06-27",
+      "version": "0.1",
+      "versions": ["0.1"]
+    },
+    {
+      "id": "prompt-007",
+      "name": "质量报告Prompt v2",
+      "description": "自动生成数据质量评估报告，支持多维度评分",
+      "category": "运营助手",
+      "tags": ["质量评估", "报告生成", "自动化"],
+      "model": "GPT-4o",
+      "variables": [
+        { "name": "数据表名", "type": "string", "required": true },
+        { "name": "评估维度", "type": "array", "required": true }
+      ],
+      "status": "published",
+      "calls": 8540,
+      "owner": "王芳",
+      "createdAt": "2026-06-08",
+      "updatedAt": "2026-06-21",
+      "version": "2.0",
+      "versions": ["1.0", "2.0"]
+    },
+    {
+      "id": "prompt-008",
+      "name": "知识问答Prompt v1",
+      "description": "基于知识库的智能问答Prompt，支持多轮对话",
+      "category": "知识问答",
+      "tags": ["知识库", "问答", "多轮对话"],
+      "model": "Claude-3.5-Sonnet",
+      "variables": [
+        { "name": "问题", "type": "string", "required": true },
+        { "name": "上下文", "type": "array", "required": false }
+      ],
+      "status": "testing",
+      "calls": 320,
+      "owner": "刘洋",
+      "createdAt": "2026-06-20",
+      "updatedAt": "2026-06-26",
+      "version": "1.0",
+      "versions": ["1.0"]
+    }
+  ],
+  "promptDetail": {
+    "id": "prompt-001",
+    "name": "数据编目Prompt v3",
+    "version": "3.2",
+    "systemPrompt": "你是一个专业的数据治理专家。你的任务是根据用户提供的元数据信息，帮助他们完成数据集的编目工作。\n\n## 你的能力\n1. 分析数据集名称和描述，理解业务含义\n2. 识别数据字段，提取业务标签\n3. 推荐合适的分类体系\n4. 生成规范的元数据描述\n\n## 分类体系\n- 按业务域：营销、供应链、财务、人力资源、客户关系、技术运维\n- 按数据类型：结构化数据、非结构化数据、半结构化数据\n- 按敏感级别：公开、内部、机密、绝密\n\n## 输出格式\n请以JSON格式输出编目结果：\n{\n  \"category\": \"分类路径\",\n  \"tags\": [\"标签列表\"],\n  \"description\": \"规范的数据集描述\",\n  \"confidence\": 0.95\n}\n\n## 注意事项\n- 始终使用中文输出\n- 标签数量控制在3-5个\n- 描述需要专业且准确",
+    "userPrompt": "# 数据集信息\n\n数据集名称：{{数据集名称}}\n\n数据集描述：\n{{数据集描述}}\n\n数据字段列表：\n{{数据字段列表}}\n\n请根据以上信息，完成数据集的智能编目。",
+    "assistantPrompt": "好的，我将根据您提供的信息为数据集「{{数据集名称}}」进行智能编目。\n\n正在分析数据集特征...",
+    "category": "数据编目",
+    "tags": ["数据治理", "智能分类", "标签生成"],
+    "model": "GPT-4o",
+    "temperature": 0.7,
+    "maxTokens": 2048,
+    "status": "published",
+    "createdAt": "2026-05-10",
+    "updatedAt": "2026-06-20"
+  },
+  "variables": [
+    { "id": "var-001", "name": "数据集名称", "type": "string", "required": true, "defaultValue": "", "description": "要编目的数据集名称" },
+    { "id": "var-002", "name": "数据集描述", "type": "textarea", "required": true, "defaultValue": "", "description": "数据集的业务描述和用途" },
+    { "id": "var-003", "name": "数据字段列表", "type": "array", "required": true, "defaultValue": "[]", "description": "数据集包含的字段列表，JSON数组格式" }
+  ],
+  "versionHistory": [
+    {
+      "version": "3.2",
+      "updatedAt": "2026-06-20 14:30",
+      "updatedBy": "张明",
+      "changes": "优化标签生成逻辑，增加业务域识别",
+      "isCurrent": true
+    },
+    {
+      "version": "3.1",
+      "updatedAt": "2026-06-15 10:20",
+      "updatedBy": "张明",
+      "changes": "修复分类体系映射错误",
+      "isCurrent": false
+    },
+    {
+      "version": "3.0",
+      "updatedAt": "2026-06-01 16:45",
+      "updatedBy": "李华",
+      "changes": "新增多语言支持，扩展分类体系",
+      "isCurrent": false
+    },
+    {
+      "version": "2.0",
+      "updatedAt": "2026-05-25 09:15",
+      "updatedBy": "李华",
+      "changes": "重构Prompt结构，增加置信度输出",
+      "isCurrent": false
+    },
+    {
+      "version": "1.0",
+      "updatedAt": "2026-05-10 11:00",
+      "updatedBy": "张明",
+      "changes": "初始版本",
+      "isCurrent": false
+    }
+  ],
+  "testResult": {
+    "input": {
+      "数据集名称": "customer_orders_2026",
+      "数据集描述": "2026年客户订单数据，包含客户信息、订单明细、支付信息等",
+      "数据字段列表": ["order_id:string", "customer_id:string", "order_date:datetime", "total_amount:decimal", "status:string"]
+    },
+    "model": "GPT-4o",
+    "temperature": 0.7,
+    "output": {
+      "result": "{\n  \"category\": \"客户关系/订单管理\",\n  \"tags\": [\"客户数据\", \"订单分析\", \"交易数据\", \"CRM\"],\n  \"description\": \"2026年度客户订单数据集，记录客户购买行为及订单详情，适用于客户分群、订单分析和销售趋势预测等场景。\",\n  \"confidence\": 0.94\n}"
+    },
+    "tokens": {
+      "promptTokens": 486,
+      "completionTokens": 128,
+      "totalTokens": 614
+    },
+    "latency": 1243,
+    "testedAt": "2026-06-28 10:30:25",
+    "status": "success"
+  },
+  "categories": ["数据问答", "数据编目", "数据开发", "运营助手", "审批助手", "开发助手", "知识问答", "Agent Prompt"],
+  "models": ["GPT-4o", "Claude-3.5-Sonnet", "Qwen-Max", "ERNIE-4", "GPT-4o-Mini"]
+}

@@ -1,0 +1,241 @@
+{
+  "overview": {
+    "totalUsers": 156,
+    "totalRoles": 5,
+    "onlineUsers": 42,
+    "systemVersion": "V1.0.0",
+    "todayLogins": 38,
+    "errorLogs": 3
+  },
+  "users": [
+    {
+      "id": "user-001",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=ZhangWei",
+      "name": "张伟",
+      "account": "zhangwei@aiplatform.com",
+      "organization": "技术研发部",
+      "role": "平台管理员",
+      "status": "active",
+      "lastLogin": "2026-06-28 10:25"
+    },
+    {
+      "id": "user-002",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=LiNa",
+      "name": "李娜",
+      "account": "lina@aiplatform.com",
+      "organization": "数据运营部",
+      "role": "AI运营管理员",
+      "status": "active",
+      "lastLogin": "2026-06-28 09:48"
+    },
+    {
+      "id": "user-003",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=WangQiang",
+      "name": "王强",
+      "account": "wangqiang@aiplatform.com",
+      "organization": "算法研发部",
+      "role": "AI开发人员",
+      "status": "active",
+      "lastLogin": "2026-06-28 08:30"
+    },
+    {
+      "id": "user-004",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=LiuWei",
+      "name": "刘伟",
+      "account": "liuwei@aiplatform.com",
+      "organization": "技术研发部",
+      "role": "AI开发人员",
+      "status": "active",
+      "lastLogin": "2026-06-27 17:20"
+    },
+    {
+      "id": "user-005",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=ZhaoXue",
+      "name": "赵雪",
+      "account": "zhaoxue@aiplatform.com",
+      "organization": "数据安全部",
+      "role": "业务管理员",
+      "status": "active",
+      "lastLogin": "2026-06-27 16:45"
+    },
+    {
+      "id": "user-006",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=ChenXiaoyan",
+      "name": "陈晓燕",
+      "account": "chenxiaoyan@aiplatform.com",
+      "organization": "数据运营部",
+      "role": "普通用户",
+      "status": "active",
+      "lastLogin": "2026-06-27 15:10"
+    },
+    {
+      "id": "user-007",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=SunJie",
+      "name": "孙洁",
+      "account": "sunjie@aiplatform.com",
+      "organization": "产品部",
+      "role": "普通用户",
+      "status": "inactive",
+      "lastLogin": "2026-06-20 11:30"
+    },
+    {
+      "id": "user-008",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=ZhouLin",
+      "name": "周林",
+      "account": "zhoulin@aiplatform.com",
+      "organization": "技术研发部",
+      "role": "AI开发人员",
+      "status": "active",
+      "lastLogin": "2026-06-28 07:50"
+    }
+  ],
+  "roles": [
+    {
+      "id": "role-001",
+      "name": "平台管理员",
+      "code": "platform_admin",
+      "description": "拥有平台全部权限，可管理所有模块和用户",
+      "permissionCount": 128,
+      "memberCount": 2,
+      "isSystem": true,
+      "createTime": "2026-01-01 00:00:00"
+    },
+    {
+      "id": "role-002",
+      "name": "AI运营管理员",
+      "code": "ai_ops_admin",
+      "description": "负责AI能力的运营、监控和分析管理",
+      "permissionCount": 64,
+      "memberCount": 3,
+      "isSystem": true,
+      "createTime": "2026-01-01 00:00:00"
+    },
+    {
+      "id": "role-003",
+      "name": "AI开发人员",
+      "code": "ai_developer",
+      "description": "负责AI能力的开发、测试和发布",
+      "permissionCount": 48,
+      "memberCount": 5,
+      "isSystem": true,
+      "createTime": "2026-01-01 00:00:00"
+    },
+    {
+      "id": "role-004",
+      "name": "业务管理员",
+      "code": "biz_admin",
+      "description": "负责业务相关的配置和审批",
+      "permissionCount": 32,
+      "memberCount": 4,
+      "isSystem": true,
+      "createTime": "2026-01-01 00:00:00"
+    },
+    {
+      "id": "role-005",
+      "name": "普通用户",
+      "code": "user",
+      "description": "基础用户角色，可使用已授权的AI能力",
+      "permissionCount": 16,
+      "memberCount": 142,
+      "isSystem": true,
+      "createTime": "2026-01-01 00:00:00"
+    }
+  ],
+  "configs": {
+    "basic": [
+      { "key": "platform_name", "label": "平台名称", "value": "AI能力开放平台", "type": "text" },
+      { "key": "platform_logo", "label": "平台Logo", "value": "/assets/images/logo.png", "type": "image" },
+      { "key": "platform_version", "label": "平台版本", "value": "V1.0.0", "type": "text" },
+      { "key": "default_language", "label": "默认语言", "value": "zh-CN", "type": "select", "options": ["zh-CN", "en-US"] }
+    ],
+    "ai": [
+      { "key": "default_model", "label": "默认模型", "value": "GPT-4o", "type": "select", "options": ["GPT-4o", "Claude-3.5-Sonnet", "Qwen-Max", "ERNIE-4"] },
+      { "key": "max_tokens", "label": "最大Token数", "value": "128000", "type": "number" },
+      { "key": "temperature", "label": "默认温度参数", "value": "0.7", "type": "number" },
+      { "key": "enable_streaming", "label": "启用流式输出", "value": "true", "type": "boolean" }
+    ],
+    "modelDefaults": [
+      { "key": "model_timeout", "label": "模型调用超时(秒)", "value": "60", "type": "number" },
+      { "key": "model_retry", "label": "模型重试次数", "value": "3", "type": "number" },
+      { "key": "model_cache_ttl", "label": "缓存有效期(小时)", "value": "24", "type": "number" }
+    ],
+    "mcpDefaults": [
+      { "key": "mcp_timeout", "label": "MCP调用超时(秒)", "value": "30", "type": "number" },
+      { "key": "mcp_max_connections", "label": "最大连接数", "value": "100", "type": "number" }
+    ],
+    "notification": [
+      { "key": "enable_email_notify", "label": "启用邮件通知", "value": "true", "type": "boolean" },
+      { "key": "smtp_host", "label": "SMTP服务器", "value": "smtp.aiplatform.com", "type": "text" },
+      { "key": "smtp_port", "label": "SMTP端口", "value": "587", "type": "number" },
+      { "key": "enable_webhook", "label": "启用Webhook", "value": "false", "type": "boolean" }
+    ],
+    "security": [
+      { "key": "password_min_length", "label": "密码最小长度", "value": "8", "type": "number" },
+      { "key": "password_require_special", "label": "密码必须包含特殊字符", "value": "true", "type": "boolean" },
+      { "key": "session_timeout", "label": "会话超时(分钟)", "value": "30", "type": "number" },
+      { "key": "enable_2fa", "label": "启用双因素认证", "value": "false", "type": "boolean" },
+      { "key": "login_max_attempts", "label": "最大登录尝试次数", "value": "5", "type": "number" }
+    ],
+    "fileUpload": [
+      { "key": "max_file_size", "label": "最大文件大小(MB)", "value": "50", "type": "number" },
+      { "key": "allowed_extensions", "label": "允许的文件扩展名", "value": "pdf,doc,docx,txt,xls,xlsx,png,jpg", "type": "text" },
+      { "key": "enable_preview", "label": "启用文件预览", "value": "true", "type": "boolean" }
+    ]
+  },
+  "logs": {
+    "operation": [
+      { "id": "log-001", "time": "2026-06-28 10:25:38", "user": "张伟", "module": "用户管理", "action": "编辑用户", "detail": "修改用户 李娜 的角色为AI运营管理员", "result": "成功", "ip": "192.168.1.100" },
+      { "id": "log-002", "time": "2026-06-28 10:18:22", "user": "张伟", "module": "系统配置", "action": "修改配置", "detail": "修改平台名称为 AI能力开放平台", "result": "成功", "ip": "192.168.1.100" },
+      { "id": "log-003", "time": "2026-06-28 09:45:11", "user": "李娜", "module": "能力发布", "action": "发布能力", "detail": "发布能力 智能编目 v2.1", "result": "成功", "ip": "192.168.1.105" },
+      { "id": "log-004", "time": "2026-06-28 09:30:05", "user": "刘伟", "module": "MCP管理", "action": "添加服务", "detail": "添加MCP服务 文件系统-MCP", "result": "成功", "ip": "192.168.1.108" },
+      { "id": "log-005", "time": "2026-06-28 09:15:33", "user": "王强", "module": "知识库", "action": "更新知识库", "detail": "更新知识库 政企数据标准库", "result": "成功", "ip": "192.168.1.103" },
+      { "id": "log-006", "time": "2026-06-27 17:45:20", "user": "赵雪", "module": "系统配置", "action": "恢复默认", "detail": "恢复安全配置为默认", "result": "成功", "ip": "192.168.1.110" },
+      { "id": "log-007", "time": "2026-06-27 16:30:42", "user": "张伟", "module": "角色管理", "action": "配置权限", "detail": "配置 AI开发人员 角色的权限", "result": "成功", "ip": "192.168.1.100" },
+      { "id": "log-008", "time": "2026-06-27 15:20:18", "user": "陈晓燕", "module": "能力调用", "action": "调用能力", "detail": "调用能力 智能编目", "result": "成功", "ip": "192.168.1.115" }
+    ],
+    "login": [
+      { "id": "login-001", "time": "2026-06-28 10:25:10", "user": "张伟", "account": "zhangwei@aiplatform.com", "result": "成功", "ip": "192.168.1.100", "browser": "Chrome 125.0" },
+      { "id": "login-002", "time": "2026-06-28 09:47:30", "user": "李娜", "account": "lina@aiplatform.com", "result": "成功", "ip": "192.168.1.105", "browser": "Edge 125.0" },
+      { "id": "login-003", "time": "2026-06-28 08:29:55", "user": "王强", "account": "wangqiang@aiplatform.com", "result": "成功", "ip": "192.168.1.103", "browser": "Firefox 127.0" },
+      { "id": "login-004", "time": "2026-06-28 07:49:20", "user": "周林", "account": "zhoulin@aiplatform.com", "result": "成功", "ip": "192.168.1.120", "browser": "Chrome 125.0" },
+      { "id": "login-005", "time": "2026-06-27 17:19:45", "user": "刘伟", "account": "liuwei@aiplatform.com", "result": "成功", "ip": "192.168.1.108", "browser": "Chrome 124.0" },
+      { "id": "login-006", "time": "2026-06-27 16:44:30", "user": "赵雪", "account": "zhaoxue@aiplatform.com", "result": "成功", "ip": "192.168.1.110", "browser": "Safari 17.5" },
+      { "id": "login-007", "time": "2026-06-27 15:09:20", "user": "陈晓燕", "account": "chenxiaoyan@aiplatform.com", "result": "成功", "ip": "192.168.1.115", "browser": "Chrome 125.0" },
+      { "id": "login-008", "time": "2026-06-27 14:30:15", "user": "孙洁", "account": "sunjie@aiplatform.com", "result": "失败", "ip": "10.0.0.50", "browser": "Unknown", "reason": "密码错误" }
+    ],
+    "publish": [
+      { "id": "pub-001", "time": "2026-06-28 09:45:11", "user": "李娜", "capability": "智能编目", "version": "v2.1.0", "result": "成功", "duration": "2分30秒" },
+      { "id": "pub-002", "time": "2026-06-27 14:30:22", "user": "刘伟", "capability": "开发助手", "version": "v2.0.0", "result": "成功", "duration": "3分15秒" },
+      { "id": "pub-003", "time": "2026-06-26 11:20:05", "user": "王强", "capability": "运营助手", "version": "v1.5.0", "result": "成功", "duration": "1分45秒" },
+      { "id": "pub-004", "time": "2026-06-25 16:00:30", "user": "赵雪", "capability": "数据脱敏", "version": "v1.2.0", "result": "失败", "reason": "测试用例未通过" }
+    ],
+    "invocation": [
+      { "id": "inv-001", "time": "2026-06-28 10:25:30", "user": "陈晓燕", "capability": "智能编目", "tokens": 2840, "latency": "185ms", "result": "success" },
+      { "id": "inv-002", "time": "2026-06-28 10:24:18", "user": "刘伟", "capability": "找数寻源", "tokens": 1920, "latency": "320ms", "result": "success" },
+      { "id": "inv-003", "time": "2026-06-28 10:22:45", "user": "王强", "capability": "运营助手", "tokens": 1560, "latency": "210ms", "result": "success" },
+      { "id": "inv-004", "time": "2026-06-28 10:20:12", "user": "李娜", "capability": "数据脱敏", "tokens": 890, "latency": "150ms", "result": "failed", "error": "数据格式不支持" },
+      { "id": "inv-005", "time": "2026-06-28 10:18:30", "user": "张伟", "capability": "开发助手", "tokens": 2100, "latency": "195ms", "result": "success" }
+    ],
+    "system": [
+      { "id": "sys-001", "time": "2026-06-28 10:00:00", "level": "info", "module": "系统", "message": "系统健康检查完成", "detail": "所有服务运行正常" },
+      { "id": "sys-002", "time": "2026-06-28 09:00:00", "level": "info", "module": "调度", "message": "定时任务执行完成", "detail": "清理过期会话 123 条" },
+      { "id": "sys-003", "time": "2026-06-28 08:30:15", "level": "warning", "module": "监控", "message": "API调用量接近阈值", "detail": "当前调用量 8500/分钟，阈值 10000/分钟" },
+      { "id": "sys-004", "time": "2026-06-28 02:00:00", "level": "info", "module": "备份", "message": "数据库备份完成", "detail": "备份文件大小 2.3GB，耗时 15分钟" },
+      { "id": "sys-005", "time": "2026-06-27 23:45:00", "level": "error", "module": "监控", "message": "模型服务响应超时", "detail": "GPT-4o 服务响应超过 60秒，已自动重试" }
+    ]
+  },
+  "platformInfo": {
+    "name": "AI能力开放平台",
+    "version": "V1.0.0",
+    "releaseDate": "2026-06-01",
+    "license": "专有软件许可证",
+    "runtime": {
+      "nodejs": "v20.14.0",
+      "python": "3.11.8",
+      "docker": "Docker 26.1.3"
+    },
+    "database": "PostgreSQL 16.2",
+    "cache": "Redis 7.2.4",
+    "storage": "MinIO 2024-06-22"
+  }
+}

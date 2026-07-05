@@ -1,0 +1,465 @@
+{
+  "featured": [
+    {
+      "id": "cap-001",
+      "name": "智能编目",
+      "description": "基于大模型自动对数据集进行分类、标签标注和目录编制",
+      "category": "数据治理",
+      "rating": 4.8,
+      "reviews": 126,
+      "calls": 28430,
+      "status": "published",
+      "version": "2.1.0",
+      "tags": ["GPT-4o", "自动编目", "政企数据"],
+      "provider": "数据治理组",
+      "updatedAt": "2026-06-20",
+      "icon": "fa-folder-tree",
+      "color": "#4F46E5"
+    },
+    {
+      "id": "cap-002",
+      "name": "找数寻源",
+      "description": "根据自然语言描述快速定位目标数据资产及其来源",
+      "category": "数据检索",
+      "rating": 4.6,
+      "reviews": 89,
+      "calls": 21890,
+      "status": "published",
+      "version": "1.8.0",
+      "tags": ["Claude", "语义检索", "数据定位"],
+      "provider": "数据平台组",
+      "updatedAt": "2026-06-18",
+      "icon": "fa-magnifying-glass",
+      "color": "#0EA5E9"
+    },
+    {
+      "id": "cap-003",
+      "name": "运营助手",
+      "description": "辅助数据运营人员进行日常数据质量监控和问题诊断",
+      "category": "运营助手",
+      "rating": 4.9,
+      "reviews": 203,
+      "calls": 19240,
+      "status": "published",
+      "version": "1.5.0",
+      "tags": ["Qwen-Max", "运营监控", "智能诊断"],
+      "provider": "运营支持组",
+      "updatedAt": "2026-06-15",
+      "icon": "fa-chart-line",
+      "color": "#10B981"
+    },
+    {
+      "id": "cap-004",
+      "name": "开发助手",
+      "description": "辅助开发人员完成数据接口文档生成和示例代码编写",
+      "category": "开发助手",
+      "rating": 4.7,
+      "reviews": 67,
+      "calls": 14560,
+      "status": "published",
+      "version": "2.0.0",
+      "tags": ["GPT-4o", "代码生成", "文档自动化"],
+      "provider": "开发平台组",
+      "updatedAt": "2026-06-22",
+      "icon": "fa-code",
+      "color": "#8B5CF6"
+    },
+    {
+      "id": "cap-005",
+      "name": "智能审核",
+      "description": "基于AI对数据质量、合规性进行自动化审核",
+      "category": "数据治理",
+      "rating": 4.5,
+      "reviews": 52,
+      "calls": 11230,
+      "status": "published",
+      "version": "1.3.0",
+      "tags": ["GPT-4o", "合规检查", "自动审核"],
+      "provider": "安全合规组",
+      "updatedAt": "2026-06-10",
+      "icon": "fa-clipboard-check",
+      "color": "#F59E0B"
+    },
+    {
+      "id": "cap-006",
+      "name": "知识问答",
+      "description": "基于知识库的智能问答系统，支持多轮对话",
+      "category": "运营助手",
+      "rating": 4.8,
+      "reviews": 156,
+      "calls": 32100,
+      "status": "published",
+      "version": "2.2.0",
+      "tags": ["Claude", "知识检索", "智能问答"],
+      "provider": "运营支持组",
+      "updatedAt": "2026-06-25",
+      "icon": "fa-comments",
+      "color": "#06B6D4"
+    }
+  ],
+  "categories": [
+    { "id": "all", "name": "全部", "icon": "fa-border-all", "count": 86 },
+    { "id": "prompt", "name": "Prompt", "icon": "fa-terminal", "count": 32 },
+    { "id": "workflow", "name": "Workflow", "icon": "fa-diagram-project", "count": 28 },
+    { "id": "knowledge", "name": "Knowledge", "icon": "fa-book", "count": 24 },
+    { "id": "model", "name": "Model", "icon": "fa-microchip", "count": 16 },
+    { "id": "mcp", "name": "MCP", "icon": "fa-plug", "count": 18 },
+    { "id": "datagovernance", "name": "数据治理", "icon": "fa-shield-halved", "count": 12 },
+    { "id": "ops", "name": "运营助手", "icon": "fa-hand-holding-dollar", "count": 8 },
+    { "id": "dev", "name": "开发助手", "icon": "fa-screwdriver-wrench", "count": 10 }
+  ],
+  "capabilities": [
+    {
+      "id": "cap-001",
+      "name": "智能编目",
+      "description": "基于大模型自动对数据集进行分类、标签标注和目录编制",
+      "category": "数据治理",
+      "categoryId": "datagovernance",
+      "rating": 4.8,
+      "reviews": 126,
+      "calls": 28430,
+      "status": "published",
+      "version": "2.1.0",
+      "tags": ["GPT-4o", "自动编目", "政企数据"],
+      "provider": "数据治理组",
+      "owner": "张明",
+      "updatedAt": "2026-06-20",
+      "publishedAt": "2026-06-20",
+      "icon": "fa-folder-tree",
+      "color": "#4F46E5",
+      "type": "Prompt",
+      "detail": {
+        "inputParams": [
+          { "name": "dataset_name", "type": "string", "required": true, "desc": "数据集名称" },
+          { "name": "dataset_desc", "type": "string", "required": false, "desc": "数据集描述" },
+          { "name": "file_list", "type": "array", "required": true, "desc": "文件列表" }
+        ],
+        "outputParams": [
+          { "name": "category", "type": "string", "desc": "分类结果" },
+          { "name": "tags", "type": "array", "desc": "标签列表" },
+          { "name": "catalog", "type": "object", "desc": "目录结构" }
+        ],
+        "protocols": ["MCP", "Open API", "SDK"],
+        "models": ["GPT-4o"],
+        "knowledgeBases": ["政企数据标准库"],
+        "lastUpdate": "2026-06-20",
+        "example": "输入：数据集名称='销售数据'，描述='2024年各地区销售明细'\n输出：category='业务数据/销售', tags=['销售', '明细', '地区'], catalog={...}"
+      }
+    },
+    {
+      "id": "cap-002",
+      "name": "找数寻源",
+      "description": "根据自然语言描述快速定位目标数据资产及其来源",
+      "category": "数据检索",
+      "categoryId": "prompt",
+      "rating": 4.6,
+      "reviews": 89,
+      "calls": 21890,
+      "status": "published",
+      "version": "1.8.0",
+      "tags": ["Claude", "语义检索", "数据定位"],
+      "provider": "数据平台组",
+      "owner": "李娜",
+      "updatedAt": "2026-06-18",
+      "publishedAt": "2026-06-18",
+      "icon": "fa-magnifying-glass",
+      "color": "#0EA5E9",
+      "type": "Workflow",
+      "detail": {
+        "inputParams": [
+          { "name": "query", "type": "string", "required": true, "desc": "自然语言查询" }
+        ],
+        "outputParams": [
+          { "name": "data_assets", "type": "array", "desc": "匹配的数据资产" },
+          { "name": "sources", "type": "array", "desc": "数据来源信息" }
+        ],
+        "protocols": ["MCP", "Open API", "SDK"],
+        "models": ["Claude"],
+        "knowledgeBases": ["数据资产目录库"],
+        "lastUpdate": "2026-06-18",
+        "example": "输入：query='最近一年华东地区销售额'\n输出：data_assets=['sales_east_2024', 'regional_sales'], sources=['数据仓库/销售主题']"
+      }
+    },
+    {
+      "id": "cap-003",
+      "name": "运营助手",
+      "description": "辅助数据运营人员进行日常数据质量监控和问题诊断",
+      "category": "运营助手",
+      "categoryId": "ops",
+      "rating": 4.9,
+      "reviews": 203,
+      "calls": 19240,
+      "status": "published",
+      "version": "1.5.0",
+      "tags": ["Qwen-Max", "运营监控", "智能诊断"],
+      "provider": "运营支持组",
+      "owner": "王强",
+      "updatedAt": "2026-06-15",
+      "publishedAt": "2026-06-15",
+      "icon": "fa-chart-line",
+      "color": "#10B981",
+      "type": "Prompt",
+      "detail": {
+        "inputParams": [
+          { "name": "metric_name", "type": "string", "required": true, "desc": "指标名称" },
+          { "name": "time_range", "type": "string", "required": true, "desc": "时间范围" }
+        ],
+        "outputParams": [
+          { "name": "diagnosis", "type": "string", "desc": "诊断结果" },
+          { "name": "suggestions", "type": "array", "desc": "优化建议" }
+        ],
+        "protocols": ["MCP", "Open API", "SDK"],
+        "models": ["Qwen-Max"],
+        "knowledgeBases": ["运营知识库"],
+        "lastUpdate": "2026-06-15",
+        "example": "输入：metric_name='数据更新延迟', time_range='最近24小时'\n输出：diagnosis='检测到3个异常节点', suggestions=['建议重启ETL任务']"
+      }
+    },
+    {
+      "id": "cap-004",
+      "name": "开发助手",
+      "description": "辅助开发人员完成数据接口文档生成和示例代码编写",
+      "category": "开发助手",
+      "categoryId": "dev",
+      "rating": 4.7,
+      "reviews": 67,
+      "calls": 14560,
+      "status": "published",
+      "version": "2.0.0",
+      "tags": ["GPT-4o", "代码生成", "文档自动化"],
+      "provider": "开发平台组",
+      "owner": "刘伟",
+      "updatedAt": "2026-06-22",
+      "publishedAt": "2026-06-22",
+      "icon": "fa-code",
+      "color": "#8B5CF6",
+      "type": "Workflow",
+      "detail": {
+        "inputParams": [
+          { "name": "api_spec", "type": "object", "required": true, "desc": "API规格说明" }
+        ],
+        "outputParams": [
+          { "name": "documentation", "type": "string", "desc": "生成的文档" },
+          { "name": "code_samples", "type": "object", "desc": "代码示例" }
+        ],
+        "protocols": ["MCP", "Open API", "SDK"],
+        "models": ["GPT-4o"],
+        "knowledgeBases": ["API文档库"],
+        "lastUpdate": "2026-06-22",
+        "example": "输入：api_spec={endpoint:'/api/sales', method:'GET'}\n输出：documentation='# 销售接口\n...', code_samples={python:'...', javascript:'...'}"
+      }
+    },
+    {
+      "id": "cap-005",
+      "name": "数据脱敏",
+      "description": "对敏感数据进行自动识别和脱敏处理",
+      "category": "数据治理",
+      "categoryId": "datagovernance",
+      "rating": 4.5,
+      "reviews": 45,
+      "calls": 9870,
+      "status": "published",
+      "version": "1.2.0",
+      "tags": ["ERNIE-4", "隐私保护", "数据安全"],
+      "provider": "安全合规组",
+      "owner": "赵雪",
+      "updatedAt": "2026-06-19",
+      "publishedAt": "2026-06-19",
+      "icon": "fa-user-shield",
+      "color": "#F59E0B",
+      "type": "Knowledge",
+      "detail": {
+        "inputParams": [
+          { "name": "data_content", "type": "string", "required": true, "desc": "原始数据" },
+          { "name": "sensitivity_level", "type": "string", "required": false, "desc": "敏感级别" }
+        ],
+        "outputParams": [
+          { "name": "masked_data", "type": "string", "desc": "脱敏后数据" },
+          { "name": "detected_types", "type": "array", "desc": "检测到的敏感类型" }
+        ],
+        "protocols": ["MCP", "Open API", "SDK"],
+        "models": ["ERNIE-4"],
+        "knowledgeBases": ["脱敏规则库"],
+        "lastUpdate": "2026-06-19",
+        "example": "输入：data_content='姓名:张三，手机:13800138000'\n输出：masked_data='姓名:张**, 手机:138****8000', detected_types=['姓名', '手机号']"
+      }
+    },
+    {
+      "id": "cap-006",
+      "name": "知识问答",
+      "description": "基于知识库的智能问答系统，支持多轮对话",
+      "category": "运营助手",
+      "categoryId": "ops",
+      "rating": 4.8,
+      "reviews": 156,
+      "calls": 32100,
+      "status": "published",
+      "version": "2.2.0",
+      "tags": ["Claude", "知识检索", "智能问答"],
+      "provider": "运营支持组",
+      "owner": "王强",
+      "updatedAt": "2026-06-25",
+      "publishedAt": "2026-06-05",
+      "icon": "fa-comments",
+      "color": "#06B6D4",
+      "type": "Knowledge",
+      "detail": {
+        "inputParams": [
+          { "name": "question", "type": "string", "required": true, "desc": "问题内容" },
+          { "name": "kb_id", "type": "string", "required": false, "desc": "知识库ID" }
+        ],
+        "outputParams": [
+          { "name": "answer", "type": "string", "desc": "回答内容" },
+          { "name": "references", "type": "array", "desc": "参考文档" }
+        ],
+        "protocols": ["MCP", "Open API", "SDK"],
+        "models": ["Claude"],
+        "knowledgeBases": ["政企数据标准库", "运营知识库", "API文档库"],
+        "lastUpdate": "2026-06-25",
+        "example": "输入：question='如何申请数据权限？'\n输出：answer='您可以通过数据门户提交申请...', references=['数据权限申请流程.docx']"
+      }
+    },
+    {
+      "id": "cap-007",
+      "name": "指标预测",
+      "description": "基于时序模型预测关键业务指标趋势",
+      "category": "数据治理",
+      "categoryId": "datagovernance",
+      "rating": 4.4,
+      "reviews": 38,
+      "calls": 8560,
+      "status": "published",
+      "version": "1.0.0",
+      "tags": ["时序预测", "业务智能", "趋势分析"],
+      "provider": "数据治理组",
+      "owner": "陈晓燕",
+      "updatedAt": "2026-06-12",
+      "publishedAt": "2026-06-12",
+      "icon": "fa-chart-area",
+      "color": "#EC4899",
+      "type": "Model",
+      "detail": {
+        "inputParams": [
+          { "name": "metric", "type": "string", "required": true, "desc": "指标名称" },
+          { "name": "history_data", "type": "array", "required": true, "desc": "历史数据" }
+        ],
+        "outputParams": [
+          { "name": "forecast", "type": "array", "desc": "预测结果" },
+          { "name": "confidence", "type": "number", "desc": "置信度" }
+        ],
+        "protocols": ["Open API", "SDK"],
+        "models": ["Prophet", "ARIMA"],
+        "knowledgeBases": [],
+        "lastUpdate": "2026-06-12",
+        "example": "输入：metric='销售额', history_data=[...]\n输出：forecast=[{date:'2024-07', value:120}], confidence=0.85"
+      }
+    },
+    {
+      "id": "cap-008",
+      "name": "异常检测",
+      "description": "自动识别数据流中的异常值和异常模式",
+      "category": "数据治理",
+      "categoryId": "datagovernance",
+      "rating": 4.3,
+      "reviews": 29,
+      "calls": 6540,
+      "status": "published",
+      "version": "1.1.0",
+      "tags": ["机器学习", "异常识别", "数据质量"],
+      "provider": "数据平台组",
+      "owner": "李娜",
+      "updatedAt": "2026-06-08",
+      "publishedAt": "2026-06-08",
+      "icon": "fa-triangle-exclamation",
+      "color": "#EF4444",
+      "type": "MCP",
+      "detail": {
+        "inputParams": [
+          { "name": "data_stream", "type": "array", "required": true, "desc": "数据流" },
+          { "name": "threshold", "type": "number", "required": false, "desc": "阈值" }
+        ],
+        "outputParams": [
+          { "name": "anomalies", "type": "array", "desc": "异常列表" },
+          { "name": "scores", "type": "array", "desc": "异常分数" }
+        ],
+        "protocols": ["MCP", "SDK"],
+        "models": ["Isolation Forest"],
+        "knowledgeBases": [],
+        "lastUpdate": "2026-06-08",
+        "example": "输入：data_stream=[1,2,3,100,4,5]\n输出：anomalies=[{index:3, value:100, score:0.9}], scores=[0.1,0.1,0.2,0.9,0.1,0.1]"
+      }
+    }
+  ],
+  "experience": {
+    "inputPlaceholder": "请输入您的问题，例如：帮我编目'销售数据集'",
+    "submitText": "运行",
+    "examples": [
+      "帮我编目销售数据集",
+      "最近一周销售额最高的产品是什么？",
+      "如何申请数据权限？"
+    ]
+  },
+  "integration": [
+    {
+      "id": "mcp",
+      "name": "MCP",
+      "fullName": "Model Context Protocol",
+      "icon": "fa-plug",
+      "color": "#10B981",
+      "description": "标准化模型上下文协议，支持工具调用、资源访问和提示词模板",
+      "scenario": "适用于需要调用多种AI能力的复杂应用场景，特别是Agent和多工具协同场景",
+      "docUrl": "#",
+      "status": "available"
+    },
+    {
+      "id": "openapi",
+      "name": "Open API",
+      "fullName": "RESTful API",
+      "icon": "fa-code",
+      "color": "#4F46E5",
+      "description": "基于RESTful设计的HTTP接口，提供JSON格式的数据交换",
+      "scenario": "适用于Web和移动应用接入，跨语言、跨平台的标准HTTP调用",
+      "docUrl": "#",
+      "status": "available"
+    },
+    {
+      "id": "sdk",
+      "name": "SDK",
+      "fullName": "Software Development Kit",
+      "icon": "fa-box",
+      "color": "#8B5CF6",
+      "description": "多语言软件开发包，提供Python、JavaScript、Java等SDK支持",
+      "scenario": "适用于需要深度集成的企业级应用，提供完整的能力封装",
+      "docUrl": "#",
+      "status": "available"
+    },
+    {
+      "id": "a2a",
+      "name": "A2A",
+      "fullName": "Agent to Agent Protocol",
+      "icon": "fa-robot",
+      "color": "#64748B",
+      "description": "智能体间通信协议，支持多智能体协作与任务分发",
+      "scenario": "预留协议，适用于未来多智能体协作场景",
+      "docUrl": "#",
+      "status": "coming"
+    }
+  ],
+  "recommend": {
+    "guessYouLike": [
+      { "id": "cap-009", "name": "文档智能解析", "description": "对PDF、Word等文档进行智能解析和结构化提取", "rating": 4.6, "calls": 8920, "icon": "fa-file-alt", "color": "#0EA5E9" },
+      { "id": "cap-010", "name": "数据血缘分析", "description": "自动追踪和可视化数据流转路径及依赖关系", "rating": 4.5, "calls": 7230, "icon": "fa-project-diagram", "color": "#8B5CF6" },
+      { "id": "cap-011", "name": "法规合规检查", "description": "自动检查数据处理是否符合法规要求", "rating": 4.7, "calls": 5620, "icon": "fa-scale-balanced", "color": "#F59E0B" }
+    ],
+    "latestPublish": [
+      { "id": "cap-012", "name": "接口测试助手", "description": "自动化接口测试用例生成与执行", "rating": 4.3, "calls": 0, "icon": "fa-vial", "color": "#06B6D4", "publishedAt": "2026-06-28" },
+      { "id": "cap-013", "name": "数据质量评分", "description": "对数据集完整性、准确性进行多维度评分", "rating": 4.2, "calls": 2340, "icon": "fa-award", "color": "#EC4899", "publishedAt": "2026-06-27" },
+      { "id": "cap-014", "name": "指标计算引擎", "description": "高性能业务指标实时计算服务", "rating": 4.8, "calls": 15600, "icon": "fa-calculator", "color": "#10B981", "publishedAt": "2026-06-26" }
+    ],
+    "hotCalls": [
+      { "id": "cap-001", "name": "智能编目", "description": "基于大模型自动对数据集进行分类标注", "rating": 4.8, "calls": 28430, "icon": "fa-folder-tree", "color": "#4F46E5" },
+      { "id": "cap-002", "name": "找数寻源", "description": "根据自然语言描述定位数据资产", "rating": 4.6, "calls": 21890, "icon": "fa-magnifying-glass", "color": "#0EA5E9" },
+      { "id": "cap-003", "name": "运营助手", "description": "数据质量监控和问题诊断", "rating": 4.9, "calls": 19240, "icon": "fa-chart-line", "color": "#10B981" }
+    ]
+  }
+}

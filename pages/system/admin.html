@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Administration Center - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="content-page">
+  <!-- Loading State -->
+  <div class="admin-loading" id="admin-loading">
+    <i class="fa-solid fa-spinner fa-spin"></i>
+    <span>加载中...</span>
+  </div>
+
+  <!-- Admin Content -->
+  <div class="admin-container" id="admin-container" style="display: none;">
+    <!-- KPI Grid -->
+    <div class="admin-kpi-grid" id="admin-kpi-grid">
+      <!-- Filled by JS -->
+    </div>
+
+    <!-- Main Grid -->
+    <div class="admin-main-grid">
+      <!-- Content Section -->
+      <div class="admin-content-section">
+        <!-- Tabs -->
+        <div class="admin-tabs">
+          <button class="admin-tab-item active" data-tab="users">
+            <i class="fa-solid fa-users"></i>
+            用户管理
+            <span class="admin-tab-count" id="users-count">8</span>
+          </button>
+          <button class="admin-tab-item" data-tab="roles">
+            <i class="fa-solid fa-shield-halved"></i>
+            角色管理
+            <span class="admin-tab-count">5</span>
+          </button>
+          <button class="admin-tab-item" data-tab="configs">
+            <i class="fa-solid fa-gear"></i>
+            系统配置
+          </button>
+          <button class="admin-tab-item" data-tab="logs">
+            <i class="fa-solid fa-file-lines"></i>
+            日志管理
+          </button>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="admin-tab-content">
+          <!-- Users Panel -->
+          <div class="admin-tab-panel active" id="tab-users">
+            <div class="admin-toolbar">
+              <div class="admin-toolbar-left">
+                <div class="admin-search">
+                  <i class="fa-solid fa-search admin-search-icon"></i>
+                  <input type="text" placeholder="搜索用户姓名、账号...">
+                </div>
+                <div class="admin-select">
+                  <select>
+                    <option value="">全部状态</option>
+                    <option value="active">启用</option>
+                    <option value="inactive">禁用</option>
+                  </select>
+                </div>
+                <div class="admin-select">
+                  <select>
+                    <option value="">全部角色</option>
+                    <option value="platform_admin">平台管理员</option>
+                    <option value="ai_ops_admin">AI运营管理员</option>
+                    <option value="ai_developer">AI开发人员</option>
+                    <option value="biz_admin">业务管理员</option>
+                    <option value="user">普通用户</option>
+                  </select>
+                </div>
+              </div>
+              <div class="admin-toolbar-right">
+                <button class="admin-btn admin-btn-primary">
+                  <i class="fa-solid fa-plus"></i>
+                  新增用户
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>用户信息</th>
+                    <th>所属组织</th>
+                    <th>角色</th>
+                    <th>状态</th>
+                    <th>最后登录</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body">
+                  <!-- Filled by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="admin-pagination">
+              <div class="admin-pagination-info">共 8 条记录</div>
+              <div class="admin-pagination-controls">
+                <button class="admin-pagination-btn" disabled>
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button class="admin-pagination-btn active">1</button>
+                <button class="admin-pagination-btn">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Roles Panel -->
+          <div class="admin-tab-panel" id="tab-roles">
+            <div class="admin-toolbar">
+              <div class="admin-toolbar-left">
+                <div class="admin-search">
+                  <i class="fa-solid fa-search admin-search-icon"></i>
+                  <input type="text" placeholder="搜索角色名称...">
+                </div>
+              </div>
+              <div class="admin-toolbar-right">
+                <button class="admin-btn admin-btn-primary">
+                  <i class="fa-solid fa-plus"></i>
+                  新增角色
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-role-grid" id="roles-grid">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+
+          <!-- Configs Panel -->
+          <div class="admin-tab-panel" id="tab-configs">
+            <div class="admin-toolbar">
+              <div class="admin-toolbar-left">
+                <span class="tag tag-info">
+                  <i class="fa-solid fa-circle-info"></i>
+                  点击配置项可直接编辑
+                </span>
+              </div>
+              <div class="admin-toolbar-right">
+                <button class="admin-btn admin-btn-secondary">
+                  <i class="fa-solid fa-rotate-left"></i>
+                  恢复默认
+                </button>
+                <button class="admin-btn admin-btn-primary">
+                  <i class="fa-solid fa-floppy-disk"></i>
+                  保存配置
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-config-grid" id="configs-container">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+
+          <!-- Logs Panel -->
+          <div class="admin-tab-panel" id="tab-logs">
+            <!-- Log Sub-tabs -->
+            <div class="admin-log-tabs">
+              <button class="admin-log-tab active" data-logtab="operation">
+                <i class="fa-solid fa-clipboard-list"></i>
+                操作日志
+              </button>
+              <button class="admin-log-tab" data-logtab="login">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                登录日志
+              </button>
+              <button class="admin-log-tab" data-logtab="publish">
+                <i class="fa-solid fa-rocket"></i>
+                发布日志
+              </button>
+              <button class="admin-log-tab" data-logtab="invocation">
+                <i class="fa-solid fa-play"></i>
+                调用日志
+              </button>
+              <button class="admin-log-tab" data-logtab="system">
+                <i class="fa-solid fa-server"></i>
+                系统日志
+              </button>
+            </div>
+
+            <!-- Log Contents -->
+            <div class="admin-log-content">
+              <!-- Operation Logs -->
+              <div class="admin-log-panel active" id="log-operation">
+                <div id="log-operation-body">
+                  <!-- Filled by JS -->
+                </div>
+              </div>
+
+              <!-- Login Logs -->
+              <div class="admin-log-panel" id="log-login">
+                <div id="log-login-body">
+                  <!-- Filled by JS -->
+                </div>
+              </div>
+
+              <!-- Publish Logs -->
+              <div class="admin-log-panel" id="log-publish">
+                <div id="log-publish-body">
+                  <!-- Filled by JS -->
+                </div>
+              </div>
+
+              <!-- Invocation Logs -->
+              <div class="admin-log-panel" id="log-invocation">
+                <div id="log-invocation-body">
+                  <!-- Filled by JS -->
+                </div>
+              </div>
+
+              <!-- System Logs -->
+              <div class="admin-log-panel" id="log-system">
+                <div id="log-system-body">
+                  <!-- Filled by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Platform Info Sidebar -->
+      <div class="admin-platform-info" id="admin-platform-info">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div class="admin-modal-overlay" id="user-modal">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3 class="admin-modal-title" id="modal-user-title">编辑用户</h3>
+        <button class="admin-modal-close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="admin-form-group">
+          <label class="admin-form-label">姓名</label>
+          <input type="text" class="admin-form-input" id="modal-user-name">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">账号</label>
+          <input type="text" class="admin-form-input" id="modal-user-account">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">所属组织</label>
+          <input type="text" class="admin-form-input" id="modal-user-org">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">角色</label>
+          <select class="admin-form-select" id="modal-user-role">
+            <option value="平台管理员">平台管理员</option>
+            <option value="AI运营管理员">AI运营管理员</option>
+            <option value="AI开发人员">AI开发人员</option>
+            <option value="业务管理员">业务管理员</option>
+            <option value="普通用户">普通用户</option>
+          </select>
+        </div>
+      </div>
+      <div class="admin-modal-footer">
+        <button class="admin-btn admin-btn-secondary admin-modal-cancel">取消</button>
+        <button class="admin-btn admin-btn-primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="admin-toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="../../assets/js/admin.js"></script>
+  <script>
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'menuHighlight', url: 'admin.html' }, '*');
+    }
+  </script>
+  <script>
+    // Hide loading when admin is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        document.getElementById('admin-loading').style.display = 'none';
+        document.getElementById('admin-container').style.display = 'block';
+      }, 300);
+    });
+  </script>
+</body>
+</html>

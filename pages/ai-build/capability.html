@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI能力管理 - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/capability.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="content-page">
+  <!-- 页面内容 -->
+  <div class="app-content" id="app-content">
+    <!-- ① Page Header -->
+    <div class="capability-page-header">
+      <div class="capability-page-header-left">
+        <h1 class="capability-page-title">AI能力管理</h1>
+        <p class="capability-page-subtitle">统一建设、管理和运营平台AI能力资产</p>
+      </div>
+      <div class="capability-page-actions">
+        <button class="btn btn-secondary" id="btn-import-capability">
+          <i class="fa-solid fa-upload"></i> 导入能力
+        </button>
+        <button class="btn btn-secondary" id="btn-batch-manage">
+          <i class="fa-solid fa-list-check"></i> 批量管理
+        </button>
+        <button class="btn btn-primary" id="btn-create-capability">
+          <i class="fa-solid fa-plus"></i> 新建AI能力
+        </button>
+      </div>
+    </div>
+
+    <!-- ② AI能力概览 -->
+    <section class="cap-section-gap">
+      <div id="overview-container" class="overview-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ③ 能力分类统计 -->
+    <section class="cap-section-gap">
+      <div class="section-header">
+        <h2 class="section-title">AI能力分类</h2>
+        <p class="section-desc">点击分类卡片筛选对应类型能力</p>
+      </div>
+      <div id="category-container" class="category-stats-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ④ 筛选工具栏 -->
+    <section class="cap-section-gap">
+      <div class="filter-toolbar">
+        <div class="filter-group">
+          <div class="filter-input">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="filter-keyword" placeholder="搜索能力名称、编码..." oninput="handleFilterChange()">
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">能力类型</span>
+          <select class="filter-select" id="filter-type" onchange="handleFilterChange()">
+            <option value="">全部</option>
+            <option value="Prompt">Prompt</option>
+            <option value="Workflow">Workflow</option>
+            <option value="Knowledge">Knowledge</option>
+            <option value="Model">Model</option>
+            <option value="MCP">MCP</option>
+            <option value="Agent">Agent</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">状态</span>
+          <select class="filter-select" id="filter-status" onchange="handleFilterChange()">
+            <option value="">全部</option>
+            <option value="published">已发布</option>
+            <option value="draft">草稿</option>
+            <option value="testing">测试中</option>
+            <option value="deprecated">已停用</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">负责人</span>
+          <select class="filter-select" id="filter-owner" onchange="handleFilterChange()">
+            <option value="">全部</option>
+            <option value="张明">张明</option>
+            <option value="李娜">李娜</option>
+            <option value="王强">王强</option>
+            <option value="刘伟">刘伟</option>
+            <option value="赵雪">赵雪</option>
+            <option value="陈晓燕">陈晓燕</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-ghost btn-sm" onclick="resetFilters()">
+            <i class="fa-solid fa-rotate-left"></i> 重置
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑤⑥ AI能力资产列表 & 视图切换 -->
+    <section class="cap-section-gap">
+      <div class="view-toggle-toolbar">
+        <div class="view-toggle-left">
+          <span id="result-count" class="result-count">共 0 个能力</span>
+        </div>
+        <div class="view-toggle-right">
+          <div class="view-toggle-buttons">
+            <button class="view-toggle-btn active" data-view="table" onclick="switchView('table')">
+              <i class="fa-solid fa-list"></i> 列表
+            </button>
+            <button class="view-toggle-btn" data-view="card" onclick="switchView('card')">
+              <i class="fa-solid fa-grid-2"></i> 卡片
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="capability-list-container">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ⑨ Pagination -->
+    <section class="cap-section-gap">
+      <div id="pagination-container" class="pagination-container">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+  </div>
+
+  <!-- ⑦ Drawer for Capability Details -->
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="drawer-title" id="drawer-title">能力详情</div>
+      <button class="drawer-close" id="drawer-close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body">
+      <!-- Rendered by JS -->
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-secondary" onclick="closeDrawer()">
+        <i class="fa-solid fa-arrow-left"></i> 返回
+      </button>
+      <button class="btn btn-primary" onclick="showToast('已保存能力配置', 'success')">
+        <i class="fa-solid fa-check"></i> 保存
+      </button>
+    </div>
+  </div>
+
+  <!-- ⑧ Create Capability Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="create-modal">
+      <div class="modal-header">
+        <div class="modal-title">新建AI能力</div>
+        <button class="modal-close" id="modal-close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="create-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">能力名称 <span class="required">*</span></label>
+              <input type="text" class="form-input" id="cap-name" placeholder="请输入能力名称" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">能力编码 <span class="required">*</span></label>
+              <input type="text" class="form-input" id="cap-code" placeholder="如: cap-smart-search" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">能力类型 <span class="required">*</span></label>
+              <select class="form-select" id="cap-type" required>
+                <option value="">请选择</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">所属分类</label>
+              <select class="form-select" id="cap-category">
+                <option value="">请选择</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">默认模型</label>
+              <select class="form-select" id="cap-model">
+                <option value="">请选择</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">负责人</label>
+              <select class="form-select" id="cap-owner">
+                <option value="">请选择</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">能力描述</label>
+              <textarea class="form-textarea" id="cap-description" placeholder="请输入能力描述"></textarea>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">Prompt模板</label>
+              <textarea class="form-textarea" id="cap-prompt" placeholder="请输入Prompt模板"></textarea>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">绑定配置</label>
+              <div class="form-checkbox-group">
+                <label class="form-checkbox">
+                  <input type="checkbox" id="cap-mcp" checked>
+                  <span>启用MCP服务</span>
+                </label>
+                <label class="form-checkbox">
+                  <input type="checkbox" id="cap-api" checked>
+                  <span>开放API</span>
+                </label>
+                <label class="form-checkbox">
+                  <input type="checkbox" id="cap-sdk" checked>
+                  <span>开放SDK</span>
+                </label>
+              </div>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-checkbox">
+                <input type="checkbox" id="cap-immediate-publish">
+                <span>立即发布</span>
+              </label>
+              <span class="form-hint">勾选后能力将直接发布，否则将保存为草稿</span>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-cancel">取消</button>
+        <button class="btn btn-primary" id="modal-confirm">
+          <i class="fa-solid fa-check"></i> 创建
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/capability.js"></script>
+
+  <!-- 通知父页面加载完成 -->
+  <script>
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'menuHighlight', url: 'capability.html' }, '*');
+    }
+  </script>
+</body>
+</html>

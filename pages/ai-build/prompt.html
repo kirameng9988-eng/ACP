@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt管理 - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/component.css">
+  <link rel="stylesheet" href="../../assets/css/prompt.css">
+</head>
+<body class="content-page">
+  <div class="app-content" id="app-content">
+    <!-- Page Header -->
+    <div class="page-header" style="margin-bottom: var(--space-4);">
+      <h1 class="page-title" style="display: flex; align-items: center; gap: var(--space-3);">
+        <i class="fa-solid fa-terminal" style="color: var(--color-primary);"></i>
+        Prompt Studio
+      </h1>
+      <p class="page-subtitle">平台 Prompt 资产中心 · 创建、编辑、测试和发布提示词</p>
+    </div>
+
+    <!-- Studio Layout -->
+    <div class="prompt-studio">
+
+      <!-- ① Overview Stats -->
+      <div class="studio-overview" id="overviewStats">
+        <div class="overview-stat">
+          <div class="overview-stat-icon total"><i class="fa-solid fa-layer-group"></i></div>
+          <div class="overview-stat-content">
+            <div class="overview-stat-label">Prompt 总数</div>
+            <div class="overview-stat-value">--</div>
+          </div>
+        </div>
+        <div class="overview-stat">
+          <div class="overview-stat-icon published"><i class="fa-solid fa-check-circle"></i></div>
+          <div class="overview-stat-content">
+            <div class="overview-stat-label">已发布</div>
+            <div class="overview-stat-value">--</div>
+          </div>
+        </div>
+        <div class="overview-stat">
+          <div class="overview-stat-icon testing"><i class="fa-solid fa-flask"></i></div>
+          <div class="overview-stat-content">
+            <div class="overview-stat-label">测试中</div>
+            <div class="overview-stat-value">--</div>
+          </div>
+        </div>
+        <div class="overview-stat">
+          <div class="overview-stat-icon draft"><i class="fa-solid fa-file-edit"></i></div>
+          <div class="overview-stat-content">
+            <div class="overview-stat-label">草稿</div>
+            <div class="overview-stat-value">--</div>
+          </div>
+        </div>
+        <div class="overview-stat">
+          <div class="overview-stat-icon calls"><i class="fa-solid fa-chart-line"></i></div>
+          <div class="overview-stat-content">
+            <div class="overview-stat-label">总调用次数</div>
+            <div class="overview-stat-value">--</div>
+          </div>
+        </div>
+        <div class="overview-stat">
+          <div class="overview-stat-icon models"><i class="fa-solid fa-microchip"></i></div>
+          <div class="overview-stat-content">
+            <div class="overview-stat-label">分类</div>
+            <div class="overview-stat-value">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Studio Area -->
+      <div class="studio-main">
+
+        <!-- ② Left: Prompt List -->
+        <div class="studio-sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-title">
+              <i class="fa-solid fa-list"></i>
+              Prompt 列表
+            </div>
+            <div class="sidebar-actions">
+              <button class="btn-sm" id="newPrompt">
+                <i class="fa-solid fa-plus"></i>新建
+              </button>
+              <button class="btn-sm" id="importPrompt">
+                <i class="fa-solid fa-upload"></i>导入
+              </button>
+            </div>
+            <div class="search-box">
+              <i class="fa-solid fa-search search-icon"></i>
+              <input type="text" class="search-input" id="searchInput" placeholder="搜索 Prompt...">
+            </div>
+            <div class="filter-row">
+              <select class="filter-select" id="categoryFilter">
+                <option value="">全部分类</option>
+                <option value="数据问答">数据问答</option>
+                <option value="数据编目">数据编目</option>
+                <option value="数据开发">数据开发</option>
+                <option value="运营助手">运营助手</option>
+                <option value="审批助手">审批助手</option>
+                <option value="开发助手">开发助手</option>
+                <option value="知识问答">知识问答</option>
+                <option value="Agent Prompt">Agent Prompt</option>
+              </select>
+              <select class="filter-select" id="statusFilter">
+                <option value="">全部状态</option>
+                <option value="published">已发布</option>
+                <option value="testing">测试中</option>
+                <option value="draft">草稿</option>
+              </select>
+            </div>
+          </div>
+          <div class="prompt-list" id="promptList">
+            <!-- Prompt items will be rendered here -->
+          </div>
+        </div>
+
+        <!-- Center: Editor & Test -->
+        <div class="studio-center">
+
+          <!-- ③ Prompt Editor -->
+          <div class="editor-section">
+            <div class="editor-header">
+              <div class="editor-title">
+                <h3 id="editorTitle">选择 Prompt</h3>
+                <span class="editor-badge" id="editorBadge">v1.0</span>
+              </div>
+              <div class="editor-actions">
+                <div class="model-info">
+                  <span class="model-label">模型:</span>
+                  <span class="model-name" id="modelName">--</span>
+                </div>
+                <div class="temp-control">
+                  <span class="temp-label">温度:</span>
+                  <input type="range" class="temp-slider" id="tempSlider" min="0" max="1" step="0.1" value="0.7">
+                  <span class="temp-value" id="tempValue">0.7</span>
+                </div>
+                <select class="version-selector" id="versionSelect">
+                  <option value="3.2">v3.2</option>
+                </select>
+                <span class="version-count" id="versionCount">1 个版本</span>
+                <button class="btn-sm btn-sm-primary">
+                  <i class="fa-solid fa-save"></i>保存
+                </button>
+              </div>
+            </div>
+            <div class="editor-tabs">
+              <button class="editor-tab active" data-tab="system">System Prompt</button>
+              <button class="editor-tab" data-tab="user">User Prompt</button>
+              <button class="editor-tab" data-tab="assistant">Assistant Prompt</button>
+            </div>
+            <div class="editor-content">
+              <!-- System Prompt -->
+              <div class="editor-pane active" id="systemPromptPane">
+                <div class="code-editor">
+                  <div class="code-editor-header">
+                    <div class="code-editor-title">
+                      <i class="fa-solid fa-robot"></i>
+                      <span>System Prompt</span>
+                    </div>
+                    <span class="code-editor-lang">Markdown</span>
+                  </div>
+                  <div class="code-editor-body" id="systemPromptEditor">
+                    <div class="empty-state-inline">
+                      <i class="fa-solid fa-hand-pointer"></i>
+                      <h3>选择左侧 Prompt</h3>
+                      <p>从列表中选择一个 Prompt 开始编辑</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- User Prompt -->
+              <div class="editor-pane" id="userPromptPane">
+                <div class="code-editor">
+                  <div class="code-editor-header">
+                    <div class="code-editor-title">
+                      <i class="fa-solid fa-user"></i>
+                      <span>User Prompt</span>
+                    </div>
+                    <span class="code-editor-lang">Template</span>
+                  </div>
+                  <div class="code-editor-body" id="userPromptEditor">
+                    <!-- User prompt with variables -->
+                  </div>
+                </div>
+              </div>
+              <!-- Assistant Prompt -->
+              <div class="editor-pane" id="assistantPromptPane">
+                <div class="code-editor">
+                  <div class="code-editor-header">
+                    <div class="code-editor-title">
+                      <i class="fa-solid fa-comment"></i>
+                      <span>Assistant Prompt</span>
+                    </div>
+                    <span class="code-editor-lang">Markdown</span>
+                  </div>
+                  <div class="code-editor-body" id="assistantPromptEditor">
+                    <!-- Assistant response template -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ⑤ Prompt Test Area -->
+          <div class="test-section">
+            <div class="test-header">
+              <div class="test-title">
+                <i class="fa-solid fa-play-circle"></i>
+                Prompt 测试
+              </div>
+              <div class="test-controls">
+                <select class="test-model-select" id="testModel">
+                  <option value="GPT-4o">GPT-4o</option>
+                  <option value="Claude-3.5-Sonnet">Claude-3.5-Sonnet</option>
+                  <option value="Qwen-Max">Qwen-Max</option>
+                  <option value="ERNIE-4">ERNIE-4</option>
+                  <option value="GPT-4o-Mini">GPT-4o-Mini</option>
+                </select>
+                <button class="btn-run" id="runTest">
+                  <i class="fa-solid fa-play"></i>
+                  运行测试
+                </button>
+              </div>
+            </div>
+            <div class="test-body">
+              <div class="test-input-panel">
+                <div class="test-panel-title">
+                  <i class="fa-solid fa-keyboard"></i>
+                  输入参数
+                </div>
+                <div class="test-variables" id="testInputs">
+                  <!-- Test inputs will be rendered here -->
+                </div>
+              </div>
+              <div class="test-output-panel">
+                <div class="test-panel-title">
+                  <i class="fa-solid fa-terminal"></i>
+                  返回结果
+                </div>
+                <div class="test-output-area">
+                  <div class="test-output-header">
+                    <div class="test-output-meta">
+                      <span class="test-output-stat tokens">
+                        <i class="fa-solid fa-hashtag"></i>
+                        <span id="tokenCount">0</span> tokens
+                      </span>
+                      <span class="test-output-stat latency">
+                        <i class="fa-solid fa-clock"></i>
+                        <span id="latency">0</span>ms
+                      </span>
+                      <span class="test-output-stat version">
+                        <i class="fa-solid fa-code-branch"></i>
+                        <span id="testVersion">v1.0</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="test-output-body" id="testOutputBody">
+                    <div class="empty-state-inline" style="padding: var(--space-8);">
+                      <i class="fa-solid fa-flask" style="font-size: 32px;"></i>
+                      <h3>准备就绪</h3>
+                      <p>填写参数后点击"运行测试"</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ④ & ⑥ Right: Variables & Version History -->
+        <div class="studio-right">
+
+          <!-- Variables Panel -->
+          <div class="variables-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i class="fa-solid fa-list-check"></i>
+                变量管理
+              </div>
+              <div class="panel-actions">
+                <button class="btn-icon" id="addVariable" title="添加变量">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+            <div class="variables-list" id="variablesList">
+              <!-- Variables will be rendered here -->
+              <div class="empty-state-inline" style="padding: var(--space-6);">
+                <p style="font-size: var(--font-size-xs);">选择 Prompt 查看变量</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Version History Panel -->
+          <div class="version-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i class="fa-solid fa-history"></i>
+                版本历史
+              </div>
+              <div class="panel-actions">
+                <button class="btn-icon" title="回滚到历史版本">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </button>
+              </div>
+            </div>
+            <div class="version-list" id="versionList">
+              <!-- Version history will be rendered here -->
+              <div class="empty-state-inline" style="padding: var(--space-6);">
+                <p style="font-size: var(--font-size-xs);">选择 Prompt 查看版本</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../../assets/js/prompt.js"></script>
+  <script>
+    window.addEventListener('message', function(event) {
+      if (event.data === 'unload') {
+        window.scrollTo(0, 0);
+      }
+    });
+    window.parent.postMessage({ type: 'contentLoaded', url: 'prompt.html' }, '*');
+  </script>
+</body>
+</html>

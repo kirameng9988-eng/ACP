@@ -1,0 +1,55 @@
+/* =====================================================
+   AI Capability Open Platform - Main CSS Entry
+   Unified Design System Import
+   ===================================================== */
+
+/* === Design Tokens === */
+@import './variables.css';
+
+/* === Base Theme & Typography === */
+@import './theme.css';
+
+/* === Layout === */
+@import './layout.css';
+
+/* === Components === */
+@import './button.css';
+@import './card.css';
+@import './table.css';
+@import './form.css';
+@import './component.css';
+
+/* === Utilities === */
+@import './animation.css';
+@import './utilities.css';
+
+/* =====================================================
+   How to use this design system:
+
+   1. Link this file in your HTML:
+      <link rel="stylesheet" href="assets/css/index.css">
+
+   2. Use CSS variables defined in variables.css:
+      color: var(--color-primary);
+      padding: var(--space-4);
+      font-size: var(--font-size-base);
+
+   3. Use pre-built component classes:
+      <button class="btn btn-primary">Click Me</button>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Card Title</span>
+        </div>
+        <div class="card-body">Content</div>
+      </div>
+
+   4. Use utility classes for quick styling:
+      <div class="flex items-center justify-between gap-4 p-4">
+      <span class="text-primary font-semibold">Hello</span>
+
+   5. Use typography classes:
+      <h1 class="h1">Heading</h1>
+      <p class="body">Body text</p>
+      <span class="caption">Caption</span>
+
+   ===================================================== */

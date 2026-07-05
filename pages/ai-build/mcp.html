@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Hub（MCP服务中心） - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/component.css">
+  <link rel="stylesheet" href="../../assets/css/form.css">
+  <link rel="stylesheet" href="../../assets/css/button.css">
+  <link rel="stylesheet" href="../../assets/css/mcp.css">
+</head>
+<body class="content-page">
+  <div class="page-header">
+    <h1 class="page-title">MCP Hub（MCP服务中心）</h1>
+    <p class="page-subtitle">平台所有MCP能力统一管理中心 · 基于 MCP 标准，实现 AI 能力统一开放与互联互通</p>
+  </div>
+
+  <!-- MCP Hub Container -->
+  <div class="mcp-hub">
+    <!-- Product Concept Banner -->
+    <div class="mcp-concept">
+      <div class="mcp-concept-text">基于 MCP 标准，实现 AI 能力统一开放与互联互通</div>
+    </div>
+
+    <!-- ① MCP Overview Cards -->
+    <section class="mcp-overview" id="mcpOverview">
+      <!-- Rendered by JS -->
+    </section>
+
+    <!-- Tab Navigation -->
+    <div class="mcp-tabs">
+      <button class="tab-item active mcp-tab-btn" data-tab="catalog" onclick="switchTab('catalog')">
+        <i class="fa-solid fa-server"></i> 服务目录
+      </button>
+      <button class="tab-item mcp-tab-btn" data-tab="playground" onclick="switchTab('playground')">
+        <i class="fa-solid fa-play"></i> MCP Playground
+      </button>
+      <button class="tab-item mcp-tab-btn" data-tab="relations" onclick="switchTab('relations')">
+        <i class="fa-solid fa-link"></i> 调用关系
+      </button>
+      <button class="tab-item mcp-tab-btn" data-tab="monitor" onclick="switchTab('monitor')">
+        <i class="fa-solid fa-desktop"></i> 健康监控
+      </button>
+      <button class="tab-item mcp-tab-btn" data-tab="capability" onclick="switchTab('capability')">
+        <i class="fa-solid fa-cube"></i> AI能力关联
+      </button>
+      <button class="tab-item mcp-tab-btn" data-tab="open" onclick="switchTab('open')">
+        <i class="fa-solid fa-unlock"></i> 开放能力
+      </button>
+    </div>
+
+    <!-- ②③ Server Catalog + Tool Browser -->
+    <div class="mcp-tabs-content active" id="tab-catalog">
+      <div class="mcp-main-content">
+        <!-- Server Catalog Panel -->
+        <aside class="server-catalog-panel">
+          <div class="server-catalog-header">
+            <span class="server-catalog-title">MCP Server</span>
+            <span style="font-size: var(--font-size-xs); color: var(--color-text-muted);">全部 8 个</span>
+          </div>
+          <div class="server-catalog-search">
+            <div class="search-box">
+              <span class="search-box-icon"><i class="fa-solid fa-search"></i></span>
+              <input type="text" class="search-box-input" id="serverSearch" placeholder="搜索 Server..." oninput="handleServerSearch(this.value)">
+            </div>
+          </div>
+          <div class="server-tags" id="serverTags">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="server-list" id="serverList">
+            <!-- Rendered by JS -->
+          </div>
+        </aside>
+
+        <!-- Tool Browser Panel -->
+        <section class="tool-browser-panel">
+          <div class="tool-browser-header">
+            <span class="tool-browser-title" id="toolBrowserTitle">全部 Tools</span>
+          </div>
+          <div class="tool-browser-content">
+            <div class="tool-grid" id="toolGrid">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ⑥ MCP Playground -->
+    <div class="mcp-tabs-content" id="tab-playground">
+      <div class="playground-container">
+        <div class="playground-main">
+          <div class="playground-header">
+            <span class="playground-title">MCP Playground</span>
+            <div class="playground-selects">
+              <select class="form-select" id="playgroundServerSelect">
+                <!-- Rendered by JS -->
+              </select>
+              <select class="form-select" id="playgroundToolSelect">
+                <!-- Rendered by JS -->
+              </select>
+              <button class="btn btn-primary" id="playgroundRunBtn" onclick="executePlayground()">
+                <i class="fa-solid fa-play"></i> 执行
+              </button>
+            </div>
+          </div>
+          <div class="playground-messages" id="playgroundMessages">
+            <div class="playground-message request">
+              <div class="playground-message-avatar">
+                <i class="fa-solid fa-user"></i>
+              </div>
+              <div class="playground-message-content">
+                <strong>get_data_resources</strong><br>
+                category: "sales"<br>
+                tags: ["重要", "一手"]<br>
+                page: 1
+              </div>
+            </div>
+            <div class="playground-message response">
+              <div class="playground-message-avatar">
+                <i class="fa-solid fa-plug"></i>
+              </div>
+              <div class="playground-message-content">
+                <strong>MCP Response (187ms)</strong><br>
+                返回 2 条数据记录
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="playground-sidebar">
+          <div class="playground-params">
+            <div class="playground-params-title">参数配置</div>
+            <div id="playgroundParams">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+          <div class="playground-response">
+            <div class="playground-response-header">
+              <span class="playground-response-title">响应结果</span>
+            </div>
+            <div class="playground-response-stats" id="playgroundResponseStats">
+              <!-- Rendered by JS -->
+            </div>
+            <div class="playground-response-body" id="playgroundResponse">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+          <div class="playground-logs">
+            <div class="playground-logs-header">
+              <i class="fa-solid fa-list"></i> 执行日志
+            </div>
+            <div class="playground-logs-body" id="playgroundLogs">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ④ Relations Graph -->
+    <div class="mcp-tabs-content" id="tab-relations">
+      <div class="relations-graph-container">
+        <div class="relations-graph-header">
+          <span class="relations-graph-title">MCP 能力调用链</span>
+          <div class="relations-graph-legend">
+            <div class="legend-item">
+              <span class="legend-dot model"></span>
+              AI模型
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot workflow"></span>
+              Workflow
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot mcp"></span>
+              MCP Server
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot external"></span>
+              第三方服务
+            </div>
+          </div>
+        </div>
+        <div class="relations-graph-canvas" id="relationsCanvas">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑦ Health Monitor -->
+    <div class="mcp-tabs-content" id="tab-monitor">
+      <div class="health-monitor-container" id="healthCards">
+        <!-- Rendered by JS -->
+      </div>
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-5);">
+        <div class="health-table-container">
+          <div class="health-table-header">
+            <span class="health-table-title">Server 健康状态</span>
+          </div>
+          <div class="health-table-wrapper">
+            <table class="health-table">
+              <thead>
+                <tr>
+                  <th>状态</th>
+                  <th>Server</th>
+                  <th>在线率</th>
+                  <th>响应时间</th>
+                  <th>失败率</th>
+                  <th>今日调用</th>
+                </tr>
+              </thead>
+              <tbody id="healthTableBody">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="recent-alerts">
+          <div class="recent-alerts-header">
+            <span class="recent-alerts-title">最近告警</span>
+          </div>
+          <div class="recent-alerts-list" id="alertsList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑧ AI Capability Relations -->
+    <div class="mcp-tabs-content" id="tab-capability">
+      <div class="capability-relations-container" id="capabilityRelations">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ⑨ Open Capabilities -->
+    <div class="mcp-tabs-content" id="tab-open">
+      <div class="open-capabilities" id="openCapabilities">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Server Detail Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeAllDrawers()"></div>
+  <aside class="drawer mcp-detail-drawer" id="serverDetailDrawer">
+    <div class="drawer-header">
+      <span class="drawer-title">Server 详情</span>
+      <button class="drawer-close" onclick="closeDrawer('serverDetailDrawer')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="drawer-body" id="serverDetailContent">
+      <!-- Rendered by JS -->
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-secondary" onclick="closeDrawer('serverDetailDrawer')">关闭</button>
+      <button class="btn btn-primary" onclick="closeDrawer('serverDetailDrawer'); switchTab('playground');">
+        <i class="fa-solid fa-play"></i> 在线调试
+      </button>
+    </div>
+  </aside>
+
+  <!-- Tool Detail Drawer -->
+  <aside class="drawer mcp-detail-drawer" id="toolDetailDrawer">
+    <div class="drawer-header">
+      <span class="drawer-title">Tool 详情</span>
+      <button class="drawer-close" onclick="closeDrawer('toolDetailDrawer')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="drawer-body" id="toolDetailContent">
+      <!-- Rendered by JS -->
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-secondary" onclick="closeDrawer('toolDetailDrawer')">关闭</button>
+      <button class="btn btn-primary" onclick="closeDrawer('toolDetailDrawer'); switchTab('playground');">
+        <i class="fa-solid fa-play"></i> 在线调试
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="../../assets/js/mcp.js"></script>
+  <script>
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'menuHighlight', url: 'mcp.html' }, '*');
+    }
+  </script>
+</body>
+</html>

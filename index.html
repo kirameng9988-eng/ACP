@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI能力开放平台</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Sidebar - 由 sidebar.js 动态渲染 -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">AI能力开放平台</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <!-- 菜单由 sidebar.js 动态生成 -->
+      </nav>
+    </aside>
+
+    <!-- Main - iframe 内容区 -->
+    <main class="app-main">
+      <header class="app-header">
+        <div class="header-left">
+          <span class="header-breadcrumb" id="header-breadcrumb">
+            <span>AI能力开放平台</span>
+            <span class="separator">/</span>
+            <span class="current" id="breadcrumb-current">运营总览</span>
+          </span>
+        </div>
+        <div class="header-right">
+          <div class="header-user">
+            <div class="header-avatar">管</div>
+            <span class="header-username">管理员</span>
+            <div class="header-dropdown">
+              <div class="header-dropdown-item">个人中心</div>
+              <div class="header-dropdown-divider"></div>
+              <div class="header-dropdown-item">退出登录</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- iframe 内容区域 -->
+      <div class="app-content app-content-iframe">
+        <iframe
+          name="content-frame"
+          id="content-frame"
+          src="dashboard.html"
+          frameborder="0"
+          scrolling="yes"
+        ></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/menu.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

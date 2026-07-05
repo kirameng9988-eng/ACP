@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Capability Marketplace - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/market.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="content-page">
+  <div class="app-content" id="app-content">
+    <div class="market-page">
+
+      <!-- ① Marketplace Banner -->
+      <section class="market-hero">
+        <div class="market-hero-content">
+          <h1 class="market-hero-title">AI Capability Marketplace</h1>
+          <p class="market-hero-subtitle">统一管理企业AI能力资产，为业务系统提供标准化AI能力服务</p>
+          <div class="market-hero-tagline">
+            <i class="fa-solid fa-quote-left"></i>
+            发现、体验、接入和复用企业AI能力。
+          </div>
+        </div>
+        <div class="market-hero-illustration">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+      </section>
+
+      <!-- ② Featured Carousel -->
+      <section class="featured-section">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fa-solid fa-star"></i>
+            热门能力
+          </h2>
+          <span class="section-action">
+            查看全部 <i class="fa-solid fa-arrow-right"></i>
+          </span>
+        </div>
+        <div class="featured-carousel" id="featured-carousel">
+          <!-- Rendered by JavaScript -->
+        </div>
+      </section>
+
+      <!-- ③ Category Navigation -->
+      <section class="category-section">
+        <div class="category-nav" id="category-nav">
+          <!-- Rendered by JavaScript -->
+        </div>
+      </section>
+
+      <!-- Search -->
+      <section class="search-section">
+        <div class="search-bar">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="搜索能力名称、描述或标签...">
+          </div>
+          <button class="search-btn" id="search-btn">
+            <i class="fa-solid fa-search"></i>
+            搜索
+          </button>
+        </div>
+      </section>
+
+      <!-- ④ AI能力列表 -->
+      <section class="capability-section">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fa-solid fa-layer-group"></i>
+            AI能力
+          </h2>
+          <span class="section-action" id="capability-count">
+            共 <strong>86</strong> 个能力
+          </span>
+        </div>
+        <div class="capability-grid" id="capability-grid">
+          <!-- Rendered by JavaScript -->
+        </div>
+      </section>
+
+      <!-- ⑦ 接入方式 -->
+      <section class="integration-section">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fa-solid fa-plug"></i>
+            接入方式
+          </h2>
+        </div>
+        <div class="integration-grid" id="integration-grid">
+          <!-- Rendered by JavaScript -->
+        </div>
+      </section>
+
+      <!-- ⑧ 推荐能力 -->
+      <section class="recommend-section">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fa-solid fa-thumbs-up"></i>
+            为你推荐
+          </h2>
+        </div>
+        <div class="recommend-tabs" id="recommend-tabs">
+          <button class="recommend-tab active" data-tab="guessYouLike">猜你喜欢</button>
+          <button class="recommend-tab" data-tab="latestPublish">最新发布</button>
+          <button class="recommend-tab" data-tab="hotCalls">热门调用</button>
+        </div>
+        <div class="recommend-grid" id="recommend-grid">
+          <!-- Rendered by JavaScript -->
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ⑤ Detail Drawer -->
+  <div class="detail-drawer-overlay" id="detail-drawer-overlay"></div>
+  <div class="detail-drawer" id="detail-drawer">
+    <div class="detail-drawer-header">
+      <div class="detail-drawer-title">
+        <div class="detail-drawer-title-icon" style="background: #4F46E5">
+          <i class="fa-solid fa-folder-tree"></i>
+        </div>
+        <span>智能编目</span>
+      </div>
+      <button class="detail-drawer-close" onclick="Market.closeDetailDrawer()">×</button>
+    </div>
+    <div class="detail-drawer-body">
+      <!-- Populated by JavaScript -->
+    </div>
+    <div class="detail-drawer-footer">
+      <button class="btn btn-secondary" onclick="Market.openApplyModal()">
+        <i class="fa-solid fa-paper-plane"></i>
+        申请使用
+      </button>
+      <button class="btn btn-primary" onclick="Market.openExperienceModal(Market.selectedCapability?.id)">
+        <i class="fa-solid fa-play"></i>
+        立即体验
+      </button>
+    </div>
+  </div>
+
+  <!-- ⑥ Experience Modal -->
+  <div class="experience-modal-overlay" id="experience-modal-overlay">
+    <div class="experience-modal">
+      <div class="experience-modal-header">
+        <div class="experience-modal-title">
+          <div class="experience-modal-title-icon" style="background: #4F46E5">
+            <i class="fa-solid fa-play"></i>
+          </div>
+          <span>在线体验</span>
+        </div>
+        <button class="experience-modal-close" onclick="Market.closeExperienceModal()">×</button>
+      </div>
+      <div class="experience-modal-body">
+        <div class="experience-input-section">
+          <label class="experience-input-label">输入</label>
+          <textarea class="experience-textarea" id="experience-input" placeholder="请输入您的问题..."></textarea>
+          <div class="experience-examples" id="experience-examples">
+            <!-- Rendered by JavaScript -->
+          </div>
+        </div>
+        <button class="experience-run-btn" id="experience-run-btn" onclick="Market.runExperience()">
+          <i class="fa-solid fa-bolt"></i>
+          运行
+        </button>
+
+        <div class="experience-result-section" id="experience-result">
+          <div class="experience-result-header">
+            <div class="experience-result-title">运行结果</div>
+            <div class="experience-result-stats">
+              <div class="experience-result-stat">
+                <i class="fa-solid fa-microchip"></i>
+                <span id="result-tokens">256</span> Tokens
+              </div>
+              <div class="experience-result-stat">
+                <i class="fa-solid fa-clock"></i>
+                <span id="result-latency">0.23</span>s
+              </div>
+            </div>
+          </div>
+          <div class="experience-result-content" id="experience-output">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+
+        <div class="experience-result-loading hidden" id="experience-loading">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          正在处理中，请稍候...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply Modal -->
+  <div class="apply-modal-overlay" id="apply-modal-overlay">
+    <div class="apply-modal">
+      <div class="apply-modal-header">
+        <div class="apply-modal-title">申请使用能力</div>
+        <button class="apply-modal-close" onclick="Market.closeApplyModal()">×</button>
+      </div>
+      <div class="apply-modal-body">
+        <form id="apply-form">
+          <div class="apply-form-group">
+            <label class="apply-form-label">能力名称</label>
+            <input type="text" class="apply-form-input" id="apply-capability-name" readonly>
+          </div>
+          <div class="apply-form-group">
+            <label class="apply-form-label">应用名称 <span style="color: #EF4444">*</span></label>
+            <input type="text" class="apply-form-input" id="apply-app-name" placeholder="请输入您的应用名称" required>
+          </div>
+          <div class="apply-form-group">
+            <label class="apply-form-label">接入方式</label>
+            <select class="apply-form-select" id="apply-protocol">
+              <option value="mcp">MCP</option>
+              <option value="openapi">Open API</option>
+              <option value="sdk">SDK</option>
+            </select>
+          </div>
+          <div class="apply-form-group">
+            <label class="apply-form-label">使用场景 <span style="color: #EF4444">*</span></label>
+            <textarea class="apply-form-textarea" id="apply-use-case" placeholder="请简述您的使用场景和需求" required></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="apply-modal-footer">
+        <button class="btn btn-secondary" onclick="Market.closeApplyModal()">取消</button>
+        <button class="btn btn-primary" onclick="Market.submitApply()">提交申请</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/market.js"></script>
+
+  <script>
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'menuHighlight', url: 'market.html' }, '*');
+    }
+  </script>
+</body>
+</html>

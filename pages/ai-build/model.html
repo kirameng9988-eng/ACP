@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Hub（模型中心） - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/component.css">
+  <link rel="stylesheet" href="../../assets/css/form.css">
+  <link rel="stylesheet" href="../../assets/css/button.css">
+  <link rel="stylesheet" href="../../assets/css/model.css">
+</head>
+<body class="content-page">
+  <div class="page-header">
+    <h1 class="page-title">Model Hub（模型中心）</h1>
+    <p class="page-subtitle">企业AI模型统一管理中心 · 平台所有AI能力统一从这里选择模型</p>
+  </div>
+
+  <!-- Model Hub Container -->
+  <div class="model-hub">
+    <!-- ① Model Overview Cards -->
+    <section class="model-overview" id="modelOverview">
+      <!-- Rendered by JS -->
+    </section>
+
+    <!-- Tab Navigation -->
+    <div class="tabs" style="background: var(--color-surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-2) var(--space-4);">
+      <button class="tab-item active model-tab-btn" data-tab="library" onclick="switchTab('library')">
+        <i class="fa-solid fa-layer-group"></i> 模型列表
+      </button>
+      <button class="tab-item model-tab-btn" data-tab="playground" onclick="switchTab('playground')">
+        <i class="fa-solid fa-play"></i> 在线测试
+      </button>
+      <button class="tab-item model-tab-btn" data-tab="analytics" onclick="switchTab('analytics')">
+        <i class="fa-solid fa-chart-bar"></i> 调用统计
+      </button>
+      <button class="tab-item model-tab-btn" data-tab="relations" onclick="switchTab('relations')">
+        <i class="fa-solid fa-link"></i> AI能力关联
+      </button>
+    </div>
+
+    <!-- ②③ Provider + Model Library -->
+    <div class="model-tabs-content active" id="tab-library">
+      <div class="model-main-content">
+        <!-- Provider Panel -->
+        <aside class="provider-panel">
+          <div class="provider-panel-header">
+            <span class="provider-panel-title">模型供应商</span>
+            <button class="btn btn-sm btn-text">
+              <i class="fa-solid fa-plus"></i> 新增
+            </button>
+          </div>
+          <div class="provider-list" id="providerList">
+            <!-- Rendered by JS -->
+          </div>
+        </aside>
+
+        <!-- Model Library Panel -->
+        <section class="model-library-panel">
+          <div class="model-library-header">
+            <span class="model-library-title">模型列表</span>
+            <div class="model-library-actions">
+              <button class="btn btn-sm btn-secondary">
+                <i class="fa-solid fa-upload"></i> 批量导入
+              </button>
+              <button class="btn btn-sm btn-primary">
+                <i class="fa-solid fa-plus"></i> 添加模型
+              </button>
+            </div>
+          </div>
+          <div class="model-toolbar">
+            <div class="search-box model-search">
+              <span class="search-box-icon"><i class="fa-solid fa-search"></i></span>
+              <input type="text" class="search-box-input" id="modelSearch" placeholder="搜索模型名称、供应商..." oninput="handleSearch()">
+            </div>
+            <div class="model-filters">
+              <button class="model-filter-btn active" data-filter="all" onclick="handleFilterClick('all')">全部</button>
+              <button class="model-filter-btn" data-filter="online" onclick="handleFilterClick('online')">在线</button>
+              <button class="model-filter-btn" data-filter="offline" onclick="handleFilterClick('offline')">离线</button>
+              <button class="model-filter-btn" data-filter="default" onclick="handleFilterClick('default')">默认</button>
+              <button class="model-filter-btn" data-filter="multimodal" onclick="handleFilterClick('multimodal')">多模态</button>
+              <button class="model-filter-btn" data-filter="llm" onclick="handleFilterClick('llm')">LLM</button>
+            </div>
+          </div>
+          <div class="model-table-wrapper">
+            <table class="model-table">
+              <thead>
+                <tr>
+                  <th>模型</th>
+                  <th>类型</th>
+                  <th>上下文</th>
+                  <th>状态</th>
+                  <th>默认</th>
+                  <th>更新时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="modelTableBody">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ⑥ Playground (在线测试) -->
+    <div class="model-tabs-content" id="tab-playground">
+      <div class="playground-container">
+        <div class="playground-main">
+          <div class="playground-header">
+            <span class="playground-title">模型 Playground</span>
+            <div class="playground-model-select">
+              <select class="form-select" id="playgroundModelSelect">
+                <!-- Rendered by JS -->
+              </select>
+              <button class="btn btn-primary" id="playgroundRunBtn">
+                <i class="fa-solid fa-play"></i> 运行
+              </button>
+            </div>
+          </div>
+          <div class="playground-messages" id="playgroundMessages">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="playground-input-area">
+            <div class="playground-tabs">
+              <button class="playground-tab active">User Prompt</button>
+              <button class="playground-tab">System Prompt</button>
+            </div>
+            <div class="playground-input-wrapper">
+              <textarea class="playground-textarea" id="playgroundUserPrompt" placeholder="输入您的Prompt..."></textarea>
+              <div class="playground-actions">
+                <button class="btn btn-icon" title="清空">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            <textarea class="playground-textarea" id="playgroundSystemPrompt" placeholder="系统提示词（可选）..." style="margin-top: 12px; min-height: 60px;"></textarea>
+          </div>
+        </div>
+        <aside class="playground-sidebar">
+          <div class="playground-params">
+            <div class="playground-params-title">参数配置</div>
+            <div id="playgroundParamsList">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+          <div class="playground-response">
+            <div class="playground-response-title">响应信息</div>
+            <div class="playground-response-stats" id="playgroundResponseStats">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ⑦ Analytics (调用统计) -->
+    <div class="model-tabs-content" id="tab-analytics">
+      <div class="analytics-container" id="analyticsTodayStats">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="analytics-charts">
+        <div class="analytics-chart-card">
+          <div class="analytics-chart-header">
+            <span class="analytics-chart-title">7天调用趋势</span>
+            <button class="btn btn-sm btn-text">
+              <i class="fa-solid fa-download"></i> 导出
+            </button>
+          </div>
+          <div class="analytics-chart" id="analyticsTrendChart">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+        <div class="analytics-chart-card">
+          <div class="analytics-chart-header">
+            <span class="analytics-chart-title">模型使用排行</span>
+          </div>
+          <div class="analytics-chart" id="analyticsTopModels">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑧ Relations (AI能力关联) -->
+    <div class="model-tabs-content" id="tab-relations">
+      <div class="relations-container" id="relationsContainer">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Detail Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeModelDetail()"></div>
+  <aside class="drawer model-detail-drawer" id="modelDetailDrawer">
+    <div class="drawer-header">
+      <span class="drawer-title">模型详情</span>
+      <button class="drawer-close" onclick="closeModelDetail()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="drawer-body" id="modelDetailContent">
+      <!-- Rendered by JS -->
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-secondary" onclick="closeModelDetail()">关闭</button>
+      <button class="btn btn-primary" onclick="testModel(currentState.selectedModel); closeModelDetail();">
+        <i class="fa-solid fa-play"></i> 在线测试
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="../../assets/js/model.js"></script>
+  <script>
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'menuHighlight', url: 'model.html' }, '*');
+    }
+  </script>
+</body>
+</html>

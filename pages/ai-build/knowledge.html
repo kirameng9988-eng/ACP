@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledge Studio - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/knowledge.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="content-page">
+  <!-- 页面内容 -->
+  <div class="app-content" id="app-content">
+    <!-- Page Header -->
+    <div class="knowledge-page-header">
+      <div class="knowledge-page-header-left">
+        <h1 class="knowledge-page-title">Knowledge Studio</h1>
+        <p class="knowledge-page-subtitle">企业知识资产中心，统一管理Prompt、Workflow、Model、MCP等AI能力的知识库</p>
+      </div>
+      <div class="knowledge-page-actions">
+        <button class="btn btn-secondary" onclick="showToast('导入知识库功能开发中', 'info')">
+          <i class="fa-solid fa-upload"></i> 导入文档
+        </button>
+        <button class="btn btn-primary" onclick="showToast('创建知识库功能开发中', 'info')">
+          <i class="fa-solid fa-plus"></i> 新建知识库
+        </button>
+      </div>
+    </div>
+
+    <!-- ① Overview Cards -->
+    <section class="kb-section-gap">
+      <div id="overview-container" class="overview-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ⑧ Knowledge Lifecycle -->
+    <section class="kb-section-gap">
+      <div id="lifecycle-container" class="lifecycle-container">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Main Layout: Library + Document Manager -->
+    <section class="kb-section-gap">
+      <div class="knowledge-main-layout">
+        <!-- ② Knowledge Library (Left Panel) -->
+        <div class="knowledge-library">
+          <div class="library-header">
+            <div class="library-title">
+              <i class="fa-solid fa-folder-open"></i>
+              <span>知识库列表</span>
+            </div>
+            <span id="knowledge-library-count" class="library-count">5 个知识库</span>
+          </div>
+          <div class="library-filters">
+            <div class="library-filter-input">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" placeholder="搜索知识库...">
+            </div>
+          </div>
+          <div id="knowledge-library-list" class="library-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- ③ Document Manager (Right Panel) -->
+        <div class="document-manager">
+          <div class="manager-header">
+            <div class="manager-title">
+              <i class="fa-solid fa-file-alt"></i>
+              <span>文档管理</span>
+            </div>
+            <span id="current-kb-label" class="manager-title" style="font-size: 12px; color: var(--color-text-muted); font-weight: normal;">选择知识库</span>
+          </div>
+          <div class="manager-toolbar">
+            <div class="manager-search">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" id="doc-search-input" placeholder="搜索文档名称..." oninput="handleDocFilterChange()">
+            </div>
+            <select class="manager-filter-select" id="doc-status-filter" onchange="handleDocFilterChange()">
+              <option value="">全部状态</option>
+              <option value="completed">已完成</option>
+              <option value="processing">处理中</option>
+              <option value="failed">失败</option>
+              <option value="pending">等待中</option>
+            </select>
+            <select class="manager-filter-select" id="doc-format-filter" onchange="handleDocFilterChange()">
+              <option value="">全部格式</option>
+              <option value="PDF">PDF</option>
+              <option value="DOCX">DOCX</option>
+              <option value="XLSX">XLSX</option>
+              <option value="MD">MD</option>
+              <option value="HTML">HTML</option>
+              <option value="JSON">JSON</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="resetDocFilters()">
+              <i class="fa-solid fa-rotate-left"></i> 重置
+            </button>
+          </div>
+          <div class="document-table-container">
+            <table class="document-table">
+              <thead>
+                <tr>
+                  <th>文档名称</th>
+                  <th>格式</th>
+                  <th>大小</th>
+                  <th>解析状态</th>
+                  <th>Chunk数</th>
+                  <th>Embedding</th>
+                  <th>更新时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="document-table-body">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑤ Chunk Explorer -->
+    <section class="kb-section-gap">
+      <div class="chunk-explorer">
+        <div class="chunk-header">
+          <div class="chunk-title">
+            <i class="fa-solid fa-layer-group"></i>
+            Chunk Explorer
+          </div>
+          <span style="font-size: 12px; color: var(--color-text-muted);">点击查看Chunk详情</span>
+        </div>
+        <div class="chunk-content">
+          <div id="chunk-list" class="chunk-list">
+            <!-- Chunks rendered when document is selected -->
+            <div class="empty-state" style="padding: 40px;">
+              <div class="empty-state-icon"><i class="fa-solid fa-scissors"></i></div>
+              <div class="empty-state-title">选择文档查看Chunk</div>
+              <div class="empty-state-desc">在文档管理中点击文档查看其切分后的Chunk</div>
+            </div>
+          </div>
+          <div id="chunk-detail" class="chunk-detail">
+            <!-- Chunk detail rendered when chunk is selected -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑥ RAG Test Console -->
+    <section class="kb-section-gap">
+      <div class="rag-test-console">
+        <div class="rag-header">
+          <div class="rag-title">
+            <i class="fa-solid fa-satellite-dish"></i>
+            Knowledge Test Console
+          </div>
+        </div>
+        <div class="rag-content">
+          <div class="rag-input-section">
+            <div class="rag-input-group">
+              <label class="rag-input-label">输入问题</label>
+              <textarea id="rag-question" class="rag-textarea" placeholder="输入您想检索的问题...">公共数据开放平台有哪些安全管理要求？</textarea>
+            </div>
+            <div class="rag-controls">
+              <div class="rag-control-item">
+                <label>TopK:</label>
+                <select id="rag-topk" class="rag-select">
+                  <option value="1">1</option>
+                  <option value="3" selected>3</option>
+                  <option value="5">5</option>
+                  <option value="10">10</option>
+                </select>
+              </div>
+              <div class="rag-control-item">
+                <label>Score阈值:</label>
+                <input type="number" id="rag-threshold" class="rag-input-item" value="0.7" step="0.1" min="0" max="1">
+              </div>
+              <button class="btn btn-primary" onclick="performRAGSearch()">
+                <i class="fa-solid fa-search"></i> 检索
+              </button>
+            </div>
+          </div>
+          <div class="rag-results-section">
+            <div id="rag-results" class="rag-results">
+              <!-- RAG results rendered by JS -->
+            </div>
+            <div class="rag-answer-section">
+              <div class="rag-answer-title">
+                <i class="fa-solid fa-robot"></i> AI回答
+              </div>
+              <div id="rag-answer-content" class="rag-answer-content">
+                <!-- RAG answer rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑦ AI Capability Relations -->
+    <section class="kb-section-gap">
+      <div class="relation-section">
+        <div class="relation-header">
+          <div class="relation-title">
+            <i class="fa-solid fa-diagram-project"></i>
+            AI能力关联关系
+          </div>
+        </div>
+        <div class="relation-content">
+          <div id="relation-graph" class="relation-graph">
+            <!-- Relation graph rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Drawer for Document Detail -->
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="drawer-title" id="drawer-title">文档详情</div>
+      <button class="drawer-close" id="drawer-close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body">
+      <!-- Rendered by JS -->
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-secondary" onclick="closeDrawer()">
+        <i class="fa-solid fa-arrow-left"></i> 返回
+      </button>
+      <button class="btn btn-primary" onclick="showToast('已保存文档配置', 'success')">
+        <i class="fa-solid fa-check"></i> 保存
+      </button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/knowledge.js"></script>
+  <script>
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'menuHighlight', url: 'knowledge.html' }, '*');
+    }
+  </script>
+</body>
+</html>

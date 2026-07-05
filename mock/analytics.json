@@ -1,0 +1,353 @@
+{
+  "overview": {
+    "aiCapabilityCount": 156,
+    "totalCalls": 2847392,
+    "activeApps": 89,
+    "serviceCompanies": 234,
+    "tokenConsumption": 156789456,
+    "successRate": 99.45
+  },
+  "topCapability": [
+    {
+      "id": "cap-001",
+      "name": "智能编目",
+      "calls": 489230,
+      "apps": 45,
+      "rating": 4.8,
+      "valueIndex": 98.5,
+      "growthRate": 23.5
+    },
+    {
+      "id": "cap-002",
+      "name": "找数寻源",
+      "calls": 412890,
+      "apps": 38,
+      "rating": 4.6,
+      "valueIndex": 95.2,
+      "growthRate": 18.2
+    },
+    {
+      "id": "cap-003",
+      "name": "运营助手",
+      "calls": 356120,
+      "apps": 52,
+      "rating": 4.9,
+      "valueIndex": 97.8,
+      "growthRate": 31.5
+    },
+    {
+      "id": "cap-004",
+      "name": "开发助手",
+      "calls": 298450,
+      "apps": 34,
+      "rating": 4.7,
+      "valueIndex": 93.4,
+      "growthRate": 15.8
+    },
+    {
+      "id": "cap-005",
+      "name": "数据脱敏",
+      "calls": 234560,
+      "apps": 28,
+      "rating": 4.5,
+      "valueIndex": 88.9,
+      "growthRate": 12.3
+    },
+    {
+      "id": "cap-006",
+      "name": "报表生成",
+      "calls": 198230,
+      "apps": 41,
+      "rating": 4.4,
+      "valueIndex": 85.6,
+      "growthRate": 22.1
+    },
+    {
+      "id": "cap-007",
+      "name": "数据清洗",
+      "calls": 176890,
+      "apps": 25,
+      "rating": 4.3,
+      "valueIndex": 82.1,
+      "growthRate": 8.5
+    },
+    {
+      "id": "cap-008",
+      "name": "智能问答",
+      "calls": 154320,
+      "apps": 33,
+      "rating": 4.6,
+      "valueIndex": 87.3,
+      "growthRate": 28.9
+    },
+    {
+      "id": "cap-009",
+      "name": "文本分类",
+      "calls": 132450,
+      "apps": 19,
+      "rating": 4.2,
+      "valueIndex": 79.8,
+      "growthRate": 5.2
+    },
+    {
+      "id": "cap-010",
+      "name": "实体识别",
+      "calls": 108920,
+      "apps": 15,
+      "rating": 4.4,
+      "valueIndex": 81.5,
+      "growthRate": 11.7
+    }
+  ],
+  "modelCost": [
+    {
+      "id": "model-001",
+      "name": "GPT-4",
+      "calls": 892340,
+      "token": 45678901,
+      "cost": 18271.56,
+      "avgLatency": 1250,
+      "costRatio": 35.2
+    },
+    {
+      "id": "model-002",
+      "name": "ERNIE-4",
+      "calls": 756230,
+      "token": 38901234,
+      "cost": 12448.39,
+      "avgLatency": 890,
+      "costRatio": 24.0
+    },
+    {
+      "id": "model-003",
+      "name": "DeepSeek-V2",
+      "calls": 623450,
+      "token": 29876543,
+      "cost": 5975.31,
+      "avgLatency": 680,
+      "costRatio": 11.5
+    },
+    {
+      "id": "model-004",
+      "name": "Qwen-2",
+      "calls": 412890,
+      "token": 21567890,
+      "cost": 4313.58,
+      "avgLatency": 520,
+      "costRatio": 8.3
+    },
+    {
+      "id": "model-005",
+      "name": "GLM-4",
+      "calls": 298120,
+      "token": 15678901,
+      "cost": 3135.78,
+      "avgLatency": 450,
+      "costRatio": 6.0
+    },
+    {
+      "id": "model-006",
+      "name": "InternLM-2",
+      "calls": 163920,
+      "token": 8923456,
+      "cost": 1784.69,
+      "avgLatency": 380,
+      "costRatio": 3.4
+    },
+    {
+      "id": "model-007",
+      "name": "其他",
+      "calls": 256780,
+      "token": 12345678,
+      "cost": 6162.84,
+      "avgLatency": 650,
+      "costRatio": 11.9
+    }
+  ],
+  "department": [
+    {
+      "id": "dept-001",
+      "name": "运营部",
+      "calls": 892340,
+      "ratio": 31.3,
+      "growth": 28.5
+    },
+    {
+      "id": "dept-002",
+      "name": "开发部",
+      "calls": 756230,
+      "ratio": 26.6,
+      "growth": 18.2
+    },
+    {
+      "id": "dept-003",
+      "name": "数据治理部",
+      "calls": 523450,
+      "ratio": 18.4,
+      "growth": 35.8
+    },
+    {
+      "id": "dept-004",
+      "name": "审批部",
+      "calls": 298120,
+      "ratio": 10.5,
+      "growth": 12.3
+    },
+    {
+      "id": "dept-005",
+      "name": "数据开放部",
+      "calls": 276890,
+      "ratio": 9.7,
+      "growth": 45.2
+    },
+    {
+      "id": "dept-006",
+      "name": "其他",
+      "calls": 100362,
+      "ratio": 3.5,
+      "growth": 8.9
+    }
+  ],
+  "lifecycle": {
+    "draft": { "count": 12, "label": "草稿" },
+    "testing": { "count": 8, "label": "测试" },
+    "published": { "count": 89, "label": "发布" },
+    "hot": { "count": 23, "label": "热门" },
+    "declining": { "count": 15, "label": "下降" },
+    "archived": { "count": 9, "label": "归档" }
+  },
+  "prompt": [
+    {
+      "id": "prompt-001",
+      "name": "智能编目Prompt",
+      "hitRate": 94.5,
+      "successRate": 99.2,
+      "failRate": 0.8,
+      "satisfaction": 4.8,
+      "currentVersion": "v3.2",
+      "previousVersion": "v3.1",
+      "previousSuccessRate": 97.8,
+      "previousFailRate": 2.2
+    },
+    {
+      "id": "prompt-002",
+      "name": "运营助手Prompt",
+      "hitRate": 91.2,
+      "successRate": 98.5,
+      "failRate": 1.5,
+      "satisfaction": 4.9,
+      "currentVersion": "v2.5",
+      "previousVersion": "v2.4",
+      "previousSuccessRate": 96.2,
+      "previousFailRate": 3.8
+    },
+    {
+      "id": "prompt-003",
+      "name": "找数寻源Prompt",
+      "hitRate": 88.7,
+      "successRate": 97.8,
+      "failRate": 2.2,
+      "satisfaction": 4.6,
+      "currentVersion": "v4.1",
+      "previousVersion": "v4.0",
+      "previousSuccessRate": 95.5,
+      "previousFailRate": 4.5
+    },
+    {
+      "id": "prompt-004",
+      "name": "开发助手Prompt",
+      "hitRate": 92.3,
+      "successRate": 99.1,
+      "failRate": 0.9,
+      "satisfaction": 4.7,
+      "currentVersion": "v2.8",
+      "previousVersion": "v2.7",
+      "previousSuccessRate": 98.3,
+      "previousFailRate": 1.7
+    },
+    {
+      "id": "prompt-005",
+      "name": "数据脱敏Prompt",
+      "hitRate": 96.8,
+      "successRate": 99.6,
+      "failRate": 0.4,
+      "satisfaction": 4.5,
+      "currentVersion": "v1.9",
+      "previousVersion": "v1.8",
+      "previousSuccessRate": 98.9,
+      "previousFailRate": 1.1
+    }
+  ],
+  "knowledge": {
+    "ragHitRate": 87.5,
+    "chunkHit": 156789,
+    "embeddingCount": 23456,
+    "citationCount": 89234,
+    "coverage": 92.3
+  },
+  "mcp": {
+    "topCalls": [
+      { "id": "mcp-001", "name": "文件系统MCP", "calls": 234560, "responseTime": 125, "failRate": 0.12 },
+      { "id": "mcp-002", "name": "数据库MCP", "calls": 198230, "responseTime": 89, "failRate": 0.08 },
+      { "id": "mcp-003", "name": "API网关MCP", "calls": 176890, "responseTime": 156, "failRate": 0.15 },
+      { "id": "mcp-004", "name": "搜索MCP", "calls": 154320, "responseTime": 203, "failRate": 0.21 },
+      { "id": "mcp-005", "name": "邮件MCP", "calls": 132450, "responseTime": 178, "failRate": 0.18 }
+    ],
+    "toolRanking": [
+      { "name": "read_file", "calls": 234560 },
+      { "name": "write_file", "calls": 198230 },
+      { "name": "query_db", "calls": 176890 },
+      { "name": "search", "calls": 154320 },
+      { "name": "send_email", "calls": 132450 }
+    ],
+    "serverRanking": [
+      { "name": "fs-server", "calls": 234560 },
+      { "name": "db-server", "calls": 198230 },
+      { "name": "gateway-server", "calls": 176890 },
+      { "name": "search-server", "calls": 154320 },
+      { "name": "mail-server", "calls": 132450 }
+    ]
+  },
+  "advice": [
+    {
+      "id": "advice-001",
+      "type": "optimize",
+      "title": "建议优化：运营助手Prompt",
+      "desc": "运营助手的用户满意度达4.9分，但命中率仅91.2%。建议优化Prompt结构，提升意图识别准确率。预计可提升命中率至95%+。",
+      "priority": "high",
+      "icon": "fa-wand-magic-sparkles"
+    },
+    {
+      "id": "advice-002",
+      "type": "upgrade",
+      "title": "建议升级：DeepSeek模型",
+      "desc": "DeepSeek-V2成本占比仅11.5%，但调用量增长45%。性价比较高，建议升级至V3版本以获得更好的效果。",
+      "priority": "medium",
+      "icon": "fa-arrow-up"
+    },
+    {
+      "id": "advice-003",
+      "type": "new",
+      "title": "建议新增：知识库",
+      "desc": "RAG命中率87.5%，知识覆盖率92.3%。建议新增数据治理专业知识库，进一步提升检索效果。",
+      "priority": "medium",
+      "icon": "fa-book-plus"
+    },
+    {
+      "id": "advice-004",
+      "type": "republish",
+      "title": "建议：重新发布数据清洗能力",
+      "desc": "数据清洗能力使用率连续3个月下降，当前增长率仅8.5%。建议重新优化能力介绍并发布。",
+      "priority": "low",
+      "icon": "fa-rocket"
+    },
+    {
+      "id": "advice-005",
+      "type": "optimize",
+      "title": "建议优化：找数寻源延迟",
+      "desc": "找数寻源P99延迟达1200ms，影响用户体验。建议优化缓存策略或升级模型版本。",
+      "priority": "high",
+      "icon": "fa-gauge-high"
+    }
+  ]
+}

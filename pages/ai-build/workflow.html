@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Workflow Studio - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/workflow.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="content-page">
+  <div class="app-content content-page" id="app-content">
+    <!-- ========== LIST VIEW ========== -->
+    <div id="list-view" class="wf-list-view">
+      <!-- Page Header -->
+      <div class="wf-page-header">
+        <div class="wf-page-header-left">
+          <h1 class="wf-page-title">AI Workflow Studio</h1>
+          <p class="wf-page-subtitle">可视化编排 AI 能力工作流，支持 Prompt、模型、知识库、MCP 服务等节点的灵活编排</p>
+        </div>
+        <div class="wf-page-actions">
+          <button class="btn btn-secondary" id="btn-import-workflow">
+            <i class="fa-solid fa-upload"></i> 导入
+          </button>
+          <button class="btn btn-primary" id="btn-create-workflow">
+            <i class="fa-solid fa-plus"></i> 新建工作流
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div class="wf-filter-toolbar">
+        <div class="wf-filter-group">
+          <div class="wf-filter-input">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="wf-filter-keyword" placeholder="搜索工作流名称..." oninput="handleWfFilterChange()">
+          </div>
+        </div>
+        <div class="wf-filter-group">
+          <span class="wf-filter-label">状态</span>
+          <select class="wf-filter-select" id="wf-filter-status" onchange="handleWfFilterChange()">
+            <option value="">全部</option>
+            <option value="published">已发布</option>
+            <option value="draft">草稿</option>
+            <option value="testing">测试中</option>
+          </select>
+        </div>
+        <div class="wf-filter-group">
+          <span class="wf-filter-label">负责人</span>
+          <select class="wf-filter-select" id="wf-filter-owner" onchange="handleWfFilterChange()">
+            <option value="">全部</option>
+            <option value="张明">张明</option>
+            <option value="李娜">李娜</option>
+            <option value="王强">王强</option>
+            <option value="刘伟">刘伟</option>
+          </select>
+        </div>
+        <div class="wf-filter-actions">
+          <button class="btn btn-ghost btn-sm" onclick="resetWfFilters()">
+            <i class="fa-solid fa-rotate-left"></i> 重置
+          </button>
+        </div>
+      </div>
+
+      <!-- Workflow Table -->
+      <div id="wf-table-container" class="wf-table-container">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ========== STUDIO VIEW ========== -->
+    <div id="studio-view" class="wf-studio-view hidden">
+      <!-- Studio Toolbar -->
+      <div class="studio-toolbar">
+        <div class="studio-toolbar-left">
+          <button class="studio-back-btn" onclick="exitStudio()">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <div class="studio-workflow-info">
+            <span class="studio-workflow-name" id="studio-workflow-name">找数寻源流程</span>
+            <span class="studio-workflow-version">v1.8.0</span>
+            <span class="studio-workflow-status published" id="studio-workflow-status">已发布</span>
+          </div>
+        </div>
+        <div class="studio-toolbar-center">
+          <button class="studio-tool-btn" onclick="saveWorkflow()" title="保存">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>保存</span>
+          </button>
+          <button class="studio-tool-btn" onclick="showToast('另存为功能开发中', 'info')" title="另存为">
+            <i class="fa-solid fa-copy"></i>
+            <span>另存为</span>
+          </button>
+          <div class="studio-toolbar-divider"></div>
+          <button class="studio-tool-btn primary" onclick="runWorkflow()" title="调试运行" id="btn-run">
+            <i class="fa-solid fa-play"></i>
+            <span>运行</span>
+          </button>
+          <button class="studio-tool-btn danger hidden" onclick="stopWorkflow()" title="停止" id="btn-stop">
+            <i class="fa-solid fa-stop"></i>
+            <span>停止</span>
+          </button>
+          <div class="studio-toolbar-divider"></div>
+          <button class="studio-tool-btn" onclick="showToast('发布功能开发中', 'info')" title="发布">
+            <i class="fa-solid fa-rocket"></i>
+            <span>发布</span>
+          </button>
+          <button class="studio-tool-btn" onclick="showToast('导出功能开发中', 'info')" title="导出">
+            <i class="fa-solid fa-download"></i>
+            <span>导出</span>
+          </button>
+        </div>
+        <div class="studio-toolbar-right">
+          <div class="studio-zoom-controls">
+            <button class="studio-zoom-btn" onclick="zoomOut()" title="缩小"><i class="fa-solid fa-minus"></i></button>
+            <span class="studio-zoom-level" id="zoom-level">100%</span>
+            <button class="studio-zoom-btn" onclick="zoomIn()" title="放大"><i class="fa-solid fa-plus"></i></button>
+            <button class="studio-zoom-btn" onclick="zoomReset()" title="重置"><i class="fa-solid fa-arrows-to-dot"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Studio Main Area -->
+      <div class="studio-main">
+        <!-- Left: Node Library -->
+        <div class="studio-node-library" id="studio-node-library">
+          <div class="node-library-header">
+            <span class="node-library-title">节点库</span>
+          </div>
+          <div class="node-library-search">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" placeholder="搜索节点..." id="node-search-input">
+          </div>
+          <div class="node-library-content" id="node-library-content">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Center: Canvas -->
+        <div class="studio-canvas-wrapper" id="studio-canvas-wrapper">
+          <div class="studio-canvas" id="studio-canvas">
+            <!-- SVG Edges -->
+            <svg class="canvas-edges" id="canvas-edges">
+              <!-- Rendered by JS -->
+            </svg>
+            <!-- Nodes -->
+            <div class="canvas-nodes" id="canvas-nodes">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+          <!-- Canvas Mini Map -->
+          <div class="canvas-minimap">
+            <div class="minimap-viewport" id="minimap-viewport"></div>
+          </div>
+        </div>
+
+        <!-- Right: Property Panel -->
+        <div class="studio-property-panel" id="studio-property-panel">
+          <div class="property-panel-header">
+            <span class="property-panel-title">属性配置</span>
+            <span class="property-panel-node-type" id="property-node-type">Prompt节点</span>
+          </div>
+          <div class="property-panel-content" id="property-panel-content">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: Debug Console -->
+      <div class="studio-debug-console" id="studio-debug-console">
+        <div class="debug-console-header">
+          <div class="debug-console-tabs">
+            <button class="debug-tab active" data-tab="input" onclick="switchDebugTab('input')">输入参数</button>
+            <button class="debug-tab" data-tab="logs" onclick="switchDebugTab('logs')">运行日志</button>
+            <button class="debug-tab" data-tab="output" onclick="switchDebugTab('output')">执行结果</button>
+          </div>
+          <div class="debug-console-actions">
+            <div class="debug-stats" id="debug-stats">
+              <span class="debug-stat">
+                <i class="fa-solid fa-coins"></i>
+                <span id="debug-tokens">0</span> tokens
+              </span>
+              <span class="debug-stat">
+                <i class="fa-solid fa-clock"></i>
+                <span id="debug-duration">0</span>ms
+              </span>
+            </div>
+            <button class="debug-console-btn" onclick="clearDebugConsole()" title="清空日志">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+            <button class="debug-console-btn" onclick="toggleDebugConsole()" title="收起">
+              <i class="fa-solid fa-chevron-down" id="debug-toggle-icon"></i>
+            </button>
+          </div>
+        </div>
+        <div class="debug-console-body" id="debug-console-body">
+          <!-- Input Tab -->
+          <div class="debug-tab-content active" id="debug-input-content">
+            <div class="debug-input-form">
+              <div class="debug-input-item">
+                <label class="debug-input-label">query</label>
+                <input type="text" class="debug-input-field" id="debug-query" value="最近一周销售额最高的产品" placeholder="输入查询内容...">
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="runWorkflow()">
+                <i class="fa-solid fa-play"></i> 执行工作流
+              </button>
+            </div>
+          </div>
+          <!-- Logs Tab -->
+          <div class="debug-tab-content" id="debug-logs-content">
+            <div class="debug-logs" id="debug-logs">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+          <!-- Output Tab -->
+          <div class="debug-tab-content" id="debug-output-content">
+            <div class="debug-output" id="debug-output">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Workflow Modal -->
+  <div class="modal-overlay" id="create-wf-modal-overlay">
+    <div class="modal" id="create-wf-modal">
+      <div class="modal-header">
+        <div class="modal-title">新建工作流</div>
+        <button class="modal-close" onclick="closeCreateWfModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="create-wf-form">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">工作流名称 <span class="required">*</span></label>
+              <input type="text" class="form-input" id="wf-name" placeholder="请输入工作流名称" required>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">工作流描述</label>
+              <textarea class="form-textarea" id="wf-description" placeholder="请输入工作流描述" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">负责人</label>
+              <select class="form-select" id="wf-owner">
+                <option value="">请选择</option>
+                <option value="张明">张明</option>
+                <option value="李娜">李娜</option>
+                <option value="王强">王强</option>
+                <option value="刘伟">刘伟</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">初始模板</label>
+              <select class="form-select" id="wf-template">
+                <option value="">空白工作流</option>
+                <option value="qa">智能问答模板</option>
+                <option value="catalog">数据编目模板</option>
+                <option value="search">语义搜索模板</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCreateWfModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitCreateWf()">
+          <i class="fa-solid fa-check"></i> 创建
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/workflow.js"></script>
+  <script>
+    window.addEventListener('message', function(event) {
+      if (event.data === 'unload') {
+        window.scrollTo(0, 0);
+      }
+    });
+    window.parent.postMessage({ type: 'contentLoaded', url: 'workflow.html' }, '*');
+  </script>
+</body>
+</html>
