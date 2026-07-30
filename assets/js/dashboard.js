@@ -1,143 +1,108 @@
 /* =====================================================
-   Dashboard Page Script
+   Dashboard Page Script - 运营驾驶舱优化版
    AI Capability Open Platform
    ===================================================== */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  initHeaderDropdown();
-  highlightActiveMenu();
   await renderDashboard();
 });
 
 /**
- * Render all 8 sections of the dashboard
+ * Render the optimized dashboard
  */
 async function renderDashboard() {
   const data = await loadMockData('dashboard');
   if (!data) {
-    document.getElementById('app-content').innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="empty-state-title">数据加载失败</div></div>';
+    document.getElementById('app-content').innerHTML = '<div class="dashboard-loading">数据加载失败</div>';
     return;
   }
 
   const html = `
-    <!-- KPI Section -->
+    <!-- ① KPI Cards -->
     <section class="section-gap">
-      <div class="section-header">
-        <h2 class="section-title">平台核心指标</h2>
-      </div>
       <div class="kpi-grid">
-        <div class="kpi-card" data-kpi="totalCapabilities">
+        <div class="kpi-card">
           <div class="kpi-icon kpi-icon-blue"><i class="fa-solid fa-cube"></i></div>
           <div class="kpi-content">
             <div class="kpi-label">AI能力总数</div>
             <div class="kpi-value">${formatNumber(data.kpi.totalCapabilities.value)}</div>
             <div class="kpi-trend ${data.kpi.totalCapabilities.trend}">
               <i class="fa-solid fa-arrow-trend-${data.kpi.totalCapabilities.trend === 'up' ? 'up' : 'down'}"></i>
-              ${data.kpi.totalCapabilities.change}% 较上月
+              +${data.kpi.totalCapabilities.change}%
             </div>
           </div>
         </div>
-        <div class="kpi-card" data-kpi="activeCapabilities">
+        <div class="kpi-card">
           <div class="kpi-icon kpi-icon-green"><i class="fa-solid fa-check-circle"></i></div>
           <div class="kpi-content">
             <div class="kpi-label">已发布能力</div>
             <div class="kpi-value">${formatNumber(data.kpi.activeCapabilities.value)}</div>
             <div class="kpi-trend ${data.kpi.activeCapabilities.trend}">
               <i class="fa-solid fa-arrow-trend-${data.kpi.activeCapabilities.trend === 'up' ? 'up' : 'down'}"></i>
-              ${data.kpi.activeCapabilities.change}% 较上月
+              +${data.kpi.activeCapabilities.change}%
             </div>
           </div>
         </div>
-        <div class="kpi-card" data-kpi="totalCalls">
+        <div class="kpi-card">
           <div class="kpi-icon kpi-icon-purple"><i class="fa-solid fa-phone-volume"></i></div>
           <div class="kpi-content">
             <div class="kpi-label">累计调用次数</div>
             <div class="kpi-value">${formatNumber(data.kpi.totalCalls.value)}</div>
             <div class="kpi-trend ${data.kpi.totalCalls.trend}">
               <i class="fa-solid fa-arrow-trend-${data.kpi.totalCalls.trend === 'up' ? 'up' : 'down'}"></i>
-              ${data.kpi.totalCalls.change}% 较上月
+              +${data.kpi.totalCalls.change}%
             </div>
           </div>
         </div>
-        <div class="kpi-card" data-kpi="successRate">
+        <div class="kpi-card">
           <div class="kpi-icon kpi-icon-orange"><i class="fa-solid fa-bolt"></i></div>
           <div class="kpi-content">
             <div class="kpi-label">调用成功率</div>
             <div class="kpi-value">${data.kpi.successRate.value}%</div>
             <div class="kpi-trend ${data.kpi.successRate.trend}">
               <i class="fa-solid fa-arrow-trend-${data.kpi.successRate.trend === 'up' ? 'up' : 'down'}"></i>
-              ${data.kpi.successRate.change}% 较上月
+              +${data.kpi.successRate.change}%
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ③ Lifecycle Section -->
+
+    <!-- ⑤ Trend Chart (ECharts) -->
     <section class="section-gap">
-      <div class="section-header">
-        <h2 class="section-title">AI能力生命周期</h2>
-        <p class="section-desc">从建设到优化，形成完整闭环</p>
-      </div>
-      <div class="lifecycle-container">
-        <div class="lifecycle-flow">
-          ${data.lifecycle.map((item, idx) => `
-            <a href="${item.page}" class="lifecycle-node ${idx === 0 ? 'active' : ''}" data-stage="${item.stage}">
-              <div class="lifecycle-icon"><i class="fa-solid ${item.icon}"></i></div>
-              <div class="lifecycle-stage">${item.stage}</div>
-              <div class="lifecycle-label">${item.label}</div>
-              <div class="lifecycle-desc">${item.desc}</div>
-            </a>
-            ${idx < data.lifecycle.length - 1 ? '<div class="lifecycle-arrow"><i class="fa-solid fa-chevron-right"></i></div>' : ''}
-          `).join('')}
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-chart-line"></i> 调用趋势</div>
+          <div class="trend-tabs">
+            <button class="trend-tab active" data-range="7">近7日</button>
+            <button class="trend-tab" data-range="30">近30日</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:var(--space-4)">
+          <div id="trend-chart" style="height:160px"></div>
         </div>
       </div>
     </section>
 
-    <!-- ④ Categories Section -->
+    <!-- ⑦ Recent Tables + TOP Ranking -->
     <section class="section-gap">
-      <div class="section-header">
-        <h2 class="section-title">AI能力分类</h2>
-        <p class="section-desc">六大能力类型，全面覆盖AI资产</p>
-      </div>
-      <div class="category-grid">
-        ${data.categories.map(cat => `
-          <a href="${cat.page}" class="category-card category-${cat.color}">
-            <div class="category-icon-wrap">
-              <div class="category-icon"><i class="fa-solid ${cat.icon}"></i></div>
-              ${cat.status === 'coming' ? '<div class="category-badge">即将上线</div>' : ''}
-            </div>
-            <div class="category-label">${cat.label}</div>
-            <div class="category-count">${cat.count} 个能力</div>
-            <div class="category-growth ${cat.change > 0 ? 'up' : cat.change < 0 ? 'down' : 'neutral'}">
-              ${cat.change > 0 ? '<i class="fa-solid fa-arrow-up"></i>' : cat.change < 0 ? '<i class="fa-solid fa-arrow-down"></i>' : '<i class="fa-solid fa-minus"></i>'}
-              ${cat.change > 0 ? '+' : ''}${cat.change}% 本月
-            </div>
-          </a>
-        `).join('')}
-      </div>
-    </section>
-
-    <!-- ⑤ Latest Capability + ⑥ Latest Invocation (side by side) -->
-    <section class="section-gap">
-      <div class="two-col-grid">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)">
         <!-- Latest Capability -->
         <div class="card">
           <div class="card-header">
             <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> 最近发布能力</div>
-            <a href="pages/ai-build/capability.html" class="btn btn-secondary btn-sm">查看全部</a>
+            <a href="pages/ai-build/capability.html" class="btn btn-secondary">查看更多</a>
           </div>
-          <div class="card-body" style="padding:0">
+          <div class="card-body">
             <div class="table-wrapper">
               <table>
                 <thead>
                   <tr>
                     <th>能力名称</th>
                     <th>分类</th>
-                    <th>负责人</th>
-                    <th>发布时间</th>
                     <th>状态</th>
-                    <th>操作</th>
+                    <th>时间</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -145,15 +110,8 @@ async function renderDashboard() {
                     <tr>
                       <td><span class="font-medium text-primary">${cap.name}</span></td>
                       <td><span class="tag tag-gray">${cap.category}</span></td>
-                      <td>${cap.owner}</td>
-                      <td class="text-muted">${cap.time}</td>
                       <td><span class="tag ${cap.status === 'published' ? 'tag-success' : 'tag-warning'}">${cap.status === 'published' ? '已发布' : '草稿'}</span></td>
-                      <td>
-                        <div class="table-actions">
-                          <button class="btn btn-ghost btn-sm" onclick="showCapabilityDetail('${cap.id}')" title="查看"><i class="fa-solid fa-eye"></i></button>
-                          <button class="btn btn-ghost btn-sm" onclick="editCapability('${cap.id}')" title="编辑"><i class="fa-solid fa-pen"></i></button>
-                        </div>
-                      </td>
+                      <td class="text-muted">${cap.time}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -166,19 +124,17 @@ async function renderDashboard() {
         <div class="card">
           <div class="card-header">
             <div class="card-title"><i class="fa-solid fa-list-check"></i> 最近调用情况</div>
-            <a href="pages/ai-operate/analytics.html" class="btn btn-secondary btn-sm">查看全部</a>
+            <a href="pages/ai-operate/analytics.html" class="btn btn-secondary">查看更多</a>
           </div>
-          <div class="card-body" style="padding:0">
+          <div class="card-body">
             <div class="table-wrapper">
               <table>
                 <thead>
                   <tr>
                     <th>调用应用</th>
-                    <th>调用能力</th>
-                    <th>Token</th>
+                    <th>能力</th>
                     <th>耗时</th>
                     <th>结果</th>
-                    <th>调用时间</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -186,14 +142,8 @@ async function renderDashboard() {
                     <tr>
                       <td><span class="font-medium text-primary">${inv.app}</span></td>
                       <td>${inv.capability}</td>
-                      <td class="text-muted">${formatNumber(inv.tokens)}</td>
                       <td class="text-muted">${inv.latency}ms</td>
-                      <td>
-                        <span class="tag ${inv.result === 'success' ? 'tag-success' : 'tag-danger'}">
-                          ${inv.result === 'success' ? '成功' : '失败'}
-                        </span>
-                      </td>
-                      <td class="text-muted">${inv.time}</td>
+                      <td><span class="tag ${inv.result === 'success' ? 'tag-success' : 'tag-danger'}">${inv.result === 'success' ? '成功' : '失败'}</span></td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -204,83 +154,127 @@ async function renderDashboard() {
       </div>
     </section>
 
-    <!-- ⑦ Quick Access Section -->
+    <!-- ⑧ TOP Capabilities Ranking -->
     <section class="section-gap">
-      <div class="section-header">
-        <h2 class="section-title">快捷入口</h2>
-        <p class="section-desc">快速访问常用功能</p>
-      </div>
-      <div class="quick-access-grid">
-        ${data.quickAccess.map(item => `
-          <a href="${item.page}" class="quick-access-card qa-${item.color}">
-            <div class="qa-icon"><i class="fa-solid ${item.icon}"></i></div>
-            <div class="qa-label">${item.label}</div>
-            <div class="qa-desc">${item.desc}</div>
-          </a>
-        `).join('')}
-      </div>
-    </section>
-
-    <!-- ⑧ Announcement Section -->
-    <section class="section-gap">
-      <div class="announcement-layout">
-        <div class="card announcement-card">
-          <div class="card-header">
-            <div class="card-title"><i class="fa-solid fa-bullhorn"></i> 平台公告</div>
-          </div>
-          <div class="card-body">
-            <div class="announcement-version">
-              <span class="announcement-version-label">当前版本</span>
-              <span class="announcement-version-value">${data.announcement.version}</span>
-            </div>
-            <div class="announcement-divider"></div>
-            <div class="announcement-updates">
-              <div class="announcement-updates-title">最近更新</div>
-              <ul class="announcement-list">
-                ${data.announcement.updates.map(u => `
-                  <li class="announcement-item">
-                    <span class="announcement-tag">新增</span>
-                    <span>${u.text}</span>
-                  </li>
-                `).join('')}
-              </ul>
-            </div>
-          </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-trophy"></i> AI能力TOP排行榜</div>
+          <a href="pages/ai-operate/analytics.html" class="btn btn-secondary">查看全部</a>
         </div>
-
-        <!-- Platform Stats Sidebar -->
-        <div class="card platform-stats-card">
-          <div class="card-header">
-            <div class="card-title"><i class="fa-solid fa-chart-pie"></i> 平台运行状态</div>
-          </div>
-          <div class="card-body">
-            <div class="stats-list">
-              <div class="stats-item">
-                <span class="stats-label">系统健康度</span>
-                <span class="stats-value stats-value-success"><i class="fa-solid fa-circle-check"></i> 正常运行</span>
-              </div>
-              <div class="stats-item">
-                <span class="stats-label">服务可用性</span>
-                <span class="stats-value">99.97%</span>
-              </div>
-              <div class="stats-item">
-                <span class="stats-label">平均响应</span>
-                <span class="stats-value">230ms</span>
-              </div>
-              <div class="stats-item">
-                <span class="stats-label">错误率</span>
-                <span class="stats-value stats-value-success">0.12%</span>
-              </div>
-            </div>
+        <div class="card-body">
+          <div class="top-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>能力名称</th>
+                  <th>今日调用</th>
+                  <th>Token消耗</th>
+                  <th>平均耗时</th>
+                  <th>成功率</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.topCapabilities.map(cap => {
+                  const rankClass = cap.rank === 1 ? 'rank-1' : cap.rank === 2 ? 'rank-2' : cap.rank === 3 ? 'rank-3' : 'rank-other';
+                  return `
+                    <tr>
+                      <td><span class="rank-badge ${rankClass}">${cap.rank}</span></td>
+                      <td><span class="font-medium text-primary">${cap.name}</span></td>
+                      <td>${formatNumber(cap.calls)}</td>
+                      <td class="text-muted">${cap.tokens}</td>
+                      <td class="text-muted">${cap.avgTime}</td>
+                      <td><span class="tag tag-success">${cap.successRate}%</span></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
     </section>
+
   `;
 
   document.getElementById('app-content').innerHTML = html;
   const loadingEl = document.getElementById('dashboard-loading');
   if (loadingEl) loadingEl.style.display = 'none';
+
+  // ECharts Trend Chart
+  const chartDom = document.getElementById('trend-chart');
+  if (chartDom) {
+    const chart = echarts.init(chartDom, null, { renderer: 'canvas' });
+    const dates7 = data.trend.map(d => d.date);
+    const calls7 = data.trend.map(d => d.calls);
+    const dates30 = Array.from({ length: 30 }, (_, i) => `${07 + Math.floor(i / 30)}-${String(9 + i).padStart(2, '0')}`);
+    const calls30 = data.trend30d;
+
+    const option = {
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: '#1F2937',
+        borderColor: '#374151',
+        textStyle: { color: '#F9FAFB', fontSize: 12 },
+        formatter: function (params) {
+          const p = params[0];
+          return `${p.axisValue}<br/><span style="color:#818CF8;font-weight:600">${p.value.toLocaleString()}</span> 次`;
+        }
+      },
+      grid: { top: 10, right: 16, bottom: 24, left: 50 },
+      xAxis: {
+        type: 'category',
+        data: dates7,
+        axisLine: { lineStyle: { color: '#E2E8F0' } },
+        axisLabel: { color: '#94A3B8', fontSize: 10 },
+        axisTick: { show: false }
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: { lineStyle: { color: '#F1F5F9', type: 'dashed' } },
+        axisLabel: { color: '#94A3B8', fontSize: 10, formatter: v => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v }
+      },
+      series: [{
+        type: 'line',
+        data: calls7,
+        smooth: 0.4,
+        symbol: 'circle',
+        symbolSize: 5,
+        lineStyle: { color: '#4F46E5', width: 2 },
+        itemStyle: { color: '#4F46E5', borderColor: '#fff', borderWidth: 1.5 },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(79,70,229,0.25)' },
+            { offset: 1, color: 'rgba(79,70,229,0.02)' }
+          ])
+        }
+      }]
+    };
+
+    chart.setOption(option);
+
+    // Tab switch
+    document.querySelectorAll('.trend-tab').forEach(btn => {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.trend-tab').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const range = parseInt(this.dataset.range);
+        if (range === 7) {
+          chart.setOption({
+            xAxis: { data: dates7 },
+            series: [{ data: calls7 }]
+          });
+        } else {
+          chart.setOption({
+            xAxis: { data: dates30 },
+            series: [{ data: calls30 }]
+          });
+        }
+      });
+    });
+
+    window.addEventListener('resize', () => chart.resize());
+  }
 }
 
 /* ---- Modal Functions ---- */

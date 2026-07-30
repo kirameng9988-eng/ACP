@@ -40,7 +40,7 @@ window.MENU_CONFIG = {
           target: 'content-frame'
         },
         {
-          name: 'Prompt管理',
+          name: '提示词管理',
           icon: 'fa-terminal',
           url: 'pages/ai-build/prompt.html',
           target: 'content-frame'
@@ -66,8 +66,8 @@ window.MENU_CONFIG = {
       ]
     },
     {
-      // AI能力开放
-      title: 'AI能力开放',
+      // 能力开发
+      title: '能力开发',
       items: [
         {
           name: '能力市场',
@@ -82,21 +82,9 @@ window.MENU_CONFIG = {
           target: 'content-frame'
         },
         {
-          name: 'MCP服务',
-          icon: 'fa-server',
-          url: 'pages/ai-open/mcp.html',
-          target: 'content-frame'
-        },
-        {
-          name: 'Open API',
-          icon: 'fa-code',
-          url: 'pages/ai-open/api.html',
-          target: 'content-frame'
-        },
-        {
-          name: 'SDK管理',
-          icon: 'fa-box',
-          url: 'pages/ai-open/sdk.html',
+          name: '开放服务',
+          icon: 'fa-globe',
+          url: 'pages/ai-open/open.html',
           target: 'content-frame'
         }
       ]
@@ -126,8 +114,8 @@ window.MENU_CONFIG = {
       ]
     },
     {
-      // 系统配置
-      title: '系统配置',
+      // 系统管理
+      title: '系统管理',
       items: [
         {
           name: '用户管理',
@@ -142,15 +130,15 @@ window.MENU_CONFIG = {
           target: 'content-frame'
         },
         {
-          name: '系统配置',
-          icon: 'fa-gear',
-          url: 'pages/system/config.html',
-          target: 'content-frame'
-        },
-        {
           name: '日志管理',
           icon: 'fa-file-lines',
           url: 'pages/system/logs.html',
+          target: 'content-frame'
+        },
+        {
+          name: '系统配置',
+          icon: 'fa-gear',
+          url: 'pages/system/config.html',
           target: 'content-frame'
         }
       ]

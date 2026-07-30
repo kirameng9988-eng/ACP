@@ -12,23 +12,27 @@
   <div class="app-content" id="app-content">
     <div class="market-page">
 
-      <!-- ① Marketplace Banner -->
-      <section class="market-hero">
-        <div class="market-hero-content">
-          <h1 class="market-hero-title">AI Capability Marketplace</h1>
-          <p class="market-hero-subtitle">统一管理企业AI能力资产，为业务系统提供标准化AI能力服务</p>
-          <div class="market-hero-tagline">
-            <i class="fa-solid fa-quote-left"></i>
-            发现、体验、接入和复用企业AI能力。
-          </div>
+      <!-- ① Page Header -->
+      <div class="market-page-header">
+        <div class="market-page-actions" style="margin-left: auto;">
+          <button class="btn btn-secondary" id="btn-my-applications" onclick="Market.openMyApplications()">
+            <i class="fa-solid fa-file-alt"></i> 我的申请
+          </button>
+          <button class="btn btn-secondary" id="btn-my-favorites" onclick="Market.openMyFavorites()">
+            <i class="fa-solid fa-heart"></i> 我的收藏
+          </button>
         </div>
-        <div class="market-hero-illustration">
-          <i class="fa-solid fa-robot"></i>
+      </div>
+
+      <!-- ② Statistics Overview -->
+      <section class="market-section-gap">
+        <div class="market-overview-grid" id="market-overview-grid">
+          <!-- Rendered by JavaScript -->
         </div>
       </section>
 
-      <!-- ② Featured Carousel -->
-      <section class="featured-section">
+      <!-- ③ Featured Carousel -->
+      <section class="market-section-gap">
         <div class="section-header">
           <h2 class="section-title">
             <i class="fa-solid fa-star"></i>
@@ -43,45 +47,79 @@
         </div>
       </section>
 
-      <!-- ③ Category Navigation -->
-      <section class="category-section">
+      <!-- ④ Filter Toolbar -->
+      <section class="market-section-gap">
+        <div class="filter-toolbar">
+          <div class="filter-group">
+            <div class="filter-input">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" id="search-input" placeholder="搜索能力名称、描述或标签...">
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">能力类型</span>
+            <select class="filter-select" id="filter-type" onchange="Market.handleFilterChange()">
+              <option value="">全部</option>
+              <option value="Prompt">Prompt</option>
+              <option value="Workflow">Workflow</option>
+              <option value="Knowledge">Knowledge</option>
+              <option value="Model">Model</option>
+              <option value="MCP">MCP</option>
+              <option value="Agent">Agent</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">分类</span>
+            <select class="filter-select" id="filter-category" onchange="Market.handleFilterChange()">
+              <option value="">全部分类</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">排序</span>
+            <select class="filter-select" id="filter-sort" onchange="Market.handleFilterChange()">
+              <option value="hot">热门推荐</option>
+              <option value="newest">最新发布</option>
+              <option value="rating">评分最高</option>
+              <option value="calls">调用量最高</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-ghost btn-sm" onclick="Market.resetFilters()">
+              <i class="fa-solid fa-rotate-left"></i> 重置
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ⑤ Category Navigation -->
+      <section class="market-section-gap">
         <div class="category-nav" id="category-nav">
           <!-- Rendered by JavaScript -->
         </div>
       </section>
 
-      <!-- Search -->
-      <section class="search-section">
-        <div class="search-bar">
-          <div class="search-input-wrapper">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="search-input" placeholder="搜索能力名称、描述或标签...">
-          </div>
-          <button class="search-btn" id="search-btn">
-            <i class="fa-solid fa-search"></i>
-            搜索
-          </button>
-        </div>
-      </section>
-
-      <!-- ④ AI能力列表 -->
-      <section class="capability-section">
+      <!-- ⑥ AI能力列表 -->
+      <section class="market-section-gap">
         <div class="section-header">
           <h2 class="section-title">
             <i class="fa-solid fa-layer-group"></i>
             AI能力
           </h2>
           <span class="section-action" id="capability-count">
-            共 <strong>86</strong> 个能力
+            共 <strong>0</strong> 个能力
           </span>
         </div>
         <div class="capability-grid" id="capability-grid">
           <!-- Rendered by JavaScript -->
         </div>
+        <!-- Pagination -->
+        <div class="market-pagination" id="pagination-container">
+          <!-- Rendered by JavaScript -->
+        </div>
       </section>
 
       <!-- ⑦ 接入方式 -->
-      <section class="integration-section">
+      <section class="market-section-gap">
         <div class="section-header">
           <h2 class="section-title">
             <i class="fa-solid fa-plug"></i>
@@ -94,7 +132,7 @@
       </section>
 
       <!-- ⑧ 推荐能力 -->
-      <section class="recommend-section">
+      <section class="market-section-gap">
         <div class="section-header">
           <h2 class="section-title">
             <i class="fa-solid fa-thumbs-up"></i>
@@ -227,6 +265,38 @@
       <div class="apply-modal-footer">
         <button class="btn btn-secondary" onclick="Market.closeApplyModal()">取消</button>
         <button class="btn btn-primary" onclick="Market.submitApply()">提交申请</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Applications Modal -->
+  <div class="list-modal-overlay" id="my-applications-overlay">
+    <div class="list-modal">
+      <div class="list-modal-header">
+        <div class="list-modal-title">
+          <i class="fa-solid fa-file-alt"></i>
+          我的申请记录
+        </div>
+        <button class="list-modal-close" onclick="Market.closeMyApplications()">×</button>
+      </div>
+      <div class="list-modal-body" id="my-applications-body">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- My Favorites Modal -->
+  <div class="list-modal-overlay" id="my-favorites-overlay">
+    <div class="list-modal">
+      <div class="list-modal-header">
+        <div class="list-modal-title">
+          <i class="fa-solid fa-heart"></i>
+          我的收藏
+        </div>
+        <button class="list-modal-close" onclick="Market.closeMyFavorites()">×</button>
+      </div>
+      <div class="list-modal-body" id="my-favorites-body">
+        <!-- Rendered by JavaScript -->
       </div>
     </div>
   </div>

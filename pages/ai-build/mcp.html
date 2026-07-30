@@ -11,17 +11,9 @@
   <link rel="stylesheet" href="../../assets/css/mcp.css">
 </head>
 <body class="content-page">
-  <div class="page-header">
-    <h1 class="page-title">MCP Hub（MCP服务中心）</h1>
-    <p class="page-subtitle">平台所有MCP能力统一管理中心 · 基于 MCP 标准，实现 AI 能力统一开放与互联互通</p>
-  </div>
-
-  <!-- MCP Hub Container -->
-  <div class="mcp-hub">
-    <!-- Product Concept Banner -->
-    <div class="mcp-concept">
-      <div class="mcp-concept-text">基于 MCP 标准，实现 AI 能力统一开放与互联互通</div>
-    </div>
+  <div class="app-content">
+    <!-- MCP Hub Container -->
+    <div class="mcp-hub">
 
     <!-- ① MCP Overview Cards -->
     <section class="mcp-overview" id="mcpOverview">
@@ -34,7 +26,7 @@
         <i class="fa-solid fa-server"></i> 服务目录
       </button>
       <button class="tab-item mcp-tab-btn" data-tab="playground" onclick="switchTab('playground')">
-        <i class="fa-solid fa-play"></i> MCP Playground
+        <i class="fa-solid fa-play"></i> MCP在线调试
       </button>
       <button class="tab-item mcp-tab-btn" data-tab="relations" onclick="switchTab('relations')">
         <i class="fa-solid fa-link"></i> 调用关系
@@ -57,7 +49,12 @@
         <aside class="server-catalog-panel">
           <div class="server-catalog-header">
             <span class="server-catalog-title">MCP Server</span>
-            <span style="font-size: var(--font-size-xs); color: var(--color-text-muted);">全部 8 个</span>
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+              <span style="font-size: var(--font-size-xs); color: var(--color-text-muted);">全部 <span id="serverCount">8</span> 个</span>
+              <button class="btn btn-primary btn-sm" onclick="openServerForm()">
+                <i class="fa-solid fa-plus"></i> 新建
+              </button>
+            </div>
           </div>
           <div class="server-catalog-search">
             <div class="search-box">
@@ -65,8 +62,10 @@
               <input type="text" class="search-box-input" id="serverSearch" placeholder="搜索 Server..." oninput="handleServerSearch(this.value)">
             </div>
           </div>
-          <div class="server-tags" id="serverTags">
-            <!-- Rendered by JS -->
+          <div class="server-tags-filter" id="serverTagsFilter">
+            <select class="form-select" id="serverTagSelect" onchange="handleServerTagChange(this.value)">
+              <!-- Rendered by JS -->
+            </select>
           </div>
           <div class="server-list" id="serverList">
             <!-- Rendered by JS -->
@@ -77,11 +76,17 @@
         <section class="tool-browser-panel">
           <div class="tool-browser-header">
             <span class="tool-browser-title" id="toolBrowserTitle">全部 Tools</span>
+            <button class="btn btn-primary btn-sm" onclick="openToolForm()">
+              <i class="fa-solid fa-plus"></i> 新建
+            </button>
           </div>
           <div class="tool-browser-content">
             <div class="tool-grid" id="toolGrid">
               <!-- Rendered by JS -->
             </div>
+          </div>
+          <div class="tool-browser-pagination" id="toolPagination">
+            <!-- Rendered by JS -->
           </div>
         </section>
       </div>
@@ -92,7 +97,7 @@
       <div class="playground-container">
         <div class="playground-main">
           <div class="playground-header">
-            <span class="playground-title">MCP Playground</span>
+            <span class="playground-title">MCP在线调试</span>
             <div class="playground-selects">
               <select class="form-select" id="playgroundServerSelect">
                 <!-- Rendered by JS -->
@@ -111,10 +116,17 @@
                 <i class="fa-solid fa-user"></i>
               </div>
               <div class="playground-message-content">
-                <strong>get_data_resources</strong><br>
-                category: "sales"<br>
-                tags: ["重要", "一手"]<br>
-                page: 1
+                <div class="playground-msg-header">
+                  <span class="playground-msg-tool-name">
+                    <i class="fa-solid fa-bolt"></i> get_data_resources
+                  </span>
+                  <span class="playground-msg-time">10:23:45</span>
+                </div>
+                <div class="playground-msg-params">
+                  <span class="playground-msg-param-tag">category: <em>sales</em></span>
+                  <span class="playground-msg-param-tag">tags: <em>["重要", "一手"]</em></span>
+                  <span class="playground-msg-param-tag">page: <em>1</em></span>
+                </div>
               </div>
             </div>
             <div class="playground-message response">
@@ -122,8 +134,38 @@
                 <i class="fa-solid fa-plug"></i>
               </div>
               <div class="playground-message-content">
-                <strong>MCP Response (187ms)</strong><br>
-                返回 2 条数据记录
+                <div class="playground-msg-header">
+                  <span class="playground-msg-tool-name">
+                    <i class="fa-solid fa-check-circle"></i> MCP Response
+                  </span>
+                  <span class="playground-msg-badge success">成功 · 187ms</span>
+                </div>
+                <div class="playground-msg-result-summary">
+                  <i class="fa-solid fa-list"></i> 返回 <strong>2</strong> 条数据记录
+                </div>
+                <div class="playground-msg-result-table">
+                  <div class="playground-msg-result-row header">
+                    <span>资源名称</span>
+                    <span>分类</span>
+                    <span>标签</span>
+                    <span>记录数</span>
+                    <span>大小</span>
+                  </div>
+                  <div class="playground-msg-result-row">
+                    <span class="ellipsis" title="销售主题库">销售主题库</span>
+                    <span><span class="badge badge-sm">sales</span></span>
+                    <span class="ellipsis" title="重要, 一手, 日报">重要, 一手, 日报</span>
+                    <span>1,250,000</span>
+                    <span>2.3GB</span>
+                  </div>
+                  <div class="playground-msg-result-row">
+                    <span class="ellipsis" title="客户主数据">客户主数据</span>
+                    <span><span class="badge badge-sm">sales</span></span>
+                    <span class="ellipsis" title="重要, 一手">重要, 一手</span>
+                    <span>450,000</span>
+                    <span>856MB</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -160,29 +202,17 @@
 
     <!-- ④ Relations Graph -->
     <div class="mcp-tabs-content" id="tab-relations">
-      <div class="relations-graph-container">
-        <div class="relations-graph-header">
-          <span class="relations-graph-title">MCP 能力调用链</span>
-          <div class="relations-graph-legend">
-            <div class="legend-item">
-              <span class="legend-dot model"></span>
-              AI模型
-            </div>
-            <div class="legend-item">
-              <span class="legend-dot workflow"></span>
-              Workflow
-            </div>
-            <div class="legend-item">
-              <span class="legend-dot mcp"></span>
-              MCP Server
-            </div>
-            <div class="legend-item">
-              <span class="legend-dot external"></span>
-              第三方服务
-            </div>
+      <div class="relations-container">
+        <div class="relations-header">
+          <span class="relations-title">MCP 能力调用链</span>
+          <div class="relations-legend">
+            <span class="legend-item"><span class="legend-dot model"></span>AI模型</span>
+            <span class="legend-item"><span class="legend-dot workflow"></span>Workflow</span>
+            <span class="legend-item"><span class="legend-dot mcp"></span>MCP Server</span>
+            <span class="legend-item"><span class="legend-dot external"></span>第三方服务</span>
           </div>
         </div>
-        <div class="relations-graph-canvas" id="relationsCanvas">
+        <div class="relations-body" id="relationsBody">
           <!-- Rendered by JS -->
         </div>
       </div>
@@ -255,7 +285,13 @@
       <!-- Rendered by JS -->
     </div>
     <div class="drawer-footer">
+      <button class="btn btn-danger" onclick="deleteServer()">
+        <i class="fa-solid fa-trash"></i> 删除
+      </button>
       <button class="btn btn-secondary" onclick="closeDrawer('serverDetailDrawer')">关闭</button>
+      <button class="btn btn-secondary" onclick="editCurrentServer()">
+        <i class="fa-solid fa-edit"></i> 编辑
+      </button>
       <button class="btn btn-primary" onclick="closeDrawer('serverDetailDrawer'); switchTab('playground');">
         <i class="fa-solid fa-play"></i> 在线调试
       </button>
@@ -274,7 +310,13 @@
       <!-- Rendered by JS -->
     </div>
     <div class="drawer-footer">
+      <button class="btn btn-danger" onclick="deleteTool()">
+        <i class="fa-solid fa-trash"></i> 删除
+      </button>
       <button class="btn btn-secondary" onclick="closeDrawer('toolDetailDrawer')">关闭</button>
+      <button class="btn btn-secondary" onclick="editCurrentTool()">
+        <i class="fa-solid fa-edit"></i> 编辑
+      </button>
       <button class="btn btn-primary" onclick="closeDrawer('toolDetailDrawer'); switchTab('playground');">
         <i class="fa-solid fa-play"></i> 在线调试
       </button>
@@ -284,7 +326,264 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
+  <!-- Server Form Modal -->
+  <div class="modal-overlay" id="serverFormModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="serverFormTitle">新建 Server</div>
+        <button class="modal-close" onclick="closeServerForm()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="serverForm">
+          <input type="hidden" id="serverFormId">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label form-label-required">Server 名称</label>
+              <input type="text" class="form-input" id="serverFormName" placeholder="例如：数据资源MCP" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label form-label-required">版本号</label>
+              <input type="text" class="form-input" id="serverFormVersion" placeholder="例如：1.0.0" value="1.0.0" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">描述</label>
+            <textarea class="form-textarea" id="serverFormDescription" placeholder="描述此Server提供的功能..." rows="2"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label form-label-required">端点 URL</label>
+              <input type="url" class="form-input" id="serverFormEndpoint" placeholder="https://api.example.com/mcp" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label form-label-required">协议</label>
+              <select class="form-select" id="serverFormProtocol" required>
+                <option value="SSE">SSE</option>
+                <option value="WebSocket">WebSocket</option>
+                <option value="HTTP">HTTP</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label form-label-required">负责人</label>
+              <input type="text" class="form-input" id="serverFormOwner" placeholder="负责人姓名" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">标签</label>
+              <input type="text" class="form-input" id="serverFormTags" placeholder="多个标签用逗号分隔，例如：数据,API,工具">
+            </div>
+          </div>
+
+          <!-- Auth Configuration Section -->
+          <div class="form-section">
+            <div class="form-section-title">
+              <i class="fa-solid fa-shield-halved"></i> 鉴权配置
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">鉴权方式</label>
+              <select class="form-select" id="serverFormAuthType" onchange="handleAuthTypeChange()">
+                <option value="none">无鉴权</option>
+                <option value="fixed">固定 API Key</option>
+                <option value="dynamic">动态 Token</option>
+              </select>
+            </div>
+
+            <!-- Fixed API Key Fields -->
+            <div id="authFixedFields" class="auth-fields" style="display: none;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Header Key</label>
+                  <input type="text" class="form-input" id="serverFormHeaderKey" placeholder="例如：X-API-Key">
+                  <div class="form-help">HTTP 请求头名称</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">API Key</label>
+                  <div class="input-wrapper">
+                    <input type="password" class="form-input" id="serverFormHeaderValue" placeholder="输入 API Key">
+                    <button type="button" class="input-suffix-btn" onclick="togglePasswordVisibility('serverFormHeaderValue')">
+                      <i class="fa-solid fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="form-checkbox-wrapper">
+                    <input type="checkbox" class="form-checkbox" id="serverFormKeyRotation" onchange="handleKeyRotationChange()">
+                    <span class="form-checkbox-label">启用 Key 轮换</span>
+                  </div>
+                </div>
+                <div class="form-group" id="rotationDaysGroup" style="display: none;">
+                  <label class="form-label">轮换周期（天）</label>
+                  <input type="number" class="form-input" id="serverFormRotationDays" value="90" min="1" max="365">
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Token Fields -->
+            <div id="authDynamicFields" class="auth-fields" style="display: none;">
+              <div class="form-group">
+                <label class="form-label">Token 获取 URL</label>
+                <input type="url" class="form-input" id="serverFormTokenUrl" placeholder="https://auth.example.com/token">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Header Key</label>
+                  <input type="text" class="form-input" id="serverFormDynamicHeaderKey" placeholder="例如：Authorization">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Header Value Pattern</label>
+                  <div class="input-wrapper">
+                    <input type="password" class="form-input" id="serverFormDynamicHeaderValue" placeholder="Bearer {token} 或直接填 token">
+                    <button type="button" class="input-suffix-btn" onclick="togglePasswordVisibility('serverFormDynamicHeaderValue')">
+                      <i class="fa-solid fa-eye"></i>
+                    </button>
+                  </div>
+                  <div class="form-help">支持 {token} 变量占位符</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">刷新间隔（分钟）</label>
+                  <input type="number" class="form-input" id="serverFormTokenRefreshInterval" value="60" min="5" max="1440">
+                </div>
+                <div class="form-group">
+                  <div class="form-checkbox-wrapper">
+                    <input type="checkbox" class="form-checkbox" id="serverFormDynamicKeyRotation" onchange="handleDynamicKeyRotationChange()">
+                    <span class="form-checkbox-label">启用 Key 轮换</span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group" id="dynamicRotationDaysGroup" style="display: none;">
+                <label class="form-label">轮换周期（天）</label>
+                <input type="number" class="form-input" id="serverFormDynamicRotationDays" value="90" min="1" max="365">
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeServerForm()">取消</button>
+        <button class="btn btn-primary" onclick="saveServer()">
+          <i class="fa-solid fa-check"></i> 保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tool Form Modal -->
+  <div class="modal-overlay" id="toolFormModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="toolFormTitle">新建 Tool</div>
+        <button class="modal-close" onclick="closeToolForm()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="toolForm">
+          <input type="hidden" id="toolFormId">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label form-label-required">所属 Server</label>
+              <select class="form-select" id="toolFormServer" required>
+                <!-- Rendered by JS -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label form-label-required">Tool 名称</label>
+              <input type="text" class="form-input" id="toolFormName" placeholder="例如：get_user_info" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label form-label-required">显示名称</label>
+              <input type="text" class="form-input" id="toolFormDisplayName" placeholder="例如：获取用户信息" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label form-label-required">分类</label>
+              <select class="form-select" id="toolFormCategory" required>
+                <option value="数据资源">数据资源</option>
+                <option value="数据目录">数据目录</option>
+                <option value="知识检索">知识检索</option>
+                <option value="智能问答">智能问答</option>
+                <option value="审批流程">审批流程</option>
+                <option value="地理信息">地理信息</option>
+                <option value="企业信息">企业信息</option>
+                <option value="文件操作">文件操作</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">描述</label>
+            <textarea class="form-textarea" id="toolFormDescription" placeholder="描述此Tool的功能..." rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label form-label-required">输出 Schema</label>
+            <input type="text" class="form-input" id="toolFormOutputSchema" placeholder="例如：UserInfo" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">输入参数 (JSON格式)</label>
+            <textarea class="form-textarea" id="toolFormInputParams" placeholder='[{"name": "user_id", "type": "string", "required": true, "description": "用户ID"}]' rows="3"></textarea>
+            <div class="form-help">参数格式：name, type, required, description</div>
+          </div>
+
+          <!-- API 适配配置 Section -->
+          <div class="form-section">
+            <div class="form-section-title">
+              <i class="fa-solid fa-link"></i> API 适配配置
+            </div>
+            <div class="form-help" style="margin-bottom: 12px;">
+              将本 Tool 绑定到一个 RESTful API。后台 MCP Gateway 会按此配置把 Tool 调用翻译为 HTTP 请求。
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">HTTP 方法</label>
+                <select class="form-select" id="toolFormMethod">
+                  <option value="GET">GET</option>
+                  <option value="POST">POST</option>
+                  <option value="PUT">PUT</option>
+                  <option value="DELETE">DELETE</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">接口路径</label>
+                <input type="text" class="form-input" id="toolFormPath" placeholder="/api/metadata/list">
+                <div class="form-help">支持 {param} 路径占位符，如 /api/metadata/{metadata_id}</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">参数映射 (JSON格式)</label>
+              <textarea class="form-textarea" id="toolFormParamMapping" placeholder='[{"name": "keyword", "in": "query"}, {"name": "page", "in": "query"}, {"name": "metadata_id", "in": "path"}]' rows="3"></textarea>
+              <div class="form-help">将输入参数映射到请求位置：query / path / header / body</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">响应映射 (JSONPath)</label>
+              <input type="text" class="form-input" id="toolFormResponseMapping" placeholder="$.data.list">
+              <div class="form-help">从上游响应抽取结果，如 $.data.list（列表）或 $.data（详情）</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">分页映射 (JSON格式，可选)</label>
+              <textarea class="form-textarea" id="toolFormPagination" placeholder='{"totalPath": "$.data.total", "pageParam": "page", "pageSizeParam": "page_size"}' rows="2"></textarea>
+              <div class="form-help">列表型 Tool 的分页配置：totalPath / pageParam / pageSizeParam</div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeToolForm()">取消</button>
+        <button class="btn btn-primary" onclick="saveTool()">
+          <i class="fa-solid fa-check"></i> 保存
+        </button>
+      </div>
+    </div>
+  </div>
+  </div><!-- /.app-content -->
+
   <!-- Scripts -->
+  <script src="../../assets/js/utils.js"></script>
+  <script src="../../assets/js/modal.js"></script>
   <script src="../../assets/js/mcp.js"></script>
   <script>
     if (window.parent !== window) {

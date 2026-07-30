@@ -11,9 +11,7 @@
   <!-- 顶部导航栏 -->
   <header class="top-header">
     <div class="top-header-logo">
-      <div class="top-header-logo-icon">
-        <i class="fa-solid fa-brain"></i>
-      </div>
+      <img class="top-header-logo-icon" src="images/logo1.png" alt="Logo">
       <span class="top-header-logo-text">AI能力开放平台</span>
     </div>
     <div class="top-header-actions">
@@ -23,8 +21,14 @@
       <button class="header-action-btn" title="帮助中心">
         <i class="fa-regular fa-circle-question"></i>
       </button>
-      <div class="header-user">
+      <div class="header-user" id="header-user">
         <div class="header-avatar">管</div>
+        <span class="header-username">Administrator</span>
+        <i class="fa-solid fa-chevron-down header-user-arrow"></i>
+        <div class="header-user-dropdown" id="header-user-dropdown">
+          <a href="#" class="dropdown-item"><i class="fa-regular fa-user"></i>个人中心</a>
+          <a href="#" class="dropdown-item"><i class="fa-solid fa-right-from-bracket"></i>退出登录</a>
+        </div>
       </div>
     </div>
   </header>
@@ -60,6 +64,23 @@
 
   <script src="assets/js/menu.js"></script>
   <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/toast.js"></script>
   <script src="assets/js/main.js"></script>
+  <script>
+    // Listen for navigate messages from iframe pages
+    window.addEventListener('message', (e) => {
+      if (e.data?.type === 'navigate' && e.data.url) {
+        const iframe = document.getElementById('content-frame');
+        if (iframe) {
+          iframe.src = e.data.url;
+          // Update sidebar active state
+          if (typeof setActiveMenu === 'function') {
+            const filename = e.data.url.split('/').pop().split('?')[0];
+            setActiveMenu(filename);
+          }
+        }
+      }
+    });
+  </script>
 </body>
 </html>

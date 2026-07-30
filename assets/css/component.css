@@ -218,6 +218,7 @@
 .modal-overlay.show {
   opacity: 1;
   visibility: visible;
+  display: flex;
 }
 
 .modal {
@@ -315,6 +316,7 @@
 .drawer-overlay.show {
   opacity: 1;
   visibility: visible;
+  display: flex;
 }
 
 .drawer {
@@ -333,6 +335,11 @@
   z-index: var(--z-modal);
 }
 
+.drawer-overlay.show .drawer {
+  transform: translateX(0);
+}
+
+/* 兄弟结构抽屉：mcp.html 中 drawer 与 overlay 是兄弟节点，需通过 drawer 自身的 .show 滑入 */
 .drawer.show {
   transform: translateX(0);
 }

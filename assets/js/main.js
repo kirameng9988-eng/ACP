@@ -3,9 +3,30 @@
    ===================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 初始化侧边栏（包含Header下拉菜单）
+  // 初始化侧边栏
   if (typeof initSidebar === 'function') {
     initSidebar();
+  }
+
+  // 用户下拉菜单
+  const headerUser = document.getElementById('header-user');
+  const userDropdown = document.getElementById('header-user-dropdown');
+
+  if (headerUser && userDropdown) {
+    headerUser.addEventListener('click', (e) => {
+      e.stopPropagation();
+      headerUser.classList.toggle('open');
+    });
+
+    // 点击其他区域关闭下拉
+    document.addEventListener('click', () => {
+      headerUser.classList.remove('open');
+    });
+
+    // 阻止下拉菜单内部点击冒泡
+    userDropdown.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
   }
 });
 

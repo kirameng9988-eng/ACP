@@ -81,13 +81,8 @@ img {
 .top-header-logo-icon {
   width: 32px;
   height: 32px;
-  background: var(--color-primary);
   border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 16px;
+  object-fit: contain;
 }
 
 .top-header-logo-text {
@@ -120,6 +115,7 @@ img {
 }
 
 .header-user {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -131,6 +127,61 @@ img {
 
 .header-user:hover {
   background: #F3F4F6;
+}
+
+.header-username {
+  font-size: 13px;
+  color: #1F2937;
+  font-weight: 500;
+}
+
+.header-user-arrow {
+  font-size: 10px;
+  color: #9CA3AF;
+  transition: transform 0.2s ease;
+}
+
+.header-user.open .header-user-arrow {
+  transform: rotate(180deg);
+}
+
+.header-user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 160px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 4px;
+  display: none;
+  z-index: 1001;
+}
+
+.header-user.open .header-user-dropdown {
+  display: block;
+}
+
+.header-user-dropdown .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #1F2937;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.header-user-dropdown .dropdown-item:hover {
+  background: #F3F4F6;
+}
+
+.header-user-dropdown .dropdown-item i {
+  width: 16px;
+  color: #687280;
 }
 
 .header-avatar {
@@ -256,7 +307,7 @@ img {
 }
 
 .sidebar-item-secondary.active {
-  background: #F3F4F6;
+  background: #EEF2FF;
   color: #4F46E5;
   font-weight: 500;
 }

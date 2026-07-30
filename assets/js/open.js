@@ -1,6 +1,6 @@
 /* =====================================================
    Open Gateway - Page Logic
-   AI Capability Open Platform - Sprint 10
+   AI Capability Open Platform
    ===================================================== */
 
 (async function() {
@@ -11,7 +11,6 @@
 
   // ---- State ----
   let currentTab = 'mcp';
-  let playgroundType = 'mcp';
 
   // ---- Init ----
   function init() {
@@ -27,9 +26,7 @@
     renderMCPTab();
     renderAPITab();
     renderSDKTab();
-    renderPlayground();
     setupTabNavigation();
-    setupPlayground();
 
     // Switch to correct tab on load
     switchTab(currentTab);
@@ -37,6 +34,12 @@
 
   // ---- Fetch Mock Data ----
   async function fetchMockData() {
+    // Use embedded MockData from mock-loader.js for consistency
+    // and to avoid CORS/fetch path issues in iframe context
+    if (typeof MockData !== 'undefined' && MockData.open) {
+      return MockData.open;
+    }
+    // Fallback to fetch if MockData is not available
     try {
       const res = await fetch('../../mock/open.json');
       return await res.json();
@@ -49,6 +52,11 @@
   // ---- Render: Gateway Overview ----
   function renderGatewayOverview() {
     const kpis = data.overview?.kpis;
+    const slogan = data.overview?.slogan;
+    if (slogan) {
+      const sub = document.getElementById('pageSubtitle');
+      if (sub) sub.textContent = slogan;
+    }
     if (!kpis) return;
 
     const kpiItems = [
@@ -65,9 +73,7 @@
 
     grid.innerHTML = kpiItems.map(item => {
       const kpi = kpis[item.key];
-      const trendClass = kpi.trend === 'up' ? 'up' : kpi.trend === 'down' ? 'down' : 'neutral';
-      const trendIcon = kpi.trend === 'up' ? 'fa-arrow-up' : kpi.trend === 'down' ? 'fa-arrow-down' : 'fa-minus';
-      const trendSign = kpi.trend === 'up' ? '+' : '';
+      if (!kpi) return '';
       const displayValue = formatNumber(kpi.value);
 
       return `
@@ -78,37 +84,30 @@
           <div class="gateway-kpi-info">
             <div class="gateway-kpi-label">${kpi.label}</div>
             <div class="gateway-kpi-value">${displayValue}</div>
-            <div class="gateway-kpi-trend ${trendClass}">
-              <i class="fa-solid ${trendIcon}"></i>
-              ${trendSign}${kpi.change}%
-            </div>
           </div>
         </div>
       `;
     }).join('');
   }
 
-  // ---- Render: Open Flow ----
+  // ---- Render: Open Flow (hover popover) ----
   function renderOpenFlow() {
     const flow = data.flow?.steps;
-    const container = document.getElementById('openFlowContainer');
-    if (!container || !flow) return;
+    const body = document.getElementById('flowPopoverBody');
+    if (!body || !flow) return;
 
-    container.innerHTML = `
-      <div class="open-flow">
-        ${flow.map((step, i) => `
-          <div class="flow-node ${i === 2 ? 'active' : ''}">
-            <div class="flow-node-icon">
-              <i class="fa-solid ${step.icon}"></i>
-            </div>
-            <div class="flow-node-stage">${step.stage}</div>
-            <div class="flow-node-label">${step.label}</div>
-            <div class="flow-node-desc">${step.desc}</div>
+    body.innerHTML = flow.map((step, i) => `
+      <div class="flow-step">
+        <div class="flow-step-index">${i + 1}</div>
+        <div class="flow-step-content">
+          <div class="flow-step-head">
+            <i class="fa-solid ${step.icon}"></i>
+            <span class="flow-step-label">${step.label}</span>
           </div>
-          ${i < flow.length - 1 ? '<div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>' : ''}
-        `).join('')}
+          <div class="flow-step-desc">${step.desc || ''}</div>
+        </div>
       </div>
-    `;
+    `).join('');
   }
 
   // ---- Render: MCP Tab ----
@@ -116,6 +115,10 @@
     const servers = data.mcp?.servers || [];
     const container = document.getElementById('mcpTableBody');
     if (!container) return;
+
+    // Update badge
+    const badge = document.getElementById('mcpBadge');
+    if (badge) badge.textContent = servers.length;
 
     container.innerHTML = servers.length === 0 ? `
       <tr>
@@ -153,18 +156,18 @@
         <td>
           <span class="health-indicator ${server.status}">
             <span class="health-dot"></span>
-            ${server.status === 'healthy' ? '健康' : server.status === 'degraded' ? '降级' : '离线'}
+            ${statusLabel(server.status)}
           </span>
         </td>
         <td>${formatNumber(server.calls)}</td>
         <td>${server.healthScore}%</td>
         <td>
           <div class="table-actions">
-            <button class="btn btn-sm btn-ghost" onclick="showMCPDetail('${server.id}')" title="查看详情">
+            <button class="btn btn-sm btn-ghost" onclick="openDetailPage('mcp', '${server.id}')" title="查看详情">
               <i class="fa-solid fa-eye"></i>
             </button>
-            <button class="btn btn-sm btn-ghost" onclick="openPlayground('mcp', '${server.id}')" title="在线调试">
-              <i class="fa-solid fa-play"></i>
+            <button class="btn btn-sm btn-ghost" onclick="openDebugPage('mcp', '${server.id}')" title="在线调试">
+              <i class="fa-solid fa-bug"></i>
             </button>
           </div>
         </td>
@@ -177,6 +180,10 @@
     const apis = data.api?.apis || [];
     const container = document.getElementById('apiTableBody');
     if (!container) return;
+
+    // Update badge
+    const badge = document.getElementById('apiBadge');
+    if (badge) badge.textContent = apis.length;
 
     container.innerHTML = apis.length === 0 ? `
       <tr>
@@ -201,14 +208,14 @@
         <td><span class="status-tag ${api.status}">${statusLabel(api.status)}</span></td>
         <td>
           <div class="table-actions">
-            <button class="btn btn-sm btn-ghost" onclick="copyAPIUrl('${api.id}')" title="复制URL">
+            <button class="btn btn-sm btn-ghost" onclick="openDetailPage('api', '${api.id}')" title="查看详情">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+            <button class="btn btn-sm btn-ghost" onclick="openDebugPage('api', '${api.id}')" title="在线调试">
+              <i class="fa-solid fa-bug"></i>
+            </button>
+            <button class="btn btn-sm btn-ghost" onclick="copyUrl('${api.id}')" title="复制地址">
               <i class="fa-solid fa-copy"></i>
-            </button>
-            <button class="btn btn-sm btn-ghost" onclick="showAPIDoc('${api.id}')" title="查看文档">
-              <i class="fa-solid fa-book"></i>
-            </button>
-            <button class="btn btn-sm btn-ghost" onclick="openPlayground('api', '${api.id}')" title="在线调试">
-              <i class="fa-solid fa-play"></i>
             </button>
           </div>
         </td>
@@ -222,12 +229,16 @@
     const container = document.getElementById('sdkGrid');
     if (!container) return;
 
+    // Update badge
+    const badge = document.getElementById('sdkBadge');
+    if (badge) badge.textContent = sdks.length;
+
     const langIcons = {
       'Java': 'fa-java',
       'Python': 'fa-python',
       'Go': 'fa-golang',
       'Node.js': 'fa-node-js',
-      'C#': 'fa-csharp'
+      'JavaScript': 'fa-js'
     };
 
     const langClasses = {
@@ -235,7 +246,7 @@
       'Python': 'python',
       'Go': 'go',
       'Node.js': 'nodejs',
-      'C#': 'csharp'
+      'JavaScript': 'nodejs'
     };
 
     container.innerHTML = sdks.length === 0 ? `
@@ -282,72 +293,11 @@
     `).join('');
   }
 
-  // ---- Render: Playground ----
-  function renderPlayground() {
-    const servers = data.playground?.mcpServers || [];
-    const serverSelect = document.getElementById('playgroundServer');
-    if (serverSelect) {
-      serverSelect.innerHTML = servers.map(s => `
-        <option value="${s.id}">${s.name}</option>
-      `).join('');
-    }
-    updatePlaygroundOutput();
-  }
-
-  function setupPlayground() {
-    const runBtn = document.getElementById('playgroundRun');
-    if (runBtn) {
-      runBtn.addEventListener('click', runPlayground);
-    }
-  }
-
-  function runPlayground() {
-    const output = document.getElementById('playgroundOutput');
-    if (!output) return;
-
-    // Show loading state
-    output.innerHTML = '<span style="color: var(--color-text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> 执行中...</span>';
-
-    // Simulate execution
-    setTimeout(() => {
-      const sample = data.playground?.sampleResponse;
-      if (sample) {
-        output.innerHTML = JSON.stringify(sample.data, null, 2);
-
-        // Update metrics
-        const latencyEl = document.getElementById('playgroundLatency');
-        const tokensEl = document.getElementById('playgroundTokens');
-        if (latencyEl) latencyEl.textContent = sample.latency + 'ms';
-        if (tokensEl) tokensEl.textContent = (sample.tokens?.inputTokens || 0) + (sample.tokens?.outputTokens || 0);
-
-        showToast('请求成功', 'success');
-      } else {
-        output.innerHTML = '{ "error": "No data" }';
-        showToast('执行失败', 'error');
-      }
-    }, 800);
-  }
-
-  function updatePlaygroundOutput() {
-    const output = document.getElementById('playgroundOutput');
-    if (!output) return;
-
-    const sample = data.playground?.sampleResponse;
-    if (sample) {
-      output.innerHTML = JSON.stringify(sample.data, null, 2);
-      const latencyEl = document.getElementById('playgroundLatency');
-      const tokensEl = document.getElementById('playgroundTokens');
-      if (latencyEl) latencyEl.textContent = sample.latency + 'ms';
-      if (tokensEl) tokensEl.textContent = (sample.tokens?.inputTokens || 0) + (sample.tokens?.outputTokens || 0);
-    }
-  }
-
   // ---- Tab Navigation ----
   function setupTabNavigation() {
     document.querySelectorAll('.gateway-tab[data-tab]').forEach(tab => {
       tab.addEventListener('click', () => {
         const tabName = tab.dataset.tab;
-        if (tabName === 'a2a') return; // Reserved
         switchTab(tabName);
       });
     });
@@ -373,46 +323,46 @@
   }
 
   // ---- Actions ----
-  window.showMCPDetail = function(id) {
-    const server = data.mcp?.servers?.find(s => s.id === id);
-    if (!server) return;
-
-    showToast(`查看 MCP 服务详情：${server.name}`, 'info');
-    // In a real app, this would open a detail drawer
+  window.openDetailPage = function(type, id) {
+    const pageMap = { mcp: 'mcp-detail.html', api: 'api-detail.html' };
+    const page = pageMap[type];
+    if (page) {
+      const url = `pages/ai-open/${page}?id=${id}`;
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'navigate', url }, '*');
+      } else {
+        window.location.href = url;
+      }
+    }
   };
 
-  window.copyAPIUrl = function(id) {
+  window.openDebugPage = function(type, id) {
+    const url = `pages/ai-open/debug.html?type=${type}&id=${id}`;
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'navigate', url }, '*');
+    } else {
+      window.location.href = url;
+    }
+  };
+
+  window.copyUrl = function(id) {
     const api = data.api?.apis?.find(a => a.id === id);
     if (!api) return;
-    navigator.clipboard?.writeText(api.url).then(() => {
-      showToast('API URL 已复制到剪贴板', 'success');
-    }).catch(() => {
-      showToast('复制失败', 'error');
+    copyText(api.url).then(() => {
+      Toast.show('URL 已复制到剪贴板', 'success');
     });
   };
 
-  window.showAPIDoc = function(id) {
-    const api = data.api?.apis?.find(a => a.id === id);
-    if (!api) return;
-    showToast(`查看 ${api.name} API 文档`, 'info');
-  };
-
-  window.openPlayground = function(type, id) {
-    // Switch to API tab and open playground
-    switchTab('api');
-    const playgroundSection = document.getElementById('playgroundSection');
-    if (playgroundSection) {
-      playgroundSection.scrollIntoView({ behavior: 'smooth' });
-    }
-    showToast('API Playground 已准备就绪', 'info');
+  window.copyText = function(text) {
+    return navigator.clipboard?.writeText(text).catch(() => {});
   };
 
   window.downloadSDK = function(language) {
-    showToast(`${language} SDK 下载已开始`, 'success');
+    Toast.show(`${language} SDK 下载已开始`, 'success');
   };
 
   window.showSDKDoc = function(language) {
-    showToast(`查看 ${language} SDK 文档`, 'info');
+    Toast.show(`查看 ${language} SDK 文档`, 'info');
   };
 
   // ---- Utilities ----
@@ -424,30 +374,15 @@
 
   function statusLabel(status) {
     const labels = {
-      published: '已发布',
+      online: '在线',
       testing: '测试中',
-      draft: '草稿',
-      deprecated: '已废弃'
+      offline: '停用',
+      reviewing: '审核中',
+      published: '已发布',
+      healthy: '健康',
+      degraded: '降级'
     };
     return labels[status] || status;
-  }
-
-  function showToast(message, type = 'info') {
-    // Remove existing toast
-    const existing = document.querySelector('.toast');
-    if (existing) existing.remove();
-
-    const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
-    toast.innerHTML = `<i class="fa-solid fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'info-circle'}"></i>${message}`;
-    document.body.appendChild(toast);
-
-    requestAnimationFrame(() => toast.classList.add('show'));
-
-    setTimeout(() => {
-      toast.classList.remove('show');
-      setTimeout(() => toast.remove(), 300);
-    }, 2500);
   }
 
   // ---- Start ----

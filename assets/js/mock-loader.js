@@ -6,62 +6,90 @@
 
 const MockData = {
   dashboard: {
-    hero: {
-      title: "欢迎使用 AI能力开放平台",
-      subtitle: "统一建设、统一开放、统一运营 AI 能力资产"
-    },
     kpi: {
-      totalCapabilities: { value: 128, change: 12, trend: "up" },
-      activeCapabilities: { value: 86, change: 8, trend: "up" },
-      totalCalls: { value: 1258643, change: 23, trend: "up" },
-      successRate: { value: 99.87, change: 0.12, trend: "up" }
+      totalCapabilities: { value: 48, trend: "up", change: 12.5 },
+      activeCapabilities: { value: 42, trend: "up", change: 8.3 },
+      totalCalls: { value: 128394, trend: "up", change: 23.1 },
+      successRate: { value: 99.5, trend: "up", change: 0.3 }
     },
     lifecycle: [
-      { stage: "Build", label: "建设", icon: "fa-hammer", desc: "创建 AI 能力", page: "pages/ai-build/capability.html" },
-      { stage: "Open", label: "开放", icon: "fa-rocket", desc: "发布能力资产", page: "pages/ai-open/publish.html" },
-      { stage: "Consume", label: "消费", icon: "fa-hand-holding-dollar", desc: "调用能力服务", page: "pages/ai-open/market.html" },
-      { stage: "Operate", label: "运营", icon: "fa-chart-line", desc: "分析调用数据", page: "pages/ai-operate/analytics.html" },
-      { stage: "Optimize", label: "优化", icon: "fa-wand-magic-sparkles", desc: "持续迭代改进", page: "pages/ai-operate/optimize.html" }
+      { stage: "建设", label: "能力建设", icon: "fa-wand-magic-sparkles", page: "pages/ai-build/capability.html", color: "blue", active: true },
+      { stage: "开放", label: "能力开放", icon: "fa-door-open", page: "pages/ai-open/open.html", color: "cyan" },
+      { stage: "消费", label: "能力消费", icon: "fa-cart-shopping", page: "pages/ai-open/consume.html", color: "purple" },
+      { stage: "运营", label: "能力运营", icon: "fa-chart-line", page: "pages/ai-operate/analytics.html", color: "green" },
+      { stage: "优化", label: "持续优化", icon: "fa-arrows-rotate", page: "pages/ai-build/prompt.html", color: "orange" }
+    ],
+    stats: {
+      health: 99.9,
+      onlineCapabilities: 42,
+      successRate: 99.5,
+      avgResponse: 230,
+      errorRate: 0.12
+    },
+    trend: [
+      { date: "07-09", calls: 3210 },
+      { date: "07-10", calls: 3456 },
+      { date: "07-11", calls: 3892 },
+      { date: "07-12", calls: 3567 },
+      { date: "07-13", calls: 4123 },
+      { date: "07-14", calls: 3847 },
+      { date: "07-15", calls: 4102 }
+    ],
+    trend30d: [
+      2800, 2950, 3120, 3080, 3340, 3560, 3890, 3450, 3680, 3920,
+      4120, 3980, 3750, 3560, 3890, 4120, 4350, 3980, 3720, 3560,
+      3890, 4120, 3840, 3560, 3210, 3456, 3892, 3567, 4123, 3847
     ],
     categories: [
-      { type: "Prompt", label: "Prompt", count: 32, change: 15, status: "active", icon: "fa-terminal", color: "blue", page: "pages/ai-build/prompt.html" },
-      { type: "Workflow", label: "Workflow", count: 28, change: 22, status: "active", icon: "fa-diagram-project", color: "purple", page: "pages/ai-build/workflow.html" },
-      { type: "Knowledge", label: "知识库", count: 24, change: 8, status: "active", icon: "fa-book", color: "cyan", page: "pages/ai-build/knowledge.html" },
-      { type: "Model", label: "模型", count: 16, change: 5, status: "active", icon: "fa-microchip", color: "orange", page: "pages/ai-build/model.html" },
-      { type: "MCP", label: "MCP", count: 18, change: 30, status: "active", icon: "fa-plug", color: "green", page: "pages/ai-build/mcp.html" },
-      { type: "Agent", label: "Agent", count: 10, change: 0, status: "coming", icon: "fa-robot", color: "gray", page: "#" }
-    ],
-    latestCapability: [
-      { id: "cap-001", name: "智能编目 v2.1", category: "数据治理", owner: "张明", time: "2026-06-28 10:23", status: "published" },
-      { id: "cap-002", name: "找数寻源 v1.8", category: "数据检索", owner: "李娜", time: "2026-06-27 16:45", status: "published" },
-      { id: "cap-003", name: "数据血缘分析", category: "数据治理", owner: "王强", time: "2026-06-27 14:30", status: "draft" },
-      { id: "cap-004", name: "开发助手 v2.0", category: "开发支持", owner: "刘伟", time: "2026-06-26 11:20", status: "published" },
-      { id: "cap-005", name: "数据脱敏 v1.2", category: "数据安全", owner: "赵雪", time: "2026-06-25 09:00", status: "published" }
-    ],
-    latestInvocation: [
-      { id: "inv-001", app: "公共数据门户", capability: "智能编目", tokens: 2840, latency: 185, result: "success", time: "2026-06-28 10:25" },
-      { id: "inv-002", app: "企业数据控制台", capability: "找数寻源", tokens: 1920, latency: 320, result: "success", time: "2026-06-28 10:24" },
-      { id: "inv-003", app: "运营监控大屏", capability: "运营助手", tokens: 1560, latency: 210, result: "success", time: "2026-06-28 10:22" },
-      { id: "inv-004", app: "数据治理平台", capability: "数据脱敏", tokens: 890, latency: 150, result: "failed", time: "2026-06-28 10:20" },
-      { id: "inv-005", app: "开发测试工具", capability: "开发助手", tokens: 2100, latency: 195, result: "success", time: "2026-06-28 10:18" }
+      { label: "数据治理", icon: "fa-database", count: 12, change: 8.3, color: "blue", page: "pages/ai-build/capability.html" },
+      { label: "数据检索", icon: "fa-magnifying-glass", count: 9, change: 15.2, color: "purple", page: "pages/ai-build/capability.html" },
+      { label: "运营支持", icon: "fa-headset", count: 8, change: -2.1, color: "cyan", page: "pages/ai-operate/analytics.html" },
+      { label: "开发支持", icon: "fa-code", count: 11, change: 22.1, color: "green", page: "pages/ai-build/capability.html" },
+      { label: "数据安全", icon: "fa-shield-halved", count: 5, change: 5.7, color: "orange", page: "pages/ai-build/capability.html" },
+      { label: "分析洞察", icon: "fa-chart-pie", count: 6, change: 0, color: "gray", page: "pages/ai-build/capability.html" }
     ],
     quickAccess: [
-      { label: "创建AI能力", icon: "fa-plus-circle", desc: "新建能力资产", page: "pages/ai-build/capability.html", color: "primary" },
-      { label: "Workflow编排", icon: "fa-diagram-project", desc: "编排工作流", page: "pages/ai-build/workflow.html", color: "purple" },
-      { label: "Prompt管理", icon: "fa-terminal", desc: "管理提示词", page: "pages/ai-build/prompt.html", color: "blue" },
-      { label: "知识库", icon: "fa-book", desc: "知识库管理", page: "pages/ai-build/knowledge.html", color: "cyan" },
-      { label: "发布能力", icon: "fa-rocket", desc: "发布能力资产", page: "pages/ai-open/publish.html", color: "orange" },
-      { label: "能力市场", icon: "fa-store", desc: "浏览能力市场", page: "pages/ai-open/market.html", color: "green" },
-      { label: "调用分析", icon: "fa-chart-line", desc: "分析调用数据", page: "pages/ai-operate/analytics.html", color: "info" },
-      { label: "MCP管理", icon: "fa-plug", desc: "管理MCP服务", page: "pages/ai-build/mcp.html", color: "success" }
+      { label: "能力管理", icon: "fa-cube", color: "blue", page: "pages/ai-build/capability.html" },
+      { label: "能力编排", icon: "fa-diagram-project", color: "purple", page: "pages/ai-build/workflow.html" },
+      { label: "Prompt工程", icon: "fa-wand-magic-sparkles", color: "cyan", page: "pages/ai-build/prompt.html" },
+      { label: "知识库", icon: "fa-books", color: "green", page: "pages/ai-build/knowledge.html" },
+      { label: "模型管理", icon: "fa-brain", color: "orange", page: "pages/ai-build/model.html" },
+      { label: "MCP服务", icon: "fa-plug", color: "blue", page: "pages/ai-build/mcp.html" },
+      { label: "数据分析", icon: "fa-chart-line", color: "purple", page: "pages/ai-operate/analytics.html" },
+      { label: "开放市场", icon: "fa-store", color: "cyan", page: "pages/ai-open/market.html" }
+    ],
+    latestCapability: [
+      { id: "cap-101", name: "智能编目", category: "数据治理", owner: "张明", time: "07-15 10:23", status: "published" },
+      { id: "cap-102", name: "数据血缘分析", category: "数据治理", owner: "李华", time: "07-14 16:08", status: "published" },
+      { id: "cap-103", name: "异常检测", category: "数据安全", owner: "王芳", time: "07-13 14:30", status: "published" },
+      { id: "cap-104", name: "文本纠错", category: "开发支持", owner: "刘强", time: "07-12 09:15", status: "draft" },
+      { id: "cap-105", name: "语义搜索", category: "数据检索", owner: "陈思", time: "07-11 11:45", status: "published" }
+    ],
+    latestInvocation: [
+      { app: "政务数据平台", capability: "智能编目", tokens: 1284, latency: 215, result: "success", time: "07-15 11:23" },
+      { app: "经信局系统", capability: "找数寻源", tokens: 896, latency: 198, result: "success", time: "07-15 11:18" },
+      { app: "教育局系统", capability: "数据脱敏", tokens: 564, latency: 180, result: "success", time: "07-15 11:12" },
+      { app: "人社局平台", capability: "运营助手", tokens: 2340, latency: 310, result: "success", time: "07-15 11:05" },
+      { app: "卫健委系统", capability: "OCR识别", tokens: 420, latency: 145, result: "fail", time: "07-15 10:58" }
+    ],
+    topCapabilities: [
+      { rank: 1, name: "智能编目", calls: 126000, successRate: 99.8, avgTime: "215ms", tokens: "42.3万" },
+      { rank: 2, name: "找数寻源", calls: 83000, successRate: 99.2, avgTime: "198ms", tokens: "28.1万" },
+      { rank: 3, name: "OCR识别", calls: 52000, successRate: 98.7, avgTime: "145ms", tokens: "18.6万" },
+      { rank: 4, name: "数据脱敏", calls: 45600, successRate: 99.9, avgTime: "180ms", tokens: "15.2万" },
+      { rank: 5, name: "运营助手", calls: 38900, successRate: 99.5, avgTime: "310ms", tokens: "86.5万" },
+      { rank: 6, name: "开发助手", calls: 28400, successRate: 99.6, avgTime: "280ms", tokens: "62.8万" },
+      { rank: 7, name: "智能问答", calls: 19600, successRate: 98.9, avgTime: "220ms", tokens: "35.4万" },
+      { rank: 8, name: "文本纠错", calls: 14200, successRate: 99.1, avgTime: "165ms", tokens: "8.9万" },
+      { rank: 9, name: "数据对比", calls: 9800, successRate: 99.4, avgTime: "195ms", tokens: "6.2万" },
+      { rank: 10, name: "报告生成", calls: 7200, successRate: 98.5, avgTime: "420ms", tokens: "24.6万" }
     ],
     announcement: {
-      version: "V1.0",
+      version: "v2.1.0",
       updates: [
-        { type: "new", text: "AI能力市场全新上线" },
-        { type: "new", text: "MCP管理支持多协议" },
-        { type: "new", text: "能力运营数据可视化" },
-        { type: "new", text: "Workflow编排增强" }
+        { tag: "新增", text: "支持多模态能力编排引擎" },
+        { tag: "优化", text: "平台响应时间降低40%" },
+        { tag: "修复", text: "知识库同步稳定性问题" }
       ]
     }
   },
@@ -139,25 +167,21 @@ const MockData = {
       { id: "cap-006", name: "知识问答", description: "基于知识库的智能问答系统，支持多轮对话", category: "运营助手", rating: 4.8, reviews: 156, calls: 32100, status: "published", version: "2.2.0", tags: ["Claude", "知识检索", "智能问答"], provider: "运营支持组", updatedAt: "2026-06-25", icon: "fa-comments", color: "#06B6D4" }
     ],
     categories: [
-      { id: "all", name: "全部", icon: "fa-border-all", count: 86 },
-      { id: "prompt", name: "Prompt", icon: "fa-terminal", count: 32 },
-      { id: "workflow", name: "Workflow", icon: "fa-diagram-project", count: 28 },
-      { id: "knowledge", name: "Knowledge", icon: "fa-book", count: 24 },
-      { id: "model", name: "Model", icon: "fa-microchip", count: 16 },
-      { id: "mcp", name: "MCP", icon: "fa-plug", count: 18 },
-      { id: "datagovernance", name: "数据治理", icon: "fa-shield-halved", count: 12 },
-      { id: "ops", name: "运营助手", icon: "fa-hand-holding-dollar", count: 8 },
-      { id: "dev", name: "开发助手", icon: "fa-screwdriver-wrench", count: 10 }
+      { id: "prompt", name: "Prompt", icon: "fa-terminal", count: 24 },
+      { id: "workflow", name: "Workflow", icon: "fa-diagram-project", count: 20 },
+      { id: "knowledge", name: "Knowledge", icon: "fa-book", count: 18 },
+      { id: "model", name: "Model", icon: "fa-microchip", count: 14 },
+      { id: "mcp", name: "MCP", icon: "fa-plug", count: 10 }
     ],
     capabilities: [
-      { id: "cap-001", name: "智能编目", description: "基于大模型自动对数据集进行分类、标签标注和目录编制", category: "数据治理", categoryId: "datagovernance", rating: 4.8, reviews: 126, calls: 28430, status: "published", version: "2.1.0", tags: ["GPT-4o", "自动编目", "政企数据"], provider: "数据治理组", owner: "张明", updatedAt: "2026-06-20", publishedAt: "2026-06-20", icon: "fa-folder-tree", color: "#4F46E5", type: "Prompt", detail: { inputParams: [{ name: "dataset_name", type: "string", required: true, desc: "数据集名称" }, { name: "dataset_desc", type: "string", required: false, desc: "数据集描述" }, { name: "file_list", type: "array", required: true, desc: "文件列表" }], outputParams: [{ name: "category", type: "string", desc: "分类结果" }, { name: "tags", type: "array", desc: "标签列表" }, { name: "catalog", type: "object", desc: "目录结构" }], protocols: ["MCP", "Open API", "SDK"], models: ["GPT-4o"], knowledgeBases: ["政企数据标准库"], lastUpdate: "2026-06-20", example: "输入：数据集名称='销售数据'，描述='2024年各地区销售明细'\n输出：category='业务数据/销售', tags=['销售', '明细', '地区'], catalog={...}" } },
-      { id: "cap-002", name: "找数寻源", description: "根据自然语言描述快速定位目标数据资产及其来源", category: "数据检索", categoryId: "prompt", rating: 4.6, reviews: 89, calls: 21890, status: "published", version: "1.8.0", tags: ["Claude", "语义检索", "数据定位"], provider: "数据平台组", owner: "李娜", updatedAt: "2026-06-18", publishedAt: "2026-06-18", icon: "fa-magnifying-glass", color: "#0EA5E9", type: "Workflow", detail: { inputParams: [{ name: "query", type: "string", required: true, desc: "自然语言查询" }], outputParams: [{ name: "data_assets", type: "array", desc: "匹配的数据资产" }, { name: "sources", type: "array", desc: "数据来源信息" }], protocols: ["MCP", "Open API", "SDK"], models: ["Claude"], knowledgeBases: ["数据资产目录库"], lastUpdate: "2026-06-18", example: "输入：query='最近一年华东地区销售额'\n输出：data_assets=['sales_east_2024', 'regional_sales'], sources=['数据仓库/销售主题']" } },
-      { id: "cap-003", name: "运营助手", description: "辅助数据运营人员进行日常数据质量监控和问题诊断", category: "运营助手", categoryId: "ops", rating: 4.9, reviews: 203, calls: 19240, status: "published", version: "1.5.0", tags: ["Qwen-Max", "运营监控", "智能诊断"], provider: "运营支持组", owner: "王强", updatedAt: "2026-06-15", publishedAt: "2026-06-15", icon: "fa-chart-line", color: "#10B981", type: "Prompt", detail: { inputParams: [{ name: "metric_name", type: "string", required: true, desc: "指标名称" }, { name: "time_range", type: "string", required: true, desc: "时间范围" }], outputParams: [{ name: "diagnosis", type: "string", desc: "诊断结果" }, { name: "suggestions", type: "array", desc: "优化建议" }], protocols: ["MCP", "Open API", "SDK"], models: ["Qwen-Max"], knowledgeBases: ["运营知识库"], lastUpdate: "2026-06-15", example: "输入：metric_name='数据更新延迟', time_range='最近24小时'\n输出：diagnosis='检测到3个异常节点', suggestions=['建议重启ETL任务']" } },
-      { id: "cap-004", name: "开发助手", description: "辅助开发人员完成数据接口文档生成和示例代码编写", category: "开发助手", categoryId: "dev", rating: 4.7, reviews: 67, calls: 14560, status: "published", version: "2.0.0", tags: ["GPT-4o", "代码生成", "文档自动化"], provider: "开发平台组", owner: "刘伟", updatedAt: "2026-06-22", publishedAt: "2026-06-22", icon: "fa-code", color: "#8B5CF6", type: "Workflow", detail: { inputParams: [{ name: "api_spec", type: "object", required: true, desc: "API规格说明" }], outputParams: [{ name: "documentation", type: "string", desc: "生成的文档" }, { name: "code_samples", type: "object", desc: "代码示例" }], protocols: ["MCP", "Open API", "SDK"], models: ["GPT-4o"], knowledgeBases: ["API文档库"], lastUpdate: "2026-06-22", example: "输入：api_spec={endpoint:'/api/sales', method:'GET'}\n输出：documentation='# 销售接口\n...', code_samples={python:'...', javascript:'...'}" } },
-      { id: "cap-005", name: "数据脱敏", description: "对敏感数据进行自动识别和脱敏处理", category: "数据治理", categoryId: "datagovernance", rating: 4.5, reviews: 45, calls: 9870, status: "published", version: "1.2.0", tags: ["ERNIE-4", "隐私保护", "数据安全"], provider: "安全合规组", owner: "赵雪", updatedAt: "2026-06-19", publishedAt: "2026-06-19", icon: "fa-user-shield", color: "#F59E0B", type: "Knowledge", detail: { inputParams: [{ name: "data_content", type: "string", required: true, desc: "原始数据" }, { name: "sensitivity_level", type: "string", required: false, desc: "敏感级别" }], outputParams: [{ name: "masked_data", type: "string", desc: "脱敏后数据" }, { name: "detected_types", type: "array", desc: "检测到的敏感类型" }], protocols: ["MCP", "Open API", "SDK"], models: ["ERNIE-4"], knowledgeBases: ["脱敏规则库"], lastUpdate: "2026-06-19", example: "输入：data_content='姓名:张三，手机:13800138000'\n输出：masked_data='姓名:张**, 手机:138****8000', detected_types=['姓名', '手机号']" } },
-      { id: "cap-006", name: "知识问答", description: "基于知识库的智能问答系统，支持多轮对话", category: "运营助手", categoryId: "ops", rating: 4.8, reviews: 156, calls: 32100, status: "published", version: "2.2.0", tags: ["Claude", "知识检索", "智能问答"], provider: "运营支持组", owner: "王强", updatedAt: "2026-06-25", publishedAt: "2026-06-05", icon: "fa-comments", color: "#06B6D4", type: "Knowledge", detail: { inputParams: [{ name: "question", type: "string", required: true, desc: "问题内容" }, { name: "kb_id", type: "string", required: false, desc: "知识库ID" }], outputParams: [{ name: "answer", type: "string", desc: "回答内容" }, { name: "references", type: "array", desc: "参考文档" }], protocols: ["MCP", "Open API", "SDK"], models: ["Claude"], knowledgeBases: ["政企数据标准库", "运营知识库", "API文档库"], lastUpdate: "2026-06-25", example: "输入：question='如何申请数据权限？'\n输出：answer='您可以通过数据门户提交申请...', references=['数据权限申请流程.docx']" } },
-      { id: "cap-007", name: "指标预测", description: "基于时序模型预测关键业务指标趋势", category: "数据治理", categoryId: "datagovernance", rating: 4.4, reviews: 38, calls: 8560, status: "published", version: "1.0.0", tags: ["时序预测", "业务智能", "趋势分析"], provider: "数据治理组", owner: "陈晓燕", updatedAt: "2026-06-12", publishedAt: "2026-06-12", icon: "fa-chart-area", color: "#EC4899", type: "Model", detail: { inputParams: [{ name: "metric", type: "string", required: true, desc: "指标名称" }, { name: "history_data", type: "array", required: true, desc: "历史数据" }], outputParams: [{ name: "forecast", type: "array", desc: "预测结果" }, { name: "confidence", type: "number", desc: "置信度" }], protocols: ["Open API", "SDK"], models: ["Prophet", "ARIMA"], knowledgeBases: [], lastUpdate: "2026-06-12", example: "输入：metric='销售额', history_data=[...]\n输出：forecast=[{date:'2024-07', value:120}], confidence=0.85" } },
-      { id: "cap-008", name: "异常检测", description: "自动识别数据流中的异常值和异常模式", category: "数据治理", categoryId: "datagovernance", rating: 4.3, reviews: 29, calls: 6540, status: "published", version: "1.1.0", tags: ["机器学习", "异常识别", "数据质量"], provider: "数据平台组", owner: "李娜", updatedAt: "2026-06-08", publishedAt: "2026-06-08", icon: "fa-triangle-exclamation", color: "#EF4444", type: "MCP", detail: { inputParams: [{ name: "data_stream", type: "array", required: true, desc: "数据流" }, { name: "threshold", type: "number", required: false, desc: "阈值" }], outputParams: [{ name: "anomalies", type: "array", desc: "异常列表" }, { name: "scores", type: "array", desc: "异常分数" }], protocols: ["MCP", "SDK"], models: ["Isolation Forest"], knowledgeBases: [], lastUpdate: "2026-06-08", example: "输入：data_stream=[1,2,3,100,4,5]\n输出：anomalies=[{index:3, value:100, score:0.9}], scores=[0.1,0.1,0.2,0.9,0.1,0.1]" } }
+      { id: "cap-001", name: "智能编目", description: "基于大模型自动对数据集进行分类、标签标注和目录编制", category: "数据治理", categoryId: "datagovernance", rating: 4.8, reviews: 126, calls: 28430, status: "published", version: "2.1.0", tags: ["GPT-4o", "自动编目", "政企数据"], provider: "数据治理组", owner: "张明", updatedAt: "2026-06-20", publishedAt: "2026-06-20", icon: "fa-folder-tree", color: "#4F46E5", type: "Prompt", detail: { inputParams: [{ name: "dataset_name", type: "string", required: true, desc: "数据集名称" }, { name: "dataset_desc", type: "string", required: false, desc: "数据集描述" }, { name: "file_list", type: "array", required: true, desc: "文件列表" }], outputParams: [{ name: "category", type: "string", desc: "分类结果" }, { name: "tags", type: "array", desc: "标签列表" }, { name: "catalog", type: "object", desc: "目录结构" }], protocols: ["MCP", "Open API", "SDK"], models: ["GPT-4o"], knowledgeBases: ["政企数据标准库"], promptTemplate: "你是一位资深数据治理专家。请根据以下信息对数据集进行自动编目：\n数据集名称：{{dataset_name}}\n数据集描述：{{dataset_desc}}\n文件列表：{{file_list}}\n请输出 JSON：{ category, tags, catalog }", variables: [{ name: "dataset_name", desc: "数据集名称", required: true }, { name: "dataset_desc", desc: "数据集描述", required: false }, { name: "file_list", desc: "文件列表", required: true }], lastUpdate: "2026-06-20", example: "输入：数据集名称='销售数据'，描述='2024年各地区销售明细'\n输出：category='业务数据/销售', tags=['销售', '明细', '地区'], catalog={...}" } },
+      { id: "cap-002", name: "找数寻源", description: "根据自然语言描述快速定位目标数据资产及其来源", category: "数据检索", categoryId: "prompt", rating: 4.6, reviews: 89, calls: 21890, status: "published", version: "1.8.0", tags: ["Claude", "语义检索", "数据定位"], provider: "数据平台组", owner: "李娜", updatedAt: "2026-06-18", publishedAt: "2026-06-18", icon: "fa-magnifying-glass", color: "#0EA5E9", type: "Workflow", detail: { inputParams: [{ name: "query", type: "string", required: true, desc: "自然语言查询" }], outputParams: [{ name: "data_assets", type: "array", desc: "匹配的数据资产" }, { name: "sources", type: "array", desc: "数据来源信息" }], protocols: ["MCP", "Open API", "SDK"], models: ["Claude"], knowledgeBases: ["数据资产目录库"], nodes: [{ name: "意图理解", type: "LLM", desc: "解析自然语言查询意图" }, { name: "资产检索", type: "Tool", desc: "在数据资产目录中检索匹配资产" }, { name: "来源溯源", type: "Tool", desc: "定位数据来源系统" }, { name: "结果排序", type: "LLM", desc: "按相关性对检索结果排序" }], lastUpdate: "2026-06-18", example: "输入：query='最近一年华东地区销售额'\n输出：data_assets=['sales_east_2024', 'regional_sales'], sources=['数据仓库/销售主题']" } },
+      { id: "cap-003", name: "运营助手", description: "辅助数据运营人员进行日常数据质量监控和问题诊断", category: "运营助手", categoryId: "ops", rating: 4.9, reviews: 203, calls: 19240, status: "published", version: "1.5.0", tags: ["Qwen-Max", "运营监控", "智能诊断"], provider: "运营支持组", owner: "王强", updatedAt: "2026-06-15", publishedAt: "2026-06-15", icon: "fa-chart-line", color: "#10B981", type: "Prompt", detail: { inputParams: [{ name: "metric_name", type: "string", required: true, desc: "指标名称" }, { name: "time_range", type: "string", required: true, desc: "时间范围" }], outputParams: [{ name: "diagnosis", type: "string", desc: "诊断结果" }, { name: "suggestions", type: "array", desc: "优化建议" }], protocols: ["MCP", "Open API", "SDK"], models: ["Qwen-Max"], knowledgeBases: ["运营知识库"], promptTemplate: "你是一位数据运营专家。请根据指标 {{metric_name}} 在 {{time_range}} 的表现进行诊断，分析异常原因并给出可执行的优化建议。", variables: [{ name: "metric_name", desc: "指标名称", required: true }, { name: "time_range", desc: "时间范围", required: true }], lastUpdate: "2026-06-15", example: "输入：metric_name='数据更新延迟', time_range='最近24小时'\n输出：diagnosis='检测到3个异常节点', suggestions=['建议重启ETL任务']" } },
+      { id: "cap-004", name: "开发助手", description: "辅助开发人员完成数据接口文档生成和示例代码编写", category: "开发助手", categoryId: "dev", rating: 4.7, reviews: 67, calls: 14560, status: "published", version: "2.0.0", tags: ["GPT-4o", "代码生成", "文档自动化"], provider: "开发平台组", owner: "刘伟", updatedAt: "2026-06-22", publishedAt: "2026-06-22", icon: "fa-code", color: "#8B5CF6", type: "Workflow", detail: { inputParams: [{ name: "api_spec", type: "object", required: true, desc: "API规格说明" }], outputParams: [{ name: "documentation", type: "string", desc: "生成的文档" }, { name: "code_samples", type: "object", desc: "代码示例" }], protocols: ["MCP", "Open API", "SDK"], models: ["GPT-4o"], knowledgeBases: ["API文档库"], nodes: [{ name: "API解析", type: "LLM", desc: "解析 API 规格说明" }, { name: "文档生成", type: "LLM", desc: "生成接口文档" }, { name: "代码示例", type: "LLM", desc: "生成多语言代码示例" }, { name: "内容校验", type: "Tool", desc: "校验生成内容正确性" }], lastUpdate: "2026-06-22", example: "输入：api_spec={endpoint:'/api/sales', method:'GET'}\n输出：documentation='# 销售接口\n...', code_samples={python:'...', javascript:'...'}" } },
+      { id: "cap-005", name: "数据脱敏", description: "对敏感数据进行自动识别和脱敏处理", category: "数据治理", categoryId: "datagovernance", rating: 4.5, reviews: 45, calls: 9870, status: "published", version: "1.2.0", tags: ["ERNIE-4", "隐私保护", "数据安全"], provider: "安全合规组", owner: "赵雪", updatedAt: "2026-06-19", publishedAt: "2026-06-19", icon: "fa-user-shield", color: "#F59E0B", type: "Knowledge", detail: { inputParams: [{ name: "data_content", type: "string", required: true, desc: "原始数据" }, { name: "sensitivity_level", type: "string", required: false, desc: "敏感级别" }], outputParams: [{ name: "masked_data", type: "string", desc: "脱敏后数据" }, { name: "detected_types", type: "array", desc: "检测到的敏感类型" }], protocols: ["MCP", "Open API", "SDK"], models: ["ERNIE-4"], knowledgeBases: ["脱敏规则库"], retrievalConfig: { topK: 5, chunkSize: 512, similarity: 0.78, embeddingModel: "bge-large-zh" }, lastUpdate: "2026-06-19", example: "输入：data_content='姓名:张三，手机:13800138000'\n输出：masked_data='姓名:张**, 手机:138****8000', detected_types=['姓名', '手机号']" } },
+      { id: "cap-006", name: "知识问答", description: "基于知识库的智能问答系统，支持多轮对话", category: "运营助手", categoryId: "ops", rating: 4.8, reviews: 156, calls: 32100, status: "published", version: "2.2.0", tags: ["Claude", "知识检索", "智能问答"], provider: "运营支持组", owner: "王强", updatedAt: "2026-06-25", publishedAt: "2026-06-05", icon: "fa-comments", color: "#06B6D4", type: "Knowledge", detail: { inputParams: [{ name: "question", type: "string", required: true, desc: "问题内容" }, { name: "kb_id", type: "string", required: false, desc: "知识库ID" }], outputParams: [{ name: "answer", type: "string", desc: "回答内容" }, { name: "references", type: "array", desc: "参考文档" }], protocols: ["MCP", "Open API", "SDK"], models: ["Claude"], knowledgeBases: ["政企数据标准库", "运营知识库", "API文档库"], retrievalConfig: { topK: 8, chunkSize: 512, similarity: 0.75, embeddingModel: "text-embedding-3-large" }, lastUpdate: "2026-06-25", example: "输入：question='如何申请数据权限？'\n输出：answer='您可以通过数据门户提交申请...', references=['数据权限申请流程.docx']" } },
+      { id: "cap-007", name: "指标预测", description: "基于时序模型预测关键业务指标趋势", category: "数据治理", categoryId: "datagovernance", rating: 4.4, reviews: 38, calls: 8560, status: "published", version: "1.0.0", tags: ["时序预测", "业务智能", "趋势分析"], provider: "数据治理组", owner: "陈晓燕", updatedAt: "2026-06-12", publishedAt: "2026-06-12", icon: "fa-chart-area", color: "#EC4899", type: "Model", detail: { inputParams: [{ name: "metric", type: "string", required: true, desc: "指标名称" }, { name: "history_data", type: "array", required: true, desc: "历史数据" }], outputParams: [{ name: "forecast", type: "array", desc: "预测结果" }, { name: "confidence", type: "number", desc: "置信度" }], protocols: ["Open API", "SDK"], models: ["Prophet", "ARIMA"], knowledgeBases: [], modelSpec: { provider: "自研时序模型", contextWindow: 16384, modalities: ["文本", "数值序列"], maxTokens: 4096, framework: "Prophet + ARIMA" }, lastUpdate: "2026-06-12", example: "输入：metric='销售额', history_data=[...]\n输出：forecast=[{date:'2024-07', value:120}], confidence=0.85" } },
+      { id: "cap-008", name: "异常检测", description: "自动识别数据流中的异常值和异常模式", category: "数据治理", categoryId: "datagovernance", rating: 4.3, reviews: 29, calls: 6540, status: "published", version: "1.1.0", tags: ["机器学习", "异常识别", "数据质量"], provider: "数据平台组", owner: "李娜", updatedAt: "2026-06-08", publishedAt: "2026-06-08", icon: "fa-triangle-exclamation", color: "#EF4444", type: "MCP", detail: { inputParams: [{ name: "data_stream", type: "array", required: true, desc: "数据流" }, { name: "threshold", type: "number", required: false, desc: "阈值" }], outputParams: [{ name: "anomalies", type: "array", desc: "异常列表" }, { name: "scores", type: "array", desc: "异常分数" }], protocols: ["MCP", "SDK"], models: ["Isolation Forest"], knowledgeBases: [], mcpServer: { name: "anomaly-detector", version: "1.1.0", transport: "stdio / SSE" }, mcpTools: [{ name: "detect_anomalies", desc: "检测数据流中的异常值" }, { name: "get_anomaly_scores", desc: "获取各点异常分数" }, { name: "set_threshold", desc: "设置检测阈值" }], lastUpdate: "2026-06-08", example: "输入：data_stream=[1,2,3,100,4,5]\n输出：anomalies=[{index:3, value:100, score:0.9}], scores=[0.1,0.1,0.2,0.9,0.1,0.1]" } }
     ],
     experience: {
       inputPlaceholder: "请输入您的问题，例如：帮我编目'销售数据集'",
@@ -260,12 +284,32 @@ const MockData = {
       { id: "evt-007", level: "warning", time: "2026-06-27 18:30", title: "MCP连接失败", status: "已解决", desc: "Filesystem MCP 连接超时，已自动重连" }
     ],
     alarm: {
+      stats: {
+        active: 3,
+        todayTotal: 12,
+        handled: 9,
+        handledRate: 75.0,
+        critical: 1,
+        warning: 4
+      },
+      incidents: [
+        { id: "inc-001", ruleId: "rule-001", ruleName: "调用失败率告警", level: "critical", capability: "数据血缘分析", triggerTime: "2026-07-25 10:24", value: "2.35%", threshold: "5%", status: "active", desc: "数据血缘分析能力调用失败率达 2.35%，持续触发失败率告警" },
+        { id: "inc-002", ruleId: "rule-002", ruleName: "响应超时告警", level: "warning", capability: "找数寻源", triggerTime: "2026-07-25 09:15", value: "420ms", threshold: "1000ms", status: "acknowledged", desc: "找数寻源平均响应时间 420ms，P99 偶发超时" },
+        { id: "inc-003", ruleId: "rule-004", ruleName: "Token超限告警", level: "warning", capability: "智能问答", triggerTime: "2026-07-25 08:50", value: "67420", threshold: "100000", status: "active", desc: "智能问答 Token 消耗持续上升，已达 67420" },
+        { id: "inc-004", ruleId: "rule-005", ruleName: "MCP异常告警", level: "info", capability: "代码审查", triggerTime: "2026-07-25 08:30", value: "1次/5min", threshold: "3次/5min", status: "resolved", desc: "MCP Server 短暂重连，已自动恢复" }
+      ],
       rules: [
-        { id: "rule-001", name: "调用失败率告警", type: "error-rate", threshold: "5%", current: "0.12%", status: "active", level: "critical" },
-        { id: "rule-002", name: "响应超时告警", type: "latency", threshold: "1000ms", current: "230ms", status: "active", level: "warning" },
-        { id: "rule-003", name: "QPS异常告警", type: "qps", threshold: "500", current: "128", status: "active", level: "info" },
-        { id: "rule-004", name: "Token超限告警", type: "token", threshold: "100000", current: "67420", status: "active", level: "warning" },
-        { id: "rule-005", name: "MCP异常告警", type: "mcp", threshold: "3次/5min", current: "1次/5min", status: "active", level: "info" }
+        { id: "rule-001", name: "调用失败率告警", type: "error-rate", metric: "错误率", operator: ">=", threshold: "5%", current: "0.12%", status: "active", level: "critical", enabled: true, channels: ["邮件", "短信"], notifyGroup: "平台运维组" },
+        { id: "rule-002", name: "响应超时告警", type: "latency", metric: "P99响应时间", operator: ">", threshold: "1000ms", current: "230ms", status: "active", level: "warning", enabled: true, channels: ["邮件", "钉钉"], notifyGroup: "平台运维组" },
+        { id: "rule-003", name: "QPS异常告警", type: "qps", metric: "QPS", operator: ">", threshold: "500", current: "128", status: "active", level: "info", enabled: false, channels: ["邮件"], notifyGroup: "能力负责人" },
+        { id: "rule-004", name: "Token超限告警", type: "token", metric: "Token消耗", operator: ">", threshold: "100000", current: "67420", status: "active", level: "warning", enabled: true, channels: ["邮件", "短信", "钉钉"], notifyGroup: "能力负责人" },
+        { id: "rule-005", name: "MCP异常告警", type: "mcp", metric: "MCP失败次数", operator: ">=", threshold: "3次/5min", current: "1次/5min", status: "active", level: "info", enabled: true, channels: ["钉钉"], notifyGroup: "平台运维组" }
+      ],
+      channels: [
+        { id: "ch-1", name: "邮件通知", type: "email", target: "ops@platform.com", enabled: true },
+        { id: "ch-2", name: "短信通知", type: "sms", target: "138****8888", enabled: true },
+        { id: "ch-3", name: "钉钉群机器人", type: "dingtalk", target: "运维告警群", enabled: true },
+        { id: "ch-4", name: "企业微信", type: "wecom", target: "运维告警组", enabled: false }
       ]
     },
     topology: {
@@ -322,31 +366,14 @@ const MockData = {
       { id: "cap-009", name: "文本分类", calls: 132450, apps: 19, rating: 4.2, valueIndex: 79.8, growthRate: 5.2 },
       { id: "cap-010", name: "实体识别", calls: 108920, apps: 15, rating: 4.4, valueIndex: 81.5, growthRate: 11.7 }
     ],
-    modelCost: [
-      { id: "model-001", name: "GPT-4", calls: 892340, token: 45678901, cost: 18271.56, avgLatency: 1250, costRatio: 35.2 },
-      { id: "model-002", name: "ERNIE-4", calls: 756230, token: 38901234, cost: 12448.39, avgLatency: 890, costRatio: 24.0 },
-      { id: "model-003", name: "DeepSeek-V2", calls: 623450, token: 29876543, cost: 5975.31, avgLatency: 680, costRatio: 11.5 },
-      { id: "model-004", name: "Qwen-2", calls: 412890, token: 21567890, cost: 4313.58, avgLatency: 520, costRatio: 8.3 },
-      { id: "model-005", name: "GLM-4", calls: 298120, token: 15678901, cost: 3135.78, avgLatency: 450, costRatio: 6.0 },
-      { id: "model-006", name: "InternLM-2", calls: 163920, token: 8923456, cost: 1784.69, avgLatency: 380, costRatio: 3.4 },
-      { id: "model-007", name: "其他", calls: 256780, token: 12345678, cost: 6162.84, avgLatency: 650, costRatio: 11.9 }
-    ],
     department: [
-      { id: "dept-001", name: "运营部", calls: 892340, ratio: 31.3, growth: 28.5 },
-      { id: "dept-002", name: "开发部", calls: 756230, ratio: 26.6, growth: 18.2 },
-      { id: "dept-003", name: "数据治理部", calls: 523450, ratio: 18.4, growth: 35.8 },
-      { id: "dept-004", name: "审批部", calls: 298120, ratio: 10.5, growth: 12.3 },
-      { id: "dept-005", name: "数据开放部", calls: 276890, ratio: 9.7, growth: 45.2 },
-      { id: "dept-006", name: "其他", calls: 100362, ratio: 3.5, growth: 8.9 }
+      { id: "dept-001", name: "运营部", calls: 892340, ratio: 31.3, growth: 28.5, users: 156, topCap: "运营助手" },
+      { id: "dept-002", name: "开发部", calls: 756230, ratio: 26.6, growth: 18.2, users: 132, topCap: "开发助手" },
+      { id: "dept-003", name: "数据治理部", calls: 523450, ratio: 18.4, growth: 35.8, users: 98, topCap: "智能编目" },
+      { id: "dept-004", name: "审批部", calls: 298120, ratio: 10.5, growth: 12.3, users: 45, topCap: "报表生成" },
+      { id: "dept-005", name: "数据开放部", calls: 276890, ratio: 9.7, growth: 45.2, users: 67, topCap: "找数寻源" },
+      { id: "dept-006", name: "其他", calls: 100362, ratio: 3.5, growth: 8.9, users: 28, topCap: "文本分类" }
     ],
-    lifecycle: {
-      draft: { count: 12, label: "草稿" },
-      testing: { count: 8, label: "测试" },
-      published: { count: 89, label: "发布" },
-      hot: { count: 23, label: "热门" },
-      declining: { count: 15, label: "下降" },
-      archived: { count: 9, label: "归档" }
-    },
     prompt: [
       { id: "prompt-001", name: "智能编目Prompt", hitRate: 94.5, successRate: 99.2, failRate: 0.8, satisfaction: 4.8, currentVersion: "v3.2", previousVersion: "v3.1", previousSuccessRate: 97.8, previousFailRate: 2.2 },
       { id: "prompt-002", name: "运营助手Prompt", hitRate: 91.2, successRate: 98.5, failRate: 1.5, satisfaction: 4.9, currentVersion: "v2.5", previousVersion: "v2.4", previousSuccessRate: 96.2, previousFailRate: 3.8 },
@@ -354,42 +381,116 @@ const MockData = {
       { id: "prompt-004", name: "开发助手Prompt", hitRate: 92.3, successRate: 99.1, failRate: 0.9, satisfaction: 4.7, currentVersion: "v2.8", previousVersion: "v2.7", previousSuccessRate: 98.3, previousFailRate: 1.7 },
       { id: "prompt-005", name: "数据脱敏Prompt", hitRate: 96.8, successRate: 99.6, failRate: 0.4, satisfaction: 4.5, currentVersion: "v1.9", previousVersion: "v1.8", previousSuccessRate: 98.9, previousFailRate: 1.1 }
     ],
-    knowledge: {
-      ragHitRate: 87.5,
-      chunkHit: 156789,
-      embeddingCount: 23456,
-      citationCount: 89234,
-      coverage: 92.3
+
+    // Prompt Studio full data
+    promptStudio: {
+      overview: {
+        total: 24,
+        published: 18,
+        draft: 4,
+        testing: 2,
+        totalCalls: 284930,
+        dailyCalls: 12846,
+        activeApps: 38,
+        avgLatency: 1268,
+        successRate: 99.2,
+        p99Latency: 2850,
+        dailyTokens: 2849300
+      },
+      promptList: [
+        { id: "prompt-001", name: "数据编目Prompt v3", description: "用于智能编目场景的提示词模板，支持多维度分类和标签生成", category: "数据编目", tags: ["数据治理", "智能分类", "标签生成"], model: "GPT-4o", variables: [{ name: "数据集名称", type: "string", required: true }, { name: "数据集描述", type: "textarea", required: true }, { name: "数据字段列表", type: "array", required: true }], status: "published", calls: 28430, owner: "张明", createdAt: "2026-05-10", updatedAt: "2026-06-20", version: "3.2", versions: ["1.0", "2.0", "3.0", "3.1", "3.2"] },
+        { id: "prompt-002", name: "数据检索Prompt v2", description: "用于语义检索场景，支持自然语言查询转换为结构化查询条件", category: "数据问答", tags: ["检索", "语义理解", "结构化查询"], model: "Claude-3.5-Sonnet", variables: [{ name: "用户查询", type: "string", required: true }, { name: "检索范围", type: "select", required: false, options: ["全量", "指定库", "指定表"] }], status: "published", calls: 21890, owner: "李华", createdAt: "2026-05-15", updatedAt: "2026-06-18", version: "2.1", versions: ["1.0", "1.5", "2.0", "2.1"] },
+        { id: "prompt-003", name: "运营助手Prompt v1", description: "用于数据运营辅助诊断，支持异常指标解读和质量报告生成", category: "运营助手", tags: ["运营", "诊断", "报告生成"], model: "Qwen-Max", variables: [{ name: "异常指标", type: "string", required: true }, { name: "上下文数据", type: "json", required: false }], status: "published", calls: 19240, owner: "王芳", createdAt: "2026-05-20", updatedAt: "2026-06-15", version: "1.3", versions: ["1.0", "1.1", "1.2", "1.3"] },
+        { id: "prompt-004", name: "开发助手Prompt v4", description: "用于接口文档生成和示例代码编写，支持多语言输出", category: "开发助手", tags: ["代码生成", "文档生成", "多语言"], model: "GPT-4o", variables: [{ name: "接口描述", type: "textarea", required: true }, { name: "请求参数", type: "json", required: true }, { name: "输出格式", type: "select", required: true, options: ["JSON", "XML", "Markdown"] }], status: "published", calls: 14560, owner: "赵强", createdAt: "2026-06-01", updatedAt: "2026-06-22", version: "4.0", versions: ["1.0", "2.0", "3.0", "4.0"] },
+        { id: "prompt-005", name: "数据脱敏Prompt v1", description: "用于敏感数据识别和脱敏处理规则生成", category: "数据开发", tags: ["数据安全", "脱敏", "隐私保护"], model: "ERNIE-4", variables: [{ name: "原始数据", type: "textarea", required: true }, { name: "数据类型", type: "select", required: true, options: ["手机号", "身份证", "银行卡", "邮箱", "地址"] }], status: "published", calls: 9870, owner: "周琳", createdAt: "2026-06-05", updatedAt: "2026-06-19", version: "1.2", versions: ["1.0", "1.1", "1.2"] },
+        { id: "prompt-006", name: "血缘分析Prompt v0", description: "用于数据血缘关系抽取和分析（草稿版本）", category: "数据编目", tags: ["血缘分析", "数据治理", "草稿"], model: "Claude-3.5-Sonnet", variables: [{ name: "表名列表", type: "array", required: true }, { name: "字段映射", type: "json", required: false }], status: "draft", calls: 0, owner: "张明", createdAt: "2026-06-25", updatedAt: "2026-06-27", version: "0.1", versions: ["0.1"] },
+        { id: "prompt-007", name: "质量报告Prompt v2", description: "自动生成数据质量评估报告，支持多维度评分", category: "运营助手", tags: ["质量评估", "报告生成", "自动化"], model: "GPT-4o", variables: [{ name: "数据表名", type: "string", required: true }, { name: "评估维度", type: "array", required: true }], status: "published", calls: 8540, owner: "王芳", createdAt: "2026-06-08", updatedAt: "2026-06-21", version: "2.0", versions: ["1.0", "2.0"] },
+        { id: "prompt-008", name: "知识问答Prompt v1", description: "基于知识库的智能问答Prompt，支持多轮对话", category: "知识问答", tags: ["知识库", "问答", "多轮对话"], model: "Claude-3.5-Sonnet", variables: [{ name: "问题", type: "string", required: true }, { name: "上下文", type: "array", required: false }], status: "testing", calls: 320, owner: "刘洋", createdAt: "2026-06-20", updatedAt: "2026-06-26", version: "1.0", versions: ["1.0"] }
+      ],
+      promptDetail: {
+        id: "prompt-001",
+        name: "数据编目Prompt v3",
+        version: "3.2",
+        versions: ["1.0", "2.0", "3.0", "3.1", "3.2"],
+        systemPrompt: "你是一个专业的数据治理专家。你的任务是根据用户提供的元数据信息，帮助他们完成数据集的编目工作。\n\n## 你的能力\n1. 分析数据集名称和描述，理解业务含义\n2. 识别数据字段，提取业务标签\n3. 推荐合适的分类体系\n4. 生成规范的元数据描述\n\n## 分类体系\n- 按业务域：营销、供应链、财务、人力资源、客户关系、技术运维\n- 按数据类型：结构化数据、非结构化数据、半结构化数据\n- 按敏感级别：公开、内部、机密、绝密\n\n## 输出格式\n请以JSON格式输出编目结果：\n{\n  \"category\": \"分类路径\",\n  \"tags\": [\"标签列表\"],\n  \"description\": \"规范的数据集描述\",\n  \"confidence\": 0.95\n}\n\n## 注意事项\n- 始终使用中文输出\n- 标签数量控制在3-5个\n- 描述需要专业且准确",
+        userPrompt: "# 数据集信息\n\n数据集名称：{{数据集名称}}\n\n数据集描述：\n{{数据集描述}}\n\n数据字段列表：\n{{数据字段列表}}\n\n请根据以上信息，完成数据集的智能编目。",
+        assistantPrompt: "好的，我将根据您提供的信息为数据集「{{数据集名称}}」进行智能编目。\n\n正在分析数据集特征...",
+        category: "数据编目",
+        tags: ["数据治理", "智能分类", "标签生成"],
+        model: "GPT-4o",
+        temperature: 0.7,
+        maxTokens: 2048,
+        status: "published",
+        dailyCalls: 3248,
+        activeApps: 12,
+        avgLatency: 892,
+        successRate: 99.5,
+        p99Latency: 1850,
+        dailyTokens: 528400,
+        createdAt: "2026-05-10",
+        updatedAt: "2026-06-20"
+      },
+      variables: [
+        { id: "var-001", name: "数据集名称", type: "string", required: true, defaultValue: "", description: "要编目的数据集名称" },
+        { id: "var-002", name: "数据集描述", type: "textarea", required: true, defaultValue: "", description: "数据集的业务描述和用途" },
+        { id: "var-003", name: "数据字段列表", type: "array", required: true, defaultValue: "[]", description: "数据集包含的字段列表，JSON数组格式" }
+      ],
+      versionHistory: [
+        { version: "3.2", updatedAt: "2026-06-20 14:30", updatedBy: "张明", changes: "优化标签生成逻辑，增加业务域识别", isCurrent: true },
+        { version: "3.1", updatedAt: "2026-06-15 10:20", updatedBy: "张明", changes: "修复分类体系映射错误", isCurrent: false },
+        { version: "3.0", updatedAt: "2026-06-01 16:45", updatedBy: "李华", changes: "新增多语言支持，扩展分类体系", isCurrent: false },
+        { version: "2.0", updatedAt: "2026-05-25 09:15", updatedBy: "李华", changes: "重构Prompt结构，增加置信度输出", isCurrent: false },
+        { version: "1.0", updatedAt: "2026-05-10 11:00", updatedBy: "张明", changes: "初始版本", isCurrent: false }
+      ],
+      testResult: {
+        input: { "数据集名称": "customer_orders_2026", "数据集描述": "2026年客户订单数据，包含客户信息、订单明细、支付信息等", "数据字段列表": ["order_id:string", "customer_id:string", "order_date:datetime", "total_amount:decimal", "status:string"] },
+        model: "GPT-4o",
+        temperature: 0.7,
+        output: { result: '{\n  "category": "客户关系/订单管理",\n  "tags": ["客户数据", "订单分析", "交易数据", "CRM"],\n  "description": "2026年度客户订单数据集，记录客户购买行为及订单详情，适用于客户分群、订单分析和销售趋势预测等场景。",\n  "confidence": 0.94\n}' },
+        tokens: { promptTokens: 486, completionTokens: 128, totalTokens: 614 },
+        latency: 1243,
+        testedAt: "2026-06-28 10:30:25",
+        status: "success"
+      },
+      categories: ["数据问答", "数据编目", "数据开发", "运营助手", "审批助手", "开发助手", "知识问答", "Agent Prompt"],
+      models: ["GPT-4o", "Claude-3.5-Sonnet", "Qwen-Max", "ERNIE-4", "GPT-4o-Mini"]
     },
-    mcp: {
-      topCalls: [
-        { id: "mcp-001", name: "文件系统MCP", calls: 234560, responseTime: 125, failRate: 0.12 },
-        { id: "mcp-002", name: "数据库MCP", calls: 198230, responseTime: 89, failRate: 0.08 },
-        { id: "mcp-003", name: "API网关MCP", calls: 176890, responseTime: 156, failRate: 0.15 },
-        { id: "mcp-004", name: "搜索MCP", calls: 154320, responseTime: 203, failRate: 0.21 },
-        { id: "mcp-005", name: "邮件MCP", calls: 132450, responseTime: 178, failRate: 0.18 }
+    knowledge: {
+      knowledgeBaseCount: 18,
+      ragHitRate: 87.5,
+      citationCount: 89234,
+      coverage: 92.3,
+      avgRetrievalMs: 280
+    },
+    services: {
+      api: [
+        { id: "svc-api-001", name: "能力调用API", calls: 612340, responseTime: 96, failRate: 0.09 },
+        { id: "svc-api-002", name: "数据查询API", calls: 489230, responseTime: 132, failRate: 0.12 },
+        { id: "svc-api-003", name: "文件上传API", calls: 176890, responseTime: 210, failRate: 0.18 },
+        { id: "svc-api-004", name: "鉴权API", calls: 892340, responseTime: 45, failRate: 0.03 },
+        { id: "svc-api-005", name: "回调通知API", calls: 98450, responseTime: 168, failRate: 0.22 }
       ],
-      toolRanking: [
-        { name: "read_file", calls: 234560 },
-        { name: "write_file", calls: 198230 },
-        { name: "query_db", calls: 176890 },
-        { name: "search", calls: 154320 },
-        { name: "send_email", calls: 132450 }
+      mcp: [
+        { id: "svc-mcp-001", name: "文件系统MCP", calls: 234560, responseTime: 125, failRate: 0.12 },
+        { id: "svc-mcp-002", name: "数据库MCP", calls: 198230, responseTime: 89, failRate: 0.08 },
+        { id: "svc-mcp-003", name: "API网关MCP", calls: 176890, responseTime: 156, failRate: 0.15 },
+        { id: "svc-mcp-004", name: "搜索MCP", calls: 154320, responseTime: 203, failRate: 0.21 },
+        { id: "svc-mcp-005", name: "邮件MCP", calls: 132450, responseTime: 178, failRate: 0.18 }
       ],
-      serverRanking: [
-        { name: "fs-server", calls: 234560 },
-        { name: "db-server", calls: 198230 },
-        { name: "gateway-server", calls: 176890 },
-        { name: "search-server", calls: 154320 },
-        { name: "mail-server", calls: 132450 }
+      workflow: [
+        { id: "svc-wf-001", name: "智能编目工作流", calls: 489230, responseTime: 1850, failRate: 0.14 },
+        { id: "svc-wf-002", name: "数据脱敏工作流", calls: 234560, responseTime: 1320, failRate: 0.11 },
+        { id: "svc-wf-003", name: "报表生成工作流", calls: 198230, responseTime: 2240, failRate: 0.19 },
+        { id: "svc-wf-004", name: "数据清洗工作流", calls: 176890, responseTime: 1680, failRate: 0.16 },
+        { id: "svc-wf-005", name: "智能问答工作流", calls: 154320, responseTime: 980, failRate: 0.07 }
       ]
     },
     advice: [
-      { id: "advice-001", type: "optimize", title: "建议优化：运营助手Prompt", desc: "运营助手的用户满意度达4.9分，但命中率仅91.2%。建议优化Prompt结构，提升意图识别准确率。预计可提升命中率至95%+。", priority: "high", icon: "fa-wand-magic-sparkles" },
-      { id: "advice-002", type: "upgrade", title: "建议升级：DeepSeek模型", desc: "DeepSeek-V2成本占比仅11.5%，但调用量增长45%。性价比较高，建议升级至V3版本以获得更好的效果。", priority: "medium", icon: "fa-arrow-up" },
-      { id: "advice-003", type: "new", title: "建议新增：知识库", desc: "RAG命中率87.5%，知识覆盖率92.3%。建议新增数据治理专业知识库，进一步提升检索效果。", priority: "medium", icon: "fa-book-plus" },
-      { id: "advice-004", type: "republish", title: "建议：重新发布数据清洗能力", desc: "数据清洗能力使用率连续3个月下降，当前增长率仅8.5%。建议重新优化能力介绍并发布。", priority: "low", icon: "fa-rocket" },
-      { id: "advice-005", type: "optimize", title: "建议优化：找数寻源延迟", desc: "找数寻源P99延迟达1200ms，影响用户体验。建议优化缓存策略或升级模型版本。", priority: "high", icon: "fa-gauge-high" }
+      { id: "advice-001", type: "optimize", title: "建议优化：运营助手Prompt", desc: "运营助手用户满意度4.9分，但命中率仅91.2%，低于92%阈值。建议优化Prompt结构，提升意图识别准确率，预计可提升命中率至95%+。", metric: "命中率 91.2% · 低于92%阈值", priority: "high", icon: "fa-wand-magic-sparkles" },
+      { id: "advice-002", type: "upgrade", title: "建议推广：数据脱敏能力", desc: "数据脱敏调用增长12.3%，但覆盖应用仅28个，低于平台均值。建议在数据治理场景加强推广，扩大应用覆盖。", metric: "覆盖应用 28个 · 增长率 12.3%", priority: "medium", icon: "fa-arrow-up" },
+      { id: "advice-003", type: "new", title: "建议新增：数据治理知识库", desc: "当前RAG命中率87.5%，知识覆盖率92.3%。建议新增数据治理专业知识库，进一步提升检索效果与覆盖率。", metric: "RAG命中率 87.5% · 覆盖率 92.3%", priority: "medium", icon: "fa-book-plus" },
+      { id: "advice-004", type: "republish", title: "建议重新发布：数据清洗能力", desc: "数据清洗能力增长率仅8.5%，连续3个月下降，低于平台均值。建议优化能力介绍并重新发布。", metric: "增长率 8.5% · 连续3月下降", priority: "low", icon: "fa-rocket" },
+      { id: "advice-005", type: "optimize", title: "建议优化：找数寻源延迟", desc: "找数寻源P99延迟达1200ms，高于800ms阈值，影响用户体验。建议优化缓存策略或升级模型版本。", metric: "P99延迟 1200ms · 高于800ms阈值", priority: "high", icon: "fa-gauge-high" }
     ]
   },
 
@@ -403,20 +504,20 @@ const MockData = {
       totalVersionsPublished: 156
     },
     suggestions: [
-      { id: "sug-001", type: "prompt", typeLabel: "Prompt优化", capabilityName: "运营助手", capabilityId: "cap-003", priority: "high", priorityLabel: "高", reason: "当前Prompt命中率仅91.2%，低于平台平均水平95%。用户意图识别不够精准。", expectedBenefit: "预计提升命中率至96%+，用户满意度提升0.2分", status: "pending", statusLabel: "待处理", createdAt: "2026-06-20" },
-      { id: "sug-002", type: "model", typeLabel: "模型切换", capabilityName: "找数寻源", capabilityId: "cap-002", priority: "medium", priorityLabel: "中", reason: "DeepSeek-V2性价比更高，效果与当前模型相当，成本降低40%。", expectedBenefit: "预计节省成本40%，响应时间降低15%", status: "pending", statusLabel: "待处理", createdAt: "2026-06-18" },
-      { id: "sug-003", type: "knowledge", typeLabel: "知识库补充", capabilityName: "智能编目", capabilityId: "cap-001", priority: "high", priorityLabel: "高", reason: "知识库覆盖率为85%，数据治理领域专业知识缺失较多。", expectedBenefit: "预计RAG命中率提升至92%+", status: "pending", statusLabel: "待处理", createdAt: "2026-06-22" },
-      { id: "sug-004", type: "workflow", typeLabel: "Workflow优化", capabilityName: "开发助手", capabilityId: "cap-004", priority: "medium", priorityLabel: "中", reason: "当前Workflow包含12个节点，分析发现可合并为10个节点。", expectedBenefit: "预计响应时间降低20%，维护成本降低30%", status: "pending", statusLabel: "待处理", createdAt: "2026-06-15" },
-      { id: "sug-005", type: "mcp", typeLabel: "MCP升级", capabilityName: "数据脱敏", capabilityId: "cap-005", priority: "low", priorityLabel: "低", reason: "当前MCP服务版本为v1.2，最新版本v1.5修复了3个安全问题。", expectedBenefit: "安全性提升，服务稳定性增强", status: "pending", statusLabel: "待处理", createdAt: "2026-06-10" },
-      { id: "sug-006", type: "prompt", typeLabel: "Prompt优化", capabilityName: "报表生成", capabilityId: "cap-006", priority: "medium", priorityLabel: "中", reason: "用户反馈生成的报表格式不够灵活，缺少自定义选项。", expectedBenefit: "预计满意度提升0.3分", status: "pending", statusLabel: "待处理", createdAt: "2026-06-25" }
+      { id: "sug-001", type: "prompt", typeLabel: "Prompt优化", capabilityName: "运营助手", capabilityId: "cap-003", priority: "high", priorityLabel: "高", reason: "当前Prompt命中率仅91.2%，低于平台平均水平95%。用户意图识别不够精准。", expectedBenefit: "预计提升命中率至96%+，用户满意度提升0.2分", status: "pending", statusLabel: "待处理", createdAt: "2026-06-20", basis: ["近7天调用量 1,240 次，命中率 91.2%（低于均值 95%）", "用户满意度评分 4.7 分，意图识别错误集中在数据治理场景", "平均响应时间 1,250ms，Prompt 结构缺少 Few-shot 示例"] },
+      { id: "sug-002", type: "model", typeLabel: "模型切换", capabilityName: "找数寻源", capabilityId: "cap-002", priority: "medium", priorityLabel: "中", reason: "DeepSeek-V2性价比更高，效果与当前模型相当，成本降低40%。", expectedBenefit: "预计节省成本40%，响应时间降低15%", status: "pending", statusLabel: "待处理", createdAt: "2026-06-18", basis: ["当前模型调用成本占比 35.2%，DeepSeek-V2 性价比高 40%", "响应质量评分对比：当前 92.1分 vs DeepSeek-V2 91.8分（差异 < 1%）", "近30天调用量 8,320 次，月均成本 ¥3,248"] },
+      { id: "sug-003", type: "knowledge", typeLabel: "知识库补充", capabilityName: "智能编目", capabilityId: "cap-001", priority: "high", priorityLabel: "高", reason: "知识库覆盖率为85%，数据治理领域专业知识缺失较多。", expectedBenefit: "预计RAG命中率提升至92%+", status: "pending", statusLabel: "待处理", createdAt: "2026-06-22", basis: ["知识库文档总量 320 篇，覆盖率 85%（目标 > 92%）", "近30天用户纠错反馈 23 次，其中 18 次指向数据治理领域", "RAG 命中率 87.5%，低于平台均值 91.2%"] },
+      { id: "sug-004", type: "workflow", typeLabel: "Workflow优化", capabilityName: "开发助手", capabilityId: "cap-004", priority: "medium", priorityLabel: "中", reason: "当前Workflow包含12个节点，分析发现可合并为10个节点。", expectedBenefit: "预计响应时间降低20%，维护成本降低30%", status: "pending", statusLabel: "待处理", createdAt: "2026-06-15", basis: ["当前 Workflow 平均执行时间 3,200ms，节点数 12 个", "调用链路分析：3个相邻节点执行时间 < 200ms，可合并", "近30天 Workflow 维护记录 5 次，维护成本 ¥12,000"] },
+      { id: "sug-005", type: "mcp", typeLabel: "MCP升级", capabilityName: "数据脱敏", capabilityId: "cap-005", priority: "low", priorityLabel: "低", reason: "当前MCP服务版本为v1.2，最新版本v1.5修复了3个安全问题。", expectedBenefit: "安全性提升，服务稳定性增强", status: "pending", statusLabel: "待处理", createdAt: "2026-06-10", basis: ["当前版本 v1.2，存在 3 个已知安全漏洞（CVE-2026-01/02/03）", "最新版本 v1.5 已发布，修复上述漏洞并新增 2 项稳定性改进", "服务可用性 99.1%，升级后预计提升至 99.8%"] },
+      { id: "sug-006", type: "prompt", typeLabel: "Prompt优化", capabilityName: "报表生成", capabilityId: "cap-006", priority: "medium", priorityLabel: "中", reason: "用户反馈生成的报表格式不够灵活，缺少自定义选项。", expectedBenefit: "预计满意度提升0.3分", status: "pending", statusLabel: "待处理", createdAt: "2026-06-25", basis: ["近30天用户满意度 4.2 分，低于均值 4.5 分", "用户反馈中 42% 提及「报表格式单一」「缺少导出选项」", "当前 Prompt 仅支持 3 种固定格式，应扩展至 8 种"] }
     ],
     tasks: [
-      { id: "task-001", name: "运营助手Prompt优化", capabilityName: "运营助手", capabilityId: "cap-003", owner: "张明", status: "in_progress", statusLabel: "进行中", planEndDate: "2026-07-05", progress: 65, createdAt: "2026-06-20" },
-      { id: "task-002", name: "找数寻源模型切换", capabilityName: "找数寻源", capabilityId: "cap-002", owner: "李华", status: "pending", statusLabel: "待开始", planEndDate: "2026-07-10", progress: 0, createdAt: "2026-06-18" },
-      { id: "task-003", name: "智能编目知识库补充", capabilityName: "智能编目", capabilityId: "cap-001", owner: "王芳", status: "in_progress", statusLabel: "进行中", planEndDate: "2026-07-08", progress: 40, createdAt: "2026-06-22" },
-      { id: "task-004", name: "开发助手Workflow优化", capabilityName: "开发助手", capabilityId: "cap-004", owner: "赵强", status: "completed", statusLabel: "已完成", planEndDate: "2026-06-28", progress: 100, createdAt: "2026-06-15" },
-      { id: "task-005", name: "数据脱敏MCP升级", capabilityName: "数据脱敏", capabilityId: "cap-005", owner: "钱伟", status: "pending", statusLabel: "待开始", planEndDate: "2026-07-15", progress: 0, createdAt: "2026-06-10" },
-      { id: "task-006", name: "报表生成Prompt优化", capabilityName: "报表生成", capabilityId: "cap-006", owner: "孙丽", status: "pending", statusLabel: "待开始", planEndDate: "2026-07-12", progress: 0, createdAt: "2026-06-25" }
+      { id: "task-001", name: "运营助手Prompt优化", capabilityName: "运营助手", capabilityId: "cap-003", owner: "张明", status: "in_progress", statusLabel: "进行中", planEndDate: "2026-07-05", progress: 65, version: "v2.6", createdAt: "2026-06-20" },
+      { id: "task-002", name: "找数寻源模型切换", capabilityName: "找数寻源", capabilityId: "cap-002", owner: "李华", status: "pending", statusLabel: "待开始", planEndDate: "2026-07-10", progress: 0, version: "v4.2", createdAt: "2026-06-18" },
+      { id: "task-003", name: "智能编目知识库补充", capabilityName: "智能编目", capabilityId: "cap-001", owner: "王芳", status: "in_progress", statusLabel: "进行中", planEndDate: "2026-07-08", progress: 40, version: "v3.3", createdAt: "2026-06-22" },
+      { id: "task-004", name: "开发助手Workflow优化", capabilityName: "开发助手", capabilityId: "cap-004", owner: "赵强", status: "completed", statusLabel: "已完成", planEndDate: "2026-06-28", progress: 100, version: "v2.9", createdAt: "2026-06-15" },
+      { id: "task-005", name: "数据脱敏MCP升级", capabilityName: "数据脱敏", capabilityId: "cap-005", owner: "钱伟", status: "pending", statusLabel: "待开始", planEndDate: "2026-07-15", progress: 0, version: "v2.0", createdAt: "2026-06-10" },
+      { id: "task-006", name: "报表生成Prompt优化", capabilityName: "报表生成", capabilityId: "cap-006", owner: "孙丽", status: "pending", statusLabel: "待开始", planEndDate: "2026-07-12", progress: 0, version: "v2.4", createdAt: "2026-06-25" }
     ],
     versions: [
       { id: "ver-001", capabilityId: "cap-003", capabilityName: "运营助手", version: "v2.5", publishedAt: "2026-06-25", optimizationContent: "优化Prompt结构，增加示例3个，调整意图识别逻辑", effectImprovement: "命中率提升4.8%，满意度提升0.2分", publishRecord: "PUB-20260625-003" },
@@ -453,11 +554,11 @@ const MockData = {
 
   workflow: {
     workflowList: [
-      { id: "wf-001", name: "智能编目流程", description: "自动对上传数据集进行质量检查、分类标注、目录编制和标签生成", owner: "张明", version: "2.1.0", status: "published", calls: 8930, avgDuration: "45秒", updatedAt: "2026-06-28 10:23" },
-      { id: "wf-002", name: "找数寻源流程", description: "接收自然语言查询请求，解析意图并从数据资产目录中检索匹配结果", owner: "李娜", version: "1.8.0", status: "published", calls: 12450, avgDuration: "28秒", updatedAt: "2026-06-27 14:45" },
-      { id: "wf-003", name: "运营诊断流程", description: "对数据异常指标进行根因分析并给出诊断建议", owner: "王强", version: "0.9.0", status: "draft", calls: 0, avgDuration: "—", updatedAt: "2026-06-27 18:20" },
-      { id: "wf-004", name: "开发助手流程", description: "辅助开发人员完成数据接口文档生成和示例代码编写", owner: "刘伟", version: "2.0.0", status: "published", calls: 14560, avgDuration: "32秒", updatedAt: "2026-06-26 11:20" },
-      { id: "wf-005", name: "数据血缘分析", description: "自动追踪和可视化数据流转路径及依赖关系", owner: "张明", version: "0.8.0", status: "testing", calls: 0, avgDuration: "—", updatedAt: "2026-06-25 16:30" }
+      { id: "wf-001", name: "智能编目流程", description: "自动对上传数据集进行质量检查、分类标注、目录编制和标签生成", owner: "张明", category: "data-processing", version: "2.1.0", status: "published", calls: 8930, avgDuration: "45秒", updatedAt: "2026-06-28 10:23", versionHistory: [{ version: "2.1.0", createdAt: "2026-06-28 10:23", author: "张明", description: "优化知识库检索速度", isCurrent: true }, { version: "2.0.0", createdAt: "2026-06-20 15:30", author: "张明", description: "新增多知识库检索支持", isCurrent: false }, { version: "1.0.0", createdAt: "2026-06-01 09:00", author: "张明", description: "初始版本发布", isCurrent: false }], executionHistory: [{ time: "2026-07-14 09:23:15", status: "success", duration: 45230, tokens: 2456 }, { time: "2026-07-14 08:15:42", status: "success", duration: 43120, tokens: 2398 }, { time: "2026-07-13 17:45:33", status: "failed", duration: 12340, tokens: 890 }] },
+      { id: "wf-002", name: "找数寻源流程", description: "接收自然语言查询请求，解析意图并从数据资产目录中检索匹配结果", owner: "李娜", category: "analytics", version: "1.8.0", status: "published", calls: 12450, avgDuration: "28秒", updatedAt: "2026-06-27 14:45", versionHistory: [{ version: "1.8.0", createdAt: "2026-06-27 14:45", author: "李娜", description: "新增数据源定位节点", isCurrent: true }, { version: "1.7.0", createdAt: "2026-06-15 11:20", author: "李娜", description: "支持复杂条件查询", isCurrent: false }], executionHistory: [{ time: "2026-07-14 10:05:22", status: "success", duration: 28150, tokens: 1890 }, { time: "2026-07-14 09:30:11", status: "success", duration: 27430, tokens: 1823 }] },
+      { id: "wf-003", name: "运营诊断流程", description: "对数据异常指标进行根因分析并给出诊断建议", owner: "王强", category: "analytics", version: "0.9.0", status: "draft", calls: 0, avgDuration: "—", updatedAt: "2026-06-27 18:20", versionHistory: [{ version: "0.9.0", createdAt: "2026-06-27 18:20", author: "王强", description: "完善诊断规则库", isCurrent: true }, { version: "0.5.0", createdAt: "2026-06-20 16:00", author: "王强", description: "初始版本", isCurrent: false }], executionHistory: [] },
+      { id: "wf-004", name: "开发助手流程", description: "辅助开发人员完成数据接口文档生成和示例代码编写", owner: "刘伟", category: "dev-assist", version: "2.0.0", status: "published", calls: 14560, avgDuration: "32秒", updatedAt: "2026-06-26 11:20", versionHistory: [{ version: "2.0.0", createdAt: "2026-06-26 11:20", author: "刘伟", description: "重构代码生成模块", isCurrent: true }, { version: "1.5.0", createdAt: "2026-06-10 14:00", author: "刘伟", description: "新增Python代码生成", isCurrent: false }], executionHistory: [{ time: "2026-07-14 10:12:45", status: "success", duration: 32100, tokens: 2100 }, { time: "2026-07-14 09:45:30", status: "success", duration: 31560, tokens: 2050 }] },
+      { id: "wf-005", name: "数据血缘分析", description: "自动追踪和可视化数据流转路径及依赖关系", owner: "张明", category: "data-processing", version: "0.8.0", status: "testing", calls: 0, avgDuration: "—", updatedAt: "2026-06-25 16:30", versionHistory: [{ version: "0.8.0", createdAt: "2026-06-25 16:30", author: "张明", description: "新增血缘图谱可视化", isCurrent: true }], executionHistory: [{ time: "2026-07-13 15:30:00", status: "running", duration: 0, tokens: 0 }, { time: "2026-07-12 14:20:11", status: "success", duration: 58900, tokens: 3200 }] }
     ],
     nodeLibrary: [
       { category: "基础节点", icon: "fa-cube", nodes: [
@@ -564,18 +665,24 @@ const MockData = {
 
   knowledge: {
     overview: {
-      totalKnowledgeBases: 5,
+      totalKnowledgeBases: 10,
       totalDocuments: 10661,
       totalChunks: 89234,
       embeddingCompletionRate: 96.8,
-      totalKnowledgeCalls: 458920
+      totalKnowledgeCalls: 458920,
+      totalStorage: "9.1GB"
     },
     knowledgeBases: [
       { id: "kb-001", name: "政企数据标准库", description: "收录国家和行业数据标准规范的文档知识库", business: "数据治理部", docCount: 1256, chunkCount: 28340, status: "active", lastSync: "2026-06-28 08:00", size: "2.3GB", type: "标准规范", embeddingModel: "text-embedding-3-large", embeddingRate: 98.5 },
       { id: "kb-002", name: "数据资产目录库", description: "平台内所有注册数据资产的元信息索引", business: "数据平台部", docCount: 8432, chunkCount: 45670, status: "active", lastSync: "2026-06-28 09:00", size: "5.7GB", type: "资产目录", embeddingModel: "text-embedding-3-large", embeddingRate: 99.2 },
       { id: "kb-003", name: "运营知识库", description: "日常运营问题处理经验和标准操作手册", business: "运营支持部", docCount: 456, chunkCount: 8920, status: "active", lastSync: "2026-06-27 18:00", size: "890MB", type: "运营手册", embeddingModel: "text-embedding-3-large", embeddingRate: 95.8 },
       { id: "kb-004", name: "API文档库", description: "平台所有对外API接口的说明文档", business: "开发平台部", docCount: 328, chunkCount: 4520, status: "active", lastSync: "2026-06-26 12:00", size: "156MB", type: "技术文档", embeddingModel: "text-embedding-3-large", embeddingRate: 100.0 },
-      { id: "kb-005", name: "脱敏规则库", description: "各类敏感数据的脱敏规则和示例", business: "安全合规部", docCount: 189, chunkCount: 1784, status: "active", lastSync: "2026-06-25 10:00", size: "45MB", type: "规则配置", embeddingModel: "text-embedding-3-large", embeddingRate: 92.3 }
+      { id: "kb-005", name: "脱敏规则库", description: "各类敏感数据的脱敏规则和示例", business: "安全合规部", docCount: 189, chunkCount: 1784, status: "active", lastSync: "2026-06-25 10:00", size: "45MB", type: "规则配置", embeddingModel: "text-embedding-3-large", embeddingRate: 92.3 },
+      { id: "kb-006", name: "政策法规库", description: "国家及地方数据相关政策法规文件汇编", business: "政策研究部", docCount: 612, chunkCount: 9821, status: "active", lastSync: "2026-06-24 09:30", size: "1.4GB", type: "政策法规", embeddingModel: "text-embedding-3-large", embeddingRate: 97.1 },
+      { id: "kb-007", name: "数据质量规则库", description: "数据质量评估规则、阈值与校验逻辑", business: "数据治理部", docCount: 234, chunkCount: 3210, status: "active", lastSync: "2026-06-23 16:00", size: "210MB", type: "规则配置", embeddingModel: "text-embedding-3-large", embeddingRate: 96.4 },
+      { id: "kb-008", name: "行业标准库", description: "信息技术与数据交换相关行业标准归档", business: "标准化部", docCount: 387, chunkCount: 5430, status: "active", lastSync: "2026-06-22 11:00", size: "680MB", type: "标准规范", embeddingModel: "text-embedding-3-large", embeddingRate: 98.9 },
+      { id: "kb-009", name: "案例知识库", description: "数据治理与运营典型实践案例集", business: "运营支持部", docCount: 156, chunkCount: 2089, status: "active", lastSync: "2026-06-21 14:30", size: "320MB", type: "运营手册", embeddingModel: "text-embedding-3-large", embeddingRate: 94.2 },
+      { id: "kb-010", name: "数据分类分级库", description: "数据分类分级标准与敏感数据识别指南", business: "安全合规部", docCount: 98, chunkCount: 1342, status: "active", lastSync: "2026-06-20 09:00", size: "75MB", type: "规则配置", embeddingModel: "text-embedding-3-large", embeddingRate: 99.5 }
     ],
     documents: [
       { id: "doc-001", kbId: "kb-001", name: "GB_T 35678-2017 公共数据开放平台技术规范.pdf", format: "PDF", size: "2.8MB", status: "active", parseStatus: "completed", chunkCount: 156, embeddingStatus: "completed", updatedAt: "2026-06-28 07:30" },
@@ -589,7 +696,13 @@ const MockData = {
       { id: "doc-009", kbId: "kb-004", name: "SDK集成指南v1.8.pdf", format: "PDF", size: "2.1MB", status: "active", parseStatus: "completed", chunkCount: 134, embeddingStatus: "completed", updatedAt: "2026-06-25 15:30" },
       { id: "doc-010", kbId: "kb-005", name: "个人信息脱敏规范V2.3.pdf", format: "PDF", size: "1.5MB", status: "active", parseStatus: "completed", chunkCount: 89, embeddingStatus: "completed", updatedAt: "2026-06-25 10:00" },
       { id: "doc-011", kbId: "kb-005", name: "企业敏感数据识别规则.json", format: "JSON", size: "28KB", status: "processing", parseStatus: "processing", chunkCount: 0, embeddingStatus: "pending", updatedAt: "2026-06-28 09:00" },
-      { id: "doc-012", kbId: "kb-001", name: "数据安全管理条例2026版.pdf", format: "PDF", size: "1.9MB", status: "active", parseStatus: "completed", chunkCount: 98, embeddingStatus: "failed", updatedAt: "2026-06-24 09:00" }
+      { id: "doc-012", kbId: "kb-001", name: "数据安全管理条例2026版.pdf", format: "PDF", size: "1.9MB", status: "active", parseStatus: "completed", chunkCount: 98, embeddingStatus: "failed", updatedAt: "2026-06-24 09:00" },
+      { id: "doc-013", kbId: "kb-006", name: "数据安全法实施细则2026.pdf", format: "PDF", size: "2.2MB", status: "active", parseStatus: "completed", chunkCount: 142, embeddingStatus: "completed", updatedAt: "2026-06-24 09:20" },
+      { id: "doc-014", kbId: "kb-006", name: "个人信息保护法解读.docx", format: "DOCX", size: "780KB", status: "active", parseStatus: "completed", chunkCount: 76, embeddingStatus: "completed", updatedAt: "2026-06-23 15:00" },
+      { id: "doc-015", kbId: "kb-007", name: "数据质量评估规范V1.2.pdf", format: "PDF", size: "1.6MB", status: "active", parseStatus: "completed", chunkCount: 104, embeddingStatus: "completed", updatedAt: "2026-06-23 16:10" },
+      { id: "doc-016", kbId: "kb-008", name: "信息技术数据交换标准GB_T 21062.pdf", format: "PDF", size: "3.1MB", status: "active", parseStatus: "completed", chunkCount: 178, embeddingStatus: "completed", updatedAt: "2026-06-22 11:20" },
+      { id: "doc-017", kbId: "kb-009", name: "数据治理典型案例集2026.docx", format: "DOCX", size: "2.4MB", status: "active", parseStatus: "completed", chunkCount: 132, embeddingStatus: "completed", updatedAt: "2026-06-21 14:40" },
+      { id: "doc-018", kbId: "kb-010", name: "数据分类分级指南V2.0.pdf", format: "PDF", size: "1.3MB", status: "active", parseStatus: "processing", chunkCount: 0, embeddingStatus: "pending", updatedAt: "2026-06-20 09:15" }
     ],
     documentDetail: {
       id: "doc-001",
@@ -608,17 +721,17 @@ const MockData = {
         { id: "cap-001", name: "智能编目", type: "Prompt" },
         { id: "cap-010", name: "知识问答", type: "Knowledge" }
       ],
-      referenceCount: 128
+      "引用次数": 128
     },
     chunks: [
-      { id: "chunk-001", docId: "doc-001", index: 1, content: "本标准规定了公共数据开放平台的基本功能要求、数据管理要求、安全管理要求和运维管理要求。适用于各级政务数据开放平台的建设和管理。", length: 86, tokenCount: 22, embeddingStatus: "completed", referenceCount: 12 },
-      { id: "chunk-002", docId: "doc-001", index: 2, content: "平台应具备数据分类分级功能，支持按照数据敏感程度进行分级管理，并提供相应的访问控制策略。数据分级包括公开数据、内部数据、敏感数据三类。", length: 95, tokenCount: 25, embeddingStatus: "completed", referenceCount: 8 },
-      { id: "chunk-003", docId: "doc-001", index: 3, content: "数据开放接口应遵循RESTful设计规范，支持JSON格式的数据交换，并提供完善的API文档和SDK支持。接口响应时间应不超过200ms。", length: 78, tokenCount: 20, embeddingStatus: "completed", referenceCount: 15 },
-      { id: "chunk-004", docId: "doc-001", index: 4, content: "平台应支持数据的批量导入和导出功能，导入文件格式包括Excel、CSV、JSON等。批量操作应支持断点续传，单次批量处理数据量不低于10万条。", length: 92, tokenCount: 24, embeddingStatus: "completed", referenceCount: 6 },
-      { id: "chunk-005", docId: "doc-001", index: 5, content: "安全管理方面，平台应实现统一的身份认证和权限管理，支持OAuth2.0和JWT令牌机制。所有数据传输必须采用HTTPS加密，确保数据在传输过程中的安全性。", length: 98, tokenCount: 26, embeddingStatus: "completed", referenceCount: 19 },
-      { id: "chunk-006", docId: "doc-002", index: 1, content: "政务数据共享交换采用统一的数据交换标准，包括数据元标准、编码规则和接口规范。各部门应按照统一标准进行数据改造和接入。", length: 82, tokenCount: 21, embeddingStatus: "completed", referenceCount: 11 },
-      { id: "chunk-007", docId: "doc-002", index: 2, content: "数据交换平台支持实时交换和批量交换两种模式。实时交换适用于低延迟场景，批量交换适用于大规模数据传输。", length: 74, tokenCount: 19, embeddingStatus: "completed", referenceCount: 7 },
-      { id: "chunk-008", docId: "doc-003", index: 1, content: "数据元是构成数据的基本单元，具有语义完整性、结构完整性和可扩展性。本标准定义了政府数据元的基本属性和命名规范。", length: 84, tokenCount: 22, embeddingStatus: "completed", referenceCount: 9 }
+      { id: "chunk-001", docId: "doc-001", index: 1, content: "本标准规定了公共数据开放平台的基本功能要求、数据管理要求、安全管理要求和运维管理要求。适用于各级政务数据开放平台的建设和管理。", length: 86, tokenCount: 22, embeddingStatus: "completed", "引用次数": 12 },
+      { id: "chunk-002", docId: "doc-001", index: 2, content: "平台应具备数据分类分级功能，支持按照数据敏感程度进行分级管理，并提供相应的访问控制策略。数据分级包括公开数据、内部数据、敏感数据三类。", length: 95, tokenCount: 25, embeddingStatus: "completed", "引用次数": 8 },
+      { id: "chunk-003", docId: "doc-001", index: 3, content: "数据开放接口应遵循RESTful设计规范，支持JSON格式的数据交换，并提供完善的API文档和SDK支持。接口响应时间应不超过200ms。", length: 78, tokenCount: 20, embeddingStatus: "completed", "引用次数": 15 },
+      { id: "chunk-004", docId: "doc-001", index: 4, content: "平台应支持数据的批量导入和导出功能，导入文件格式包括Excel、CSV、JSON等。批量操作应支持断点续传，单次批量处理数据量不低于10万条。", length: 92, tokenCount: 24, embeddingStatus: "completed", "引用次数": 6 },
+      { id: "chunk-005", docId: "doc-001", index: 5, content: "安全管理方面，平台应实现统一的身份认证和权限管理，支持OAuth2.0和JWT令牌机制。所有数据传输必须采用HTTPS加密，确保数据在传输过程中的安全性。", length: 98, tokenCount: 26, embeddingStatus: "completed", "引用次数": 19 },
+      { id: "chunk-006", docId: "doc-002", index: 1, content: "政务数据共享交换采用统一的数据交换标准，包括数据元标准、编码规则和接口规范。各部门应按照统一标准进行数据改造和接入。", length: 82, tokenCount: 21, embeddingStatus: "completed", "引用次数": 11 },
+      { id: "chunk-007", docId: "doc-002", index: 2, content: "数据交换平台支持实时交换和批量交换两种模式。实时交换适用于低延迟场景，批量交换适用于大规模数据传输。", length: 74, tokenCount: 19, embeddingStatus: "completed", "引用次数": 7 },
+      { id: "chunk-008", docId: "doc-003", index: 1, content: "数据元是构成数据的基本单元，具有语义完整性、结构完整性和可扩展性。本标准定义了政府数据元的基本属性和命名规范。", length: 84, tokenCount: 22, embeddingStatus: "completed", "引用次数": 9 }
     ],
     ragTest: {
       question: "公共数据开放平台有哪些安全管理要求？",
@@ -660,7 +773,7 @@ const MockData = {
     lifecycle: [
       { stage: "上传", icon: "fa-upload", desc: "文档上传至知识库", active: true, completed: true },
       { stage: "解析", icon: "fa-file-alt", desc: "文档内容结构化解析", active: true, completed: true },
-      { stage: "Chunk", icon: "fa-scissors", desc: "文档切分为语义块", active: true, completed: true },
+      { stage: "语义块", icon: "fa-scissors", desc: "文档切分为语义块", active: true, completed: true },
       { stage: "Embedding", icon: "fa-brain", desc: "向量化存储", active: true, completed: true },
       { stage: "检索", icon: "fa-search", desc: "语义检索匹配", active: true, completed: false },
       { stage: "AI调用", icon: "fa-robot", desc: "作为上下文调用", active: false, completed: false }

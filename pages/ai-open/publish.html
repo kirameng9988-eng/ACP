@@ -9,33 +9,13 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body class="content-page">
-  <!-- Page Header -->
-  <div class="page-header">
-    <h1 class="page-title">Capability Publish Center</h1>
-    <p class="page-subtitle">能力发布中心</p>
-  </div>
+  <div class="app-content">
+    <!-- ① 宣传语 -->
+    <p class="publish-slogan">
+      让AI能力像产品一样发布、运营和持续迭代。统一发布 Prompt / Workflow / Knowledge / Model / MCP，全生命周期管理。
+    </p>
 
-  <!-- ① Hero / Philosophy Section -->
-  <div class="publish-hero">
-    <div class="publish-hero-content">
-      <div class="publish-hero-icon">
-        <i class="fa-solid fa-rocket"></i>
-      </div>
-      <div class="publish-hero-text">
-        <h2 class="publish-hero-title">让AI能力像产品一样发布、运营和持续迭代。</h2>
-        <p class="publish-hero-desc">统一发布平台能力（Prompt、Workflow、Knowledge、Model、MCP），全生命周期管理，智能化发布流程</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ① KPI Overview -->
-  <section class="publish-section">
-    <div class="publish-section-header">
-      <h2 class="publish-section-title">
-        <i class="fa-solid fa-chart-line"></i>
-        发布概览
-      </h2>
-    </div>
+    <!-- ② KPI 概览（4 指标，无标题） -->
     <div class="kpi-grid-5">
       <div class="kpi-card-publish">
         <div class="kpi-icon-publish kpi-icon-pending">
@@ -73,158 +53,118 @@
           <div class="kpi-value-publish" data-kpi="rate">-</div>
         </div>
       </div>
-      <div class="kpi-card-publish">
-        <div class="kpi-icon-publish kpi-icon-recent">
-          <i class="fa-solid fa-rocket"></i>
-        </div>
-        <div class="kpi-content-publish">
-          <div class="kpi-label-publish">最近发布</div>
-          <div class="recent-publish-list" id="recent-publish-list">
-            <!-- Rendered by JS -->
-          </div>
-        </div>
-      </div>
     </div>
-  </section>
 
-  <!-- ② 待发布列表 -->
-  <section class="publish-section">
-    <div class="publish-section-header">
-      <h2 class="publish-section-title">
-        <i class="fa-solid fa-list"></i>
-        待发布列表
-      </h2>
-    </div>
-    <div class="pending-list-header">
-      <div class="search-box">
-        <i class="fa-solid fa-search"></i>
-        <input type="text" placeholder="搜索能力名称或负责人...">
-      </div>
-      <div class="filter-dropdown">
-        <button class="filter-btn">
-          <i class="fa-solid fa-filter"></i>
-          筛选
-          <i class="fa-solid fa-chevron-down"></i>
+    <!-- ③ 待发布列表 + 发布记录 页签切换 -->
+    <div class="publish-tabs">
+      <div class="publish-tab-header">
+        <button class="publish-tab active" data-tab="pending">
+          <i class="fa-solid fa-list"></i> 待发布列表
         </button>
-        <div class="filter-menu">
-          <div class="filter-menu-item active" data-filter="all">
-            <i class="fa-solid fa-border-all"></i> 全部
+        <button class="publish-tab" data-tab="history">
+          <i class="fa-solid fa-history"></i> 发布记录
+        </button>
+        <div class="publish-tab-actions">
+          <button class="btn btn-secondary btn-sm" onclick="openFlowModal()">
+            <i class="fa-solid fa-diagram-next"></i> 发布流程
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="openValidationModal()">
+            <i class="fa-solid fa-clipboard-check"></i> 发布校验
+          </button>
+        </div>
+      </div>
+
+      <!-- 待发布列表面板 -->
+      <div class="publish-tab-panel active" id="panel-pending">
+        <div class="pending-list-header">
+          <div class="search-box">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" placeholder="搜索能力名称或负责人...">
           </div>
-          <div class="filter-menu-item" data-filter="prompt">
-            <i class="fa-solid fa-terminal"></i> Prompt
+          <div class="filter-dropdown">
+            <button class="filter-btn">
+              <i class="fa-solid fa-filter"></i>
+              筛选
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="filter-menu">
+              <div class="filter-menu-item active" data-filter="all">
+                <i class="fa-solid fa-border-all"></i> 全部
+              </div>
+              <div class="filter-menu-item" data-filter="prompt">
+                <i class="fa-solid fa-terminal"></i> Prompt
+              </div>
+              <div class="filter-menu-item" data-filter="workflow">
+                <i class="fa-solid fa-diagram-project"></i> Workflow
+              </div>
+              <div class="filter-menu-item" data-filter="knowledge">
+                <i class="fa-solid fa-book"></i> Knowledge
+              </div>
+              <div class="filter-menu-item" data-filter="model">
+                <i class="fa-solid fa-microchip"></i> Model
+              </div>
+              <div class="filter-menu-item" data-filter="mcp">
+                <i class="fa-solid fa-plug"></i> MCP
+              </div>
+            </div>
           </div>
-          <div class="filter-menu-item" data-filter="workflow">
-            <i class="fa-solid fa-diagram-project"></i> Workflow
-          </div>
-          <div class="filter-menu-item" data-filter="knowledge">
-            <i class="fa-solid fa-book"></i> Knowledge
-          </div>
-          <div class="filter-menu-item" data-filter="model">
-            <i class="fa-solid fa-microchip"></i> Model
-          </div>
-          <div class="filter-menu-item" data-filter="mcp">
-            <i class="fa-solid fa-plug"></i> MCP
-          </div>
+        </div>
+        <div class="pending-table-wrap">
+          <table class="pending-table">
+            <thead>
+              <tr>
+                <th>能力名称</th>
+                <th>类型</th>
+                <th>版本</th>
+                <th>负责人</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="pending-table-body">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 发布记录面板 -->
+      <div class="publish-tab-panel" id="panel-history">
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>发布时间</th>
+                <th>能力名称</th>
+                <th>版本</th>
+                <th>结果</th>
+                <th>审批</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-    <div class="pending-table-wrap">
-      <table class="pending-table">
-        <thead>
-          <tr>
-            <th>能力名称</th>
-            <th>能力类型</th>
-            <th>版本</th>
-            <th>负责人</th>
-            <th>发布时间</th>
-            <th>状态</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="pending-table-body">
-          <!-- Rendered by JS -->
-        </tbody>
-      </table>
-    </div>
-  </section>
+  </div><!-- /.app-content -->
 
-  <!-- ③ 发布流程 -->
-  <section class="publish-section">
-    <div class="publish-section-header">
-      <h2 class="publish-section-title">
-        <i class="fa-solid fa-diagram-next"></i>
-        发布流程
-      </h2>
-    </div>
-    <div class="publish-flow-container">
-      <div class="publish-flow" id="publish-flow">
-        <!-- Rendered by JS -->
+  <!-- 居中 Modal（发布流程 / 发布校验） -->
+  <div class="publish-modal" id="publish-modal">
+    <div class="publish-modal-box">
+      <div class="publish-modal-header">
+        <h3 class="publish-modal-title" id="publish-modal-title">标题</h3>
+        <button class="publish-modal-close" onclick="closePublishModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="publish-modal-body" id="publish-modal-body">
+        <!-- Dynamic content -->
       </div>
     </div>
-  </section>
-
-  <!-- ⑤ 发布校验 -->
-  <section class="publish-section">
-    <div class="publish-section-header">
-      <h2 class="publish-section-title">
-        <i class="fa-solid fa-clipboard-check"></i>
-        发布校验
-      </h2>
-    </div>
-    <div class="validation-container">
-      <div class="validation-header">
-        <i class="fa-solid fa-sparkles"></i>
-        <h3>发布前自动校验</h3>
-      </div>
-      <div class="validation-list" id="validation-list">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ⑦ 能力生命周期 -->
-  <section class="publish-section">
-    <div class="publish-section-header">
-      <h2 class="publish-section-title">
-        <i class="fa-solid fa-sync"></i>
-        能力生命周期
-      </h2>
-    </div>
-    <div class="lifecycle-container-pub">
-      <div class="lifecycle-flow-pub" id="lifecycle-flow">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ⑦ 发布记录 -->
-  <section class="publish-section">
-    <div class="publish-section-header">
-      <h2 class="publish-section-title">
-        <i class="fa-solid fa-history"></i>
-        发布记录
-      </h2>
-    </div>
-    <div class="history-table-wrap">
-      <table class="history-table">
-        <thead>
-          <tr>
-            <th>发布时间</th>
-            <th>发布人</th>
-            <th>能力名称</th>
-            <th>版本</th>
-            <th>结果</th>
-            <th>耗时</th>
-            <th>审批状态</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="history-table-body">
-          <!-- Rendered by JS -->
-        </tbody>
-      </table>
-    </div>
-  </section>
+  </div>
 
   <!-- Drawer Overlay -->
   <div class="drawer-overlay" id="drawer-overlay"></div>

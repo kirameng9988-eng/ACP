@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新建工作流 - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/workflow.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="content-page">
+  <div class="app-content content-page" id="app-content">
+    <!-- Page Header -->
+    <div class="wf-page-header">
+      <div class="wf-page-actions">
+        <button class="btn btn-secondary" onclick="goBack()">
+          <i class="fa-solid fa-arrow-left"></i> 返回列表
+        </button>
+      </div>
+    </div>
+
+    <!-- Create Form Card -->
+    <div class="create-form-card">
+      <form id="create-wf-form" class="create-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">工作流名称 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="create-wf-name" placeholder="请输入工作流名称，如：数据质量检测流程" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">负责人</label>
+            <select class="form-select" id="create-wf-owner">
+              <option value="">请选择</option>
+              <option value="张明">张明</option>
+              <option value="李娜">李娜</option>
+              <option value="王强">王强</option>
+              <option value="刘伟">刘伟</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">工作流描述</label>
+            <textarea class="form-textarea" id="create-wf-description" placeholder="请输入工作流描述，说明此工作流的业务目标和功能范围" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">所属分类</label>
+            <select class="form-select" id="create-wf-category">
+              <option value="">请选择分类</option>
+              <option value="data-processing">数据处理</option>
+              <option value="qa">客服问答</option>
+              <option value="analytics">运营分析</option>
+              <option value="dev-assist">开发辅助</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">初始模板</label>
+            <div class="template-grid">
+              <label class="template-card">
+                <input type="radio" name="create-wf-template" value="" checked>
+                <div class="template-card-content">
+                  <i class="fa-solid fa-square-plus"></i>
+                  <span>空白工作流</span>
+                </div>
+              </label>
+              <label class="template-card">
+                <input type="radio" name="create-wf-template" value="qa">
+                <div class="template-card-content">
+                  <i class="fa-solid fa-comments"></i>
+                  <span>智能问答</span>
+                </div>
+              </label>
+              <label class="template-card">
+                <input type="radio" name="create-wf-template" value="catalog">
+                <div class="template-card-content">
+                  <i class="fa-solid fa-folder-tree"></i>
+                  <span>数据编目</span>
+                </div>
+              </label>
+              <label class="template-card">
+                <input type="radio" name="create-wf-template" value="search">
+                <div class="template-card-content">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span>语义搜索</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="create-form-actions">
+          <button type="button" class="btn btn-secondary" onclick="goBack()">取消</button>
+          <button type="button" class="btn btn-primary" onclick="submitCreateWorkflow()">
+            <i class="fa-solid fa-check"></i> 创建工作流
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../../assets/js/utils.js"></script>
+  <script src="../../assets/js/toast.js"></script>
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script>
+    // 返回列表
+    function goBack() {
+      window.location.href = 'workflow.html';
+    }
+
+    // 提交创建工作流
+    async function submitCreateWorkflow() {
+      const name = document.getElementById('create-wf-name')?.value?.trim();
+      if (!name) {
+        Toast.danger('请填写工作流名称');
+        return;
+      }
+
+      const description = document.getElementById('create-wf-description')?.value?.trim() || '';
+      const owner = document.getElementById('create-wf-owner')?.value || '张明';
+      const category = document.getElementById('create-wf-category')?.value || 'other';
+      const templateRadio = document.querySelector('input[name="create-wf-template"]:checked');
+      const template = templateRadio?.value || '';
+
+      // 加载工作流数据
+      const data = await loadMockData('workflow');
+      if (!data) {
+        Toast.danger('数据加载失败');
+        return;
+      }
+
+      // 生成ID和时间
+      const id = Utils.generateId('wf');
+      const now = Utils.formatDate(new Date(), 'YYYY-MM-DD HH:mm');
+
+      // 工作流模板
+      const WORKFLOW_TEMPLATES = {
+        '': [],
+        'qa': [
+          { type: 'start', label: '开始', x: 100, y: 300, icon: 'fa-play', color: '#10B981' },
+          { type: 'prompt', label: 'Query解析', x: 300, y: 300, icon: 'fa-terminal', color: '#4F46E5' },
+          { type: 'knowledge', label: '知识库检索', x: 500, y: 300, icon: 'fa-magnifying-glass', color: '#06B6D4' },
+          { type: 'llm', label: '答案生成', x: 700, y: 300, icon: 'fa-brain', color: '#8B5CF6' },
+          { type: 'end', label: '结束', x: 900, y: 300, icon: 'fa-flag-checkered', color: '#10B981' }
+        ],
+        'catalog': [
+          { type: 'start', label: '开始', x: 100, y: 300, icon: 'fa-play', color: '#10B981' },
+          { type: 'llm', label: '数据理解', x: 300, y: 300, icon: 'fa-brain', color: '#8B5CF6' },
+          { type: 'mcp', label: '数据编目', x: 500, y: 300, icon: 'fa-server', color: '#F97316' },
+          { type: 'llm', label: '标签生成', x: 700, y: 300, icon: 'fa-brain', color: '#8B5CF6' },
+          { type: 'end', label: '结束', x: 900, y: 300, icon: 'fa-flag-checkered', color: '#10B981' }
+        ],
+        'search': [
+          { type: 'start', label: '开始', x: 100, y: 300, icon: 'fa-play', color: '#10B981' },
+          { type: 'prompt', label: 'Query解析', x: 300, y: 300, icon: 'fa-terminal', color: '#4F46E5' },
+          { type: 'llm', label: '意图识别', x: 500, y: 200, icon: 'fa-brain', color: '#8B5CF6' },
+          { type: 'llm', label: '语义搜索', x: 500, y: 400, icon: 'fa-brain', color: '#8B5CF6' },
+          { type: 'llm', label: '结果排序', x: 700, y: 300, icon: 'fa-brain', color: '#8B5CF6' },
+          { type: 'end', label: '结束', x: 900, y: 300, icon: 'fa-flag-checkered', color: '#10B981' }
+        ]
+      };
+
+      // 获取模板节点
+      const templateNodes = WORKFLOW_TEMPLATES[template] || [];
+      const nodes = templateNodes.map(n => ({
+        ...n,
+        id: Utils.generateId('node')
+      }));
+
+      // 生成边（相邻节点连接）
+      const edges = [];
+      for (let i = 0; i < nodes.length - 1; i++) {
+        edges.push({
+          id: Utils.generateId('edge'),
+          source: nodes[i].id,
+          target: nodes[i + 1].id
+        });
+      }
+
+      // 创建工作流对象
+      const newWf = {
+        id,
+        name,
+        description,
+        owner,
+        category: category || 'other',
+        version: '0.1.0',
+        status: 'draft',
+        calls: 0,
+        avgDuration: '—',
+        updatedAt: now,
+        versionHistory: [
+          {
+            version: '0.1.0',
+            createdAt: now,
+            author: owner || '张明',
+            description: '初始版本',
+            isCurrent: true
+          }
+        ],
+        executionHistory: []
+      };
+
+      // 添加到全局数据（通过localStorage共享）
+      const workflowDataKey = 'wf_new_workflow';
+      localStorage.setItem(workflowDataKey, JSON.stringify({
+        workflow: newWf,
+        canvas: { nodes, edges }
+      }));
+
+      Toast.success('工作流创建成功！');
+
+      // 跳转回列表页，新工作流已保存到列表，用户可点击进入编排
+      setTimeout(() => {
+        window.location.href = 'workflow.html?action=created';
+      }, 500);
+    }
+  </script>
+</body>
+</html>

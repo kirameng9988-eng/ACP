@@ -1,10 +1,11 @@
 {
   "overview": {
-    "totalKnowledgeBases": 5,
+    "totalKnowledgeBases": 10,
     "totalDocuments": 10661,
     "totalChunks": 89234,
     "embeddingCompletionRate": 96.8,
-    "totalKnowledgeCalls": 458920
+    "totalKnowledgeCalls": 458920,
+    "totalStorage": "9.1GB"
   },
   "knowledgeBases": [
     {
@@ -76,6 +77,76 @@
       "type": "规则配置",
       "embeddingModel": "text-embedding-3-large",
       "embeddingRate": 92.3
+    },
+    {
+      "id": "kb-006",
+      "name": "政策法规库",
+      "description": "国家及地方数据相关政策法规文件汇编",
+      "business": "政策研究部",
+      "docCount": 612,
+      "chunkCount": 9821,
+      "status": "active",
+      "lastSync": "2026-06-24 09:30",
+      "size": "1.4GB",
+      "type": "政策法规",
+      "embeddingModel": "text-embedding-3-large",
+      "embeddingRate": 97.1
+    },
+    {
+      "id": "kb-007",
+      "name": "数据质量规则库",
+      "description": "数据质量评估规则、阈值与校验逻辑",
+      "business": "数据治理部",
+      "docCount": 234,
+      "chunkCount": 3210,
+      "status": "active",
+      "lastSync": "2026-06-23 16:00",
+      "size": "210MB",
+      "type": "规则配置",
+      "embeddingModel": "text-embedding-3-large",
+      "embeddingRate": 96.4
+    },
+    {
+      "id": "kb-008",
+      "name": "行业标准库",
+      "description": "信息技术与数据交换相关行业标准归档",
+      "business": "标准化部",
+      "docCount": 387,
+      "chunkCount": 5430,
+      "status": "active",
+      "lastSync": "2026-06-22 11:00",
+      "size": "680MB",
+      "type": "标准规范",
+      "embeddingModel": "text-embedding-3-large",
+      "embeddingRate": 98.9
+    },
+    {
+      "id": "kb-009",
+      "name": "案例知识库",
+      "description": "数据治理与运营典型实践案例集",
+      "business": "运营支持部",
+      "docCount": 156,
+      "chunkCount": 2089,
+      "status": "active",
+      "lastSync": "2026-06-21 14:30",
+      "size": "320MB",
+      "type": "运营手册",
+      "embeddingModel": "text-embedding-3-large",
+      "embeddingRate": 94.2
+    },
+    {
+      "id": "kb-010",
+      "name": "数据分类分级库",
+      "description": "数据分类分级标准与敏感数据识别指南",
+      "business": "安全合规部",
+      "docCount": 98,
+      "chunkCount": 1342,
+      "status": "active",
+      "lastSync": "2026-06-20 09:00",
+      "size": "75MB",
+      "type": "规则配置",
+      "embeddingModel": "text-embedding-3-large",
+      "embeddingRate": 99.5
     }
   ],
   "documents": [
@@ -222,6 +293,78 @@
       "chunkCount": 98,
       "embeddingStatus": "failed",
       "updatedAt": "2026-06-24 09:00"
+    },
+    {
+      "id": "doc-013",
+      "kbId": "kb-006",
+      "name": "数据安全法实施细则2026.pdf",
+      "format": "PDF",
+      "size": "2.2MB",
+      "status": "active",
+      "parseStatus": "completed",
+      "chunkCount": 142,
+      "embeddingStatus": "completed",
+      "updatedAt": "2026-06-24 09:20"
+    },
+    {
+      "id": "doc-014",
+      "kbId": "kb-006",
+      "name": "个人信息保护法解读.docx",
+      "format": "DOCX",
+      "size": "780KB",
+      "status": "active",
+      "parseStatus": "completed",
+      "chunkCount": 76,
+      "embeddingStatus": "completed",
+      "updatedAt": "2026-06-23 15:00"
+    },
+    {
+      "id": "doc-015",
+      "kbId": "kb-007",
+      "name": "数据质量评估规范V1.2.pdf",
+      "format": "PDF",
+      "size": "1.6MB",
+      "status": "active",
+      "parseStatus": "completed",
+      "chunkCount": 104,
+      "embeddingStatus": "completed",
+      "updatedAt": "2026-06-23 16:10"
+    },
+    {
+      "id": "doc-016",
+      "kbId": "kb-008",
+      "name": "信息技术数据交换标准GB_T 21062.pdf",
+      "format": "PDF",
+      "size": "3.1MB",
+      "status": "active",
+      "parseStatus": "completed",
+      "chunkCount": 178,
+      "embeddingStatus": "completed",
+      "updatedAt": "2026-06-22 11:20"
+    },
+    {
+      "id": "doc-017",
+      "kbId": "kb-009",
+      "name": "数据治理典型案例集2026.docx",
+      "format": "DOCX",
+      "size": "2.4MB",
+      "status": "active",
+      "parseStatus": "completed",
+      "chunkCount": 132,
+      "embeddingStatus": "completed",
+      "updatedAt": "2026-06-21 14:40"
+    },
+    {
+      "id": "doc-018",
+      "kbId": "kb-010",
+      "name": "数据分类分级指南V2.0.pdf",
+      "format": "PDF",
+      "size": "1.3MB",
+      "status": "active",
+      "parseStatus": "processing",
+      "chunkCount": 0,
+      "embeddingStatus": "pending",
+      "updatedAt": "2026-06-20 09:15"
     }
   ],
   "documentDetail": {
@@ -238,8 +381,8 @@
     "kbName": "政企数据标准库",
     "kbId": "kb-001",
     "relatedCapabilities": [
-      { "id": "cap-001", "name": "智能编目", type": "Prompt" },
-      { "id": "cap-010", "name": "知识问答", type": "Knowledge" }
+      { "id": "cap-001", "name": "智能编目", "type": "Prompt" },
+      { "id": "cap-010", "name": "知识问答", "type": "Knowledge" }
     ],
     "引用次数": 128
   },
@@ -386,7 +529,7 @@
   "lifecycle": [
     { "stage": "上传", "icon": "fa-upload", "desc": "文档上传至知识库", "active": true, "completed": true },
     { "stage": "解析", "icon": "fa-file-alt", "desc": "文档内容结构化解析", "active": true, "completed": true },
-    { "stage": "Chunk", "icon": "fa-scissors", "desc": "文档切分为语义块", "active": true, "completed": true },
+    { "stage": "语义块", "icon": "fa-scissors", "desc": "文档切分为语义块", "active": true, "completed": true },
     { "stage": "Embedding", "icon": "fa-brain", "desc": "向量化存储", "active": true, "completed": true },
     { "stage": "检索", "icon": "fa-search", "desc": "语义检索匹配", "active": true, "completed": false },
     { "stage": "AI调用", "icon": "fa-robot", "desc": "作为上下文调用", "active": false, "completed": false }

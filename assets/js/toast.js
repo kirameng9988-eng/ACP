@@ -20,10 +20,13 @@ const Toast = {
   init() {
     if (this.container) return;
 
+    // Use parent document if running in iframe, otherwise use current document
+    const targetDoc = window.parent !== window ? window.parent.document : document;
+
     this.container = document.createElement('div');
     this.container.className = 'toast-container';
     this.container.id = 'toast-container';
-    document.body.appendChild(this.container);
+    targetDoc.body.appendChild(this.container);
   },
 
   /**

@@ -3,206 +3,114 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Open Gateway（开放服务中心） - AI能力开放平台</title>
+  <title>开放服务 - AI能力开放平台</title>
   <link rel="stylesheet" href="../../assets/css/main.css">
   <link rel="stylesheet" href="../../assets/css/open.css">
 </head>
 <body class="content-page">
-  <!-- Page Header -->
-  <div class="page-header">
-    <h1 class="page-title">Open Gateway（开放服务中心）</h1>
-    <p class="page-subtitle">统一能力开放中心 — MCP / API / SDK 多协议适配</p>
-  </div>
-
-  <!-- ① Gateway Slogan -->
-  <section class="gateway-slogan og-section-gap">
-    <div class="gateway-slogan-content">
-      <div class="gateway-slogan-icon">
-        <i class="fa-solid fa-globe"></i>
-      </div>
-      <div class="gateway-slogan-text">一次发布，多种开放方式，让 AI 能力快速接入业务系统。</div>
-      <div class="gateway-slogan-sub">统一文档 · 统一接入 · 统一测试 · 统一运营</div>
+  <div class="page-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-subtitle" id="pageSubtitle">一次发布，多种开放方式，让 AI 能力快速接入业务系统。</div>
     </div>
-  </section>
 
-  <!-- ② Gateway Overview KPIs -->
-  <section class="og-section-gap">
-    <div class="gateway-kpi-grid" id="gatewayKpiGrid">
-      <!-- Filled by JS -->
-    </div>
-  </section>
-
-  <!-- ③ Open Flow Diagram -->
-  <section class="og-section-gap">
-    <div class="open-flow-container">
-      <div class="section-header" style="margin-bottom: var(--space-4);">
-        <div class="section-title"><i class="fa-solid fa-route" style="color: var(--color-primary); margin-right: var(--space-2);"></i>接入流程</div>
-        <div class="section-desc">AI能力从发布到业务系统接入的完整路径</div>
+    <!-- Gateway Overview KPIs -->
+    <section class="gateway-kpi-section">
+      <div class="gateway-kpi-grid" id="gatewayKpiGrid">
+        <!-- Filled by JS -->
       </div>
-      <div id="openFlowContainer">
+    </section>
+
+    <!-- Open Tabs -->
+    <div class="gateway-tabs">
+      <button class="gateway-tab active" data-tab="mcp">
+        <i class="fa-solid fa-server"></i> MCP 服务
+        <span class="gateway-tab-badge" id="mcpBadge"></span>
+      </button>
+      <div class="gateway-tab-divider"></div>
+      <button class="gateway-tab" data-tab="api">
+        <i class="fa-solid fa-code"></i> Open API
+        <span class="gateway-tab-badge" id="apiBadge"></span>
+      </button>
+      <div class="gateway-tab-divider"></div>
+      <button class="gateway-tab" data-tab="sdk">
+        <i class="fa-solid fa-box"></i> SDK
+        <span class="gateway-tab-badge" id="sdkBadge"></span>
+      </button>
+
+      <!-- 接入流程 (hover popover) -->
+      <div class="flow-trigger-wrap" id="flowTriggerWrap">
+        <button class="btn btn-secondary btn-sm flow-trigger" type="button">
+          <i class="fa-solid fa-route"></i> 接入流程
+        </button>
+        <div class="flow-popover" id="flowPopover">
+          <div class="flow-popover-head">
+            <div class="flow-popover-title"><i class="fa-solid fa-route"></i> 接入流程</div>
+            <div class="flow-popover-desc">AI 能力从发布到业务系统接入的完整路径</div>
+          </div>
+          <div class="flow-popover-body" id="flowPopoverBody">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MCP Tab Panel -->
+    <div class="tab-panel active" id="panel-mcp">
+      <div class="mcp-table-container">
+        <table class="mcp-table">
+          <thead>
+            <tr>
+              <th>MCP 服务</th>
+              <th>能力组件</th>
+              <th>Endpoint</th>
+              <th>状态</th>
+              <th>调用次数</th>
+              <th>健康度</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="mcpTableBody">
+            <!-- Filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- API Tab Panel -->
+    <div class="tab-panel" id="panel-api">
+      <div class="api-table-container">
+        <table class="api-table">
+          <thead>
+            <tr>
+              <th>接口名称</th>
+              <th>URL</th>
+              <th>Method</th>
+              <th>认证方式</th>
+              <th>版本</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="apiTableBody">
+            <!-- Filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SDK Tab Panel -->
+    <div class="tab-panel" id="panel-sdk">
+      <div class="sdk-grid" id="sdkGrid">
         <!-- Filled by JS -->
       </div>
     </div>
-  </section>
-
-  <!-- ④ API Playground -->
-  <section class="og-section-gap" id="playgroundSection">
-    <div class="playground-container">
-      <div class="playground-header">
-        <div class="playground-title">
-          <i class="fa-solid fa-terminal"></i>
-          API Playground（统一调试中心）
-        </div>
-        <div class="playground-actions">
-          <button class="btn btn-primary btn-sm" id="playgroundRun">
-            <i class="fa-solid fa-play"></i> 运行
-          </button>
-        </div>
-      </div>
-      <div class="playground-body">
-        <div class="playground-input-panel">
-          <div class="playground-panel-title">请求配置</div>
-          <div class="playground-form-group">
-            <label class="playground-form-label">调试类型</label>
-            <select class="playground-form-select" id="playgroundType">
-              <option value="mcp">MCP 服务</option>
-              <option value="api">Open API</option>
-              <option value="sdk">SDK 调用</option>
-            </select>
-          </div>
-          <div class="playground-form-group">
-            <label class="playground-form-label">选择服务 / 接口</label>
-            <select class="playground-form-select" id="playgroundServer">
-              <!-- Filled by JS -->
-            </select>
-          </div>
-          <div class="playground-form-group">
-            <label class="playground-form-label">输入参数（JSON）</label>
-            <textarea class="playground-form-textarea" id="playgroundParams" placeholder='{"text": "数据集描述内容"}'>{"text": "数据集描述内容"}</textarea>
-          </div>
-        </div>
-        <div class="playground-output-panel">
-          <div class="playground-panel-title">响应结果</div>
-          <div class="playground-output" id="playgroundOutput">
-            <!-- Filled by JS -->
-          </div>
-          <div class="playground-metrics">
-            <div class="playground-metric">
-              <span class="playground-metric-label">耗时</span>
-              <span class="playground-metric-value latency" id="playgroundLatency">45ms</span>
-            </div>
-            <div class="playground-metric">
-              <span class="playground-metric-label">Token</span>
-              <span class="playground-metric-value" id="playgroundTokens">600</span>
-            </div>
-            <div class="playground-metric">
-              <span class="playground-metric-label">状态</span>
-              <span class="playground-metric-value success">Success</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ⑤ Open Tabs -->
-  <div class="gateway-tabs">
-    <button class="gateway-tab active" data-tab="mcp">
-      <i class="fa-solid fa-server"></i> MCP
-      <span class="gateway-tab-badge" id="mcpBadge">6</span>
-    </button>
-    <div class="gateway-tab-divider"></div>
-    <button class="gateway-tab" data-tab="api">
-      <i class="fa-solid fa-code"></i> Open API
-      <span class="gateway-tab-badge" id="apiBadge">8</span>
-    </button>
-    <div class="gateway-tab-divider"></div>
-    <button class="gateway-tab" data-tab="sdk">
-      <i class="fa-solid fa-box"></i> SDK
-      <span class="gateway-tab-badge" id="sdkBadge">5</span>
-    </button>
-    <div class="gateway-tab-divider"></div>
-    <button class="gateway-tab reserved" data-tab="a2a">
-      <i class="fa-solid fa-comments"></i> A2A
-      <span class="gateway-tab-badge">预留</span>
-    </button>
   </div>
 
-  <!-- MCP Tab Panel -->
-  <div class="tab-panel active" id="panel-mcp">
-    <div class="tab-header">
-      <div class="tab-header-left">
-        <div class="tab-title">
-          <i class="fa-solid fa-server tab-title-icon"></i>MCP 服务
-        </div>
-        <div class="tab-subtitle">基于 MCP 协议的能力开放服务</div>
-      </div>
-    </div>
-    <div class="mcp-table-container">
-      <table class="mcp-table">
-        <thead>
-          <tr>
-            <th>MCP 服务</th>
-            <th>能力组件</th>
-            <th>Endpoint</th>
-            <th>状态</th>
-            <th>调用次数</th>
-            <th>健康度</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="mcpTableBody">
-          <!-- Filled by JS -->
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- API Tab Panel -->
-  <div class="tab-panel" id="panel-api">
-    <div class="tab-header">
-      <div class="tab-header-left">
-        <div class="tab-title">
-          <i class="fa-solid fa-code tab-title-icon"></i>Open API
-        </div>
-        <div class="tab-subtitle">RESTful API 接口统一开放</div>
-      </div>
-    </div>
-    <div class="api-table-container">
-      <table class="api-table">
-        <thead>
-          <tr>
-            <th>接口名称</th>
-            <th>URL</th>
-            <th>Method</th>
-            <th>认证方式</th>
-            <th>版本</th>
-            <th>状态</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="apiTableBody">
-          <!-- Filled by JS -->
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- SDK Tab Panel -->
-  <div class="tab-panel" id="panel-sdk">
-    <div class="tab-header">
-      <div class="tab-header-left">
-        <div class="tab-title">
-          <i class="fa-solid fa-box tab-title-icon"></i>SDK 管理
-        </div>
-        <div class="tab-subtitle">多语言 SDK 一站式下载</div>
-      </div>
-    </div>
-    <div class="sdk-grid" id="sdkGrid">
-      <!-- Filled by JS -->
-    </div>
-  </div>
-
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/utils.js"></script>
+  <script src="../../assets/js/modal.js"></script>
+  <script src="../../assets/js/toast.js"></script>
   <script src="../../assets/js/open.js"></script>
   <script>
     if (window.parent !== window) {

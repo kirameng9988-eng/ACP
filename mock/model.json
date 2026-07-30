@@ -1,8 +1,8 @@
 {
   "overview": {
-    "totalModels": 28,
-    "onlineModels": 24,
-    "providerCount": 14,
+    "totalModels": 23,
+    "onlineModels": 19,
+    "providerCount": 8,
     "totalCalls": 1284560,
     "todayTokenConsumption": 45678920,
     "avgResponseTime": 187
@@ -49,38 +49,6 @@
       "description": "百度文心大模型"
     },
     {
-      "id": "provider-tencent",
-      "name": "腾讯混元",
-      "logo": "🐧",
-      "status": "active",
-      "modelsCount": 2,
-      "description": "腾讯混元大模型"
-    },
-    {
-      "id": "provider-azure",
-      "name": "Azure OpenAI",
-      "logo": "☁️",
-      "status": "active",
-      "modelsCount": 3,
-      "description": "微软Azure OpenAI服务"
-    },
-    {
-      "id": "provider-google",
-      "name": "Google Gemini",
-      "logo": "✨",
-      "status": "inactive",
-      "modelsCount": 0,
-      "description": "Google Gemini多模态模型"
-    },
-    {
-      "id": "provider-anthropic",
-      "name": "Anthropic Claude",
-      "logo": "🎭",
-      "status": "active",
-      "modelsCount": 3,
-      "description": "Anthropic Claude系列"
-    },
-    {
       "id": "provider-moonshot",
       "name": "Moonshot",
       "logo": "🌙",
@@ -95,22 +63,6 @@
       "status": "active",
       "modelsCount": 2,
       "description": "MiniMax海螺大模型"
-    },
-    {
-      "id": "provider-siliconflow",
-      "name": "SiliconFlow",
-      "logo": "⚡",
-      "status": "active",
-      "modelsCount": 4,
-      "description": "SiliconFlow模型聚合"
-    },
-    {
-      "id": "provider-volcano",
-      "name": "火山引擎",
-      "logo": "🌋",
-      "status": "inactive",
-      "modelsCount": 0,
-      "description": "字节跳动火山引擎"
     },
     {
       "id": "provider-custom",
@@ -162,48 +114,6 @@
       "pricing": {
         "input": 0.15,
         "output": 0.6
-      }
-    },
-    {
-      "id": "model-003",
-      "name": "Claude-3.5-Sonnet",
-      "provider": "Anthropic",
-      "providerId": "provider-anthropic",
-      "type": "大语言模型",
-      "contextWindow": "200K",
-      "maxTokens": 8192,
-      "status": "active",
-      "isDefault": true,
-      "updatedAt": "2026-06-15",
-      "calls": 354200,
-      "avgLatency": 220,
-      "cost": 0.012,
-      "description": "Anthropic 高性能大模型，擅长复杂推理和长文本处理",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
-      "pricing": {
-        "input": 3,
-        "output": 15
-      }
-    },
-    {
-      "id": "model-004",
-      "name": "Claude-3-Opus",
-      "provider": "Anthropic",
-      "providerId": "provider-anthropic",
-      "type": "大语言模型",
-      "contextWindow": "200K",
-      "maxTokens": 4096,
-      "status": "active",
-      "isDefault": false,
-      "updatedAt": "2026-06-10",
-      "calls": 156700,
-      "avgLatency": 350,
-      "cost": 0.02,
-      "description": "Anthropic 最强推理模型",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
-      "pricing": {
-        "input": 15,
-        "output": 75
       }
     },
     {
@@ -333,27 +243,6 @@
       }
     },
     {
-      "id": "model-011",
-      "name": "Hunyuan-Pro",
-      "provider": "腾讯混元",
-      "providerId": "provider-tencent",
-      "type": "大语言模型",
-      "contextWindow": "100K",
-      "maxTokens": 4096,
-      "status": "active",
-      "isDefault": true,
-      "updatedAt": "2026-06-19",
-      "calls": 134200,
-      "avgLatency": 200,
-      "cost": 0.009,
-      "description": "腾讯混元大模型，生态集成好",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
-      "pricing": {
-        "input": 0.015,
-        "output": 0.05
-      }
-    },
-    {
       "id": "model-012",
       "name": "k1.5",
       "provider": "Moonshot",
@@ -396,48 +285,6 @@
       }
     },
     {
-      "id": "model-014",
-      "name": "gpt-35-turbo",
-      "provider": "Azure OpenAI",
-      "providerId": "provider-azure",
-      "type": "大语言模型",
-      "contextWindow": "128K",
-      "maxTokens": 4096,
-      "status": "active",
-      "isDefault": true,
-      "updatedAt": "2026-06-15",
-      "calls": 267800,
-      "avgLatency": 160,
-      "cost": 0.01,
-      "description": "Azure OpenAI GPT-3.5 Turbo",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
-      "pricing": {
-        "input": 0.5,
-        "output": 1.5
-      }
-    },
-    {
-      "id": "model-015",
-      "name": "Pro/Turbo",
-      "provider": "SiliconFlow",
-      "providerId": "provider-siliconflow",
-      "type": "大语言模型",
-      "contextWindow": "128K",
-      "maxTokens": 4096,
-      "status": "active",
-      "isDefault": true,
-      "updatedAt": "2026-06-21",
-      "calls": 143500,
-      "avgLatency": 145,
-      "cost": 0.006,
-      "description": "SiliconFlow 模型聚合服务",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
-      "pricing": {
-        "input": 0.002,
-        "output": 0.008
-      }
-    },
-    {
       "id": "model-016",
       "name": "custom-llm-v1",
       "provider": "自定义供应商",
@@ -466,7 +313,7 @@
       "min": 0,
       "max": 2,
       "step": 0.1,
-      "description": "控制输出的随机性。较低的值使输出更确定性，较高的值使输出更有创意。"
+      "description": "控制输出随机性。值越低输出越确定、保守；值越高越发散、有创意，但可能偏离主题。"
     },
     "top_p": {
       "label": "Top P",
@@ -474,7 +321,7 @@
       "min": 0,
       "max": 1,
       "step": 0.05,
-      "description": "核采样参数。控制模型考虑的token概率质量。"
+      "description": "核采样。值越小只从高概率token中采样，输出更聚焦保守；值越大候选范围越广，输出更多样。"
     },
     "top_k": {
       "label": "Top K",
@@ -482,7 +329,7 @@
       "min": 1,
       "max": 100,
       "step": 1,
-      "description": "限制每一步考虑的top token数量。"
+      "description": "每步仅从概率最高的K个token中采样。K越小输出越确定；K越大多样性越高。"
     },
     "presence_penalty": {
       "label": "Presence Penalty",
@@ -490,7 +337,7 @@
       "min": -2,
       "max": 2,
       "step": 0.1,
-      "description": "增加模型讨论新话题的可能性。"
+      "description": "话题新鲜度惩罚。值越大模型越倾向引入新话题、减少重复主题；负值则相反。"
     },
     "frequency_penalty": {
       "label": "Frequency Penalty",
@@ -498,7 +345,7 @@
       "min": -2,
       "max": 2,
       "step": 0.1,
-      "description": "减少模型重复相同token的可能性。"
+      "description": "词频惩罚。值越大越减少重复用词；负值则增加重复。"
     },
     "max_tokens": {
       "label": "Max Tokens",
@@ -506,7 +353,7 @@
       "min": 1,
       "max": 32000,
       "step": 1,
-      "description": "生成的最大token数量。"
+      "description": "生成最大token数。值越大回答越长但耗时和成本越高；值过小可能截断回答。"
     },
     "seed": {
       "label": "Seed",
@@ -514,17 +361,17 @@
       "min": 0,
       "max": 4294967295,
       "step": 1,
-      "description": "随机种子，用于 Reproducible 输出。（留空则随机）"
+      "description": "随机种子，用于可复现输出。（留空则随机）"
     },
     "json_mode": {
       "label": "JSON Mode",
       "value": false,
-      "description": "强制模型输出有效的JSON格式。"
+      "description": "开启后强制模型输出合法JSON，适合结构化数据提取，可能略降创造性。"
     },
     "streaming": {
       "label": "Streaming",
       "value": true,
-      "description": "启用流式输出，边生成边返回。"
+      "description": "开启后边生成边返回，首字延迟低、体验更流畅；关闭则等全部生成后一次性返回。"
     }
   },
   "playground": {
@@ -558,10 +405,9 @@
       {"date": "2026-06-28", "calls": 12845, "tokens": 45678920, "cost": 128.56}
     ],
     "topModels": [
-      {"modelId": "model-001", "modelName": "GPT-4o", "calls": 482300, "percentage": 37.5},
-      {"modelId": "model-003", "modelName": "Claude-3.5-Sonnet", "calls": 354200, "percentage": 27.6},
-      {"modelId": "model-009", "modelName": "DeepSeek-V2.5", "calls": 245600, "percentage": 19.1},
-      {"modelId": "model-005", "modelName": "Qwen-Max", "calls": 281000, "percentage": 15.8}
+      {"modelId": "model-001", "modelName": "GPT-4o", "calls": 482300, "percentage": 47.8},
+      {"modelId": "model-005", "modelName": "Qwen-Max", "calls": 281000, "percentage": 27.9},
+      {"modelId": "model-009", "modelName": "DeepSeek-V2.5", "calls": 245600, "percentage": 24.3}
     ],
     "tokenTrend": [
       {"date": "2026-06-22", "input": 28000000, "output": 10234500},
@@ -585,8 +431,8 @@
       ]
     },
     {
-      "modelId": "model-003",
-      "modelName": "Claude-3.5-Sonnet",
+      "modelId": "model-009",
+      "modelName": "DeepSeek-V2.5",
       "relations": [
         {"type": "capability", "id": "cap-002", "name": "代码生成", "count": 8},
         {"type": "workflow", "id": "wf-002", "name": "代码评审流", "count": 2},

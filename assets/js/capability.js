@@ -55,10 +55,8 @@ async function loadCapabilityPage() {
  * Render page header with actions
  */
 function renderPageHeader(data) {
-  // Header is already in HTML, just add action handlers
+  // 「新建AI能力」按钮已移至列表上方工具栏
   document.getElementById('btn-create-capability')?.addEventListener('click', () => openCreateModal());
-  document.getElementById('btn-import-capability')?.addEventListener('click', () => showToast('导入功能开发中', 'info'));
-  document.getElementById('btn-batch-manage')?.addEventListener('click', () => showToast('批量管理功能开发中', 'info'));
 }
 
 /**
@@ -74,9 +72,6 @@ function renderOverview(overview) {
       <div class="overview-content">
         <div class="overview-label">AI能力总数</div>
         <div class="overview-value">${formatNumber(overview.totalCapabilities)}</div>
-        <div class="overview-trend up">
-          <i class="fa-solid fa-arrow-up"></i> 12% 较上月
-        </div>
       </div>
     </div>
     <div class="overview-card published">
@@ -84,9 +79,6 @@ function renderOverview(overview) {
       <div class="overview-content">
         <div class="overview-label">已发布能力</div>
         <div class="overview-value">${formatNumber(overview.publishedCapabilities)}</div>
-        <div class="overview-trend up">
-          <i class="fa-solid fa-arrow-up"></i> 8% 较上月
-        </div>
       </div>
     </div>
     <div class="overview-card draft">
@@ -94,9 +86,6 @@ function renderOverview(overview) {
       <div class="overview-content">
         <div class="overview-label">草稿能力</div>
         <div class="overview-value">${formatNumber(overview.draftCapabilities)}</div>
-        <div class="overview-trend neutral">
-          <i class="fa-solid fa-minus"></i> 无变化
-        </div>
       </div>
     </div>
     <div class="overview-card deprecated">
@@ -104,9 +93,6 @@ function renderOverview(overview) {
       <div class="overview-content">
         <div class="overview-label">停用能力</div>
         <div class="overview-value">${formatNumber(overview.deprecatedCapabilities)}</div>
-        <div class="overview-trend down">
-          <i class="fa-solid fa-arrow-down"></i> 2 个已优化
-        </div>
       </div>
     </div>
   `;
@@ -411,16 +397,99 @@ function filterByType(type) {
 function viewCapability(id) {
   const data = window.capabilityData;
   const cap = data.tableData.find(c => c.id === id);
-  const detail = data.detail;
-  const versions = data.version;
-  const recentInvokes = data.recentInvoke;
-
   if (!cap) return;
+
+  const cardInfo = (data.cardData || []).find(c => c.id === id) || {};
+  const detail = data.detail || {};
+  const recentInvokes = data.recentInvoke || [];
+
+  const description = cap.description || cardInfo.description || '—';
+  const model = cap.model || detail.model || '—';
+  const versions = cap.versions || [{ version: cap.version, time: cap.publishTime || cap.updatedAt, changes: '当前版本', status: 'current' }];
 
   const drawer = document.getElementById('drawer');
   const overlay = document.getElementById('drawer-overlay');
 
   document.getElementById('drawer-title').textContent = cap.name;
+
+  // 按类型生成"来源/实现"区块
+  let sourceSection = '';
+  if (cap.type === 'Workflow' && cap.sourceName) {
+    sourceSection = `
+      <div class="drawer-section">
+        <div class="drawer-section-title"><i class="fa-solid fa-diagram-project"></i> 编排来源</div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">来源工作流</span>
+              <span class="detail-value">${cap.sourceName}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">工作流版本</span>
+              <span class="detail-value">v${cap.version}</span>
+            </div>
+            <div class="detail-item full-width">
+              <span class="detail-label">操作</span>
+              <span class="detail-value">
+                <button class="btn btn-ghost btn-sm" onclick="openWorkflow('${cap.sourceId || ''}')">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> 查看工作流编排
+                </button>
+              </span>
+            </div>
+          </div>
+      </div>`;
+  } else if (cap.type === 'Prompt') {
+    sourceSection = `
+      <div class="drawer-section">
+        <div class="drawer-section-title"><i class="fa-solid fa-terminal"></i> Prompt配置</div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">默认模型</span>
+              <span class="detail-value">${model}</span>
+            </div>
+            <div class="detail-item full-width">
+              <span class="detail-label">Prompt模板</span>
+              <span class="detail-value">${cap.promptTemplate || detail.promptTemplate || '—'}</span>
+            </div>
+          </div>
+      </div>`;
+  } else if (cap.type === 'Knowledge') {
+    sourceSection = `
+      <div class="drawer-section">
+        <div class="drawer-section-title"><i class="fa-solid fa-book"></i> 知识库配置</div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">绑定知识库</span>
+              <span class="detail-value">${cap.sourceName || detail.knowledgeBase || '未绑定'}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">默认模型</span>
+              <span class="detail-value">${model}</span>
+            </div>
+          </div>
+      </div>`;
+  } else if (cap.type === 'MCP') {
+    sourceSection = `
+      <div class="drawer-section">
+        <div class="drawer-section-title"><i class="fa-solid fa-plug"></i> MCP配置</div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">MCP服务</span>
+              <span class="detail-value">${cap.sourceName || '—'}</span>
+            </div>
+          </div>
+      </div>`;
+  } else if (cap.type === 'Model') {
+    sourceSection = `
+      <div class="drawer-section">
+        <div class="drawer-section-title"><i class="fa-solid fa-microchip"></i> 模型配置</div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">基础模型</span>
+              <span class="detail-value">${model}</span>
+            </div>
+          </div>
+      </div>`;
+  }
 
   document.getElementById('drawer-body').innerHTML = `
     <!-- Basic Info Section -->
@@ -455,46 +524,27 @@ function viewCapability(id) {
         </div>
         <div class="detail-item">
           <span class="detail-label">调用次数</span>
-          <span class="detail-value">${cap.calls > 0 ? formatNumber(cap.calls) : '0'}</span>
+          <span class="detail-value">${formatNumber(cap.calls)}</span>
         </div>
         <div class="detail-item">
           <span class="detail-label">平均延迟</span>
-          <span class="detail-value">${cap.calls > 0 ? cap.calls + 'ms' : '-'}</span>
+          <span class="detail-value">${formatLatency(cap.avgLatency)}</span>
         </div>
         <div class="detail-item full-width">
           <span class="detail-label">能力描述</span>
-          <span class="detail-value">${detail.description}</span>
+          <span class="detail-value">${description}</span>
         </div>
       </div>
     </div>
 
-    <!-- Prompt Config Section -->
-    <div class="drawer-section">
-      <div class="drawer-section-title">
-        <i class="fa-solid fa-terminal"></i> Prompt配置
-      </div>
-      <div class="detail-grid">
-        <div class="detail-item">
-          <span class="detail-label">默认模型</span>
-          <span class="detail-value">${detail.model}</span>
-        </div>
-        <div class="detail-item">
-          <span class="detail-label">Prompt模板</span>
-          <span class="detail-value">${detail.promptTemplate}</span>
-        </div>
-      </div>
-    </div>
+    ${sourceSection}
 
     <!-- Bindings Section -->
     <div class="drawer-section">
       <div class="drawer-section-title">
-        <i class="fa-solid fa-link"></i> 绑定配置
+        <i class="fa-solid fa-link"></i> 开放配置
       </div>
       <div class="detail-grid">
-        <div class="detail-item">
-          <span class="detail-label">绑定知识库</span>
-          <span class="detail-value">${detail.knowledgeBase || '未绑定'}</span>
-        </div>
         <div class="detail-item">
           <span class="detail-label">MCP服务</span>
           <span class="detail-value">${detail.mcpEnabled ? '已启用' : '未启用'}</span>
@@ -557,7 +607,28 @@ function viewCapability(id) {
 
   // Setup drawer close handlers
   document.getElementById('drawer-close')?.addEventListener('click', closeDrawer);
-  overlay?.addEventListener('click', closeDrawer);
+  overlay?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeDrawer();
+  });
+}
+
+/**
+ * Format latency (ms / s)
+ */
+function formatLatency(ms) {
+  if (!ms && ms !== 0) return '—';
+  if (ms >= 1000) return (ms / 1000).toFixed(1) + 's';
+  return ms + 'ms';
+}
+
+/**
+ * Open the source workflow in the orchestration studio
+ */
+function openWorkflow(workflowId) {
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'navigate', url: 'pages/ai-build/workflow.html', workflowId }, '*');
+  }
+  showToast('正在跳转至能力编排…', 'info');
 }
 
 /**
@@ -589,13 +660,81 @@ function togglePublish(id) {
   if (!cap) return;
 
   if (cap.status === 'published') {
+    // 已发布 → 停用
+    cap.status = 'draft';
     showToast(`已停用能力: ${cap.name}`, 'info');
+    renderCapabilityList();
   } else {
-    showToast(`已发布能力: ${cap.name}`, 'success');
+    // 未发布 → 走发布流程（需填写版本号 + 版本描述）
+    openPublishModal(id);
   }
+}
 
-  // Toggle local state (mock only)
-  cap.status = cap.status === 'published' ? 'draft' : 'published';
+/**
+ * Open publish modal
+ */
+let _publishingCapId = null;
+function openPublishModal(id) {
+  const cap = window.capabilityData?.tableData?.find(c => c.id === id);
+  if (!cap) return;
+  _publishingCapId = id;
+
+  document.getElementById('publish-cap-name').textContent = `${cap.name}（${cap.code}）`;
+  // 默认版本号：在当前版本基础上递增 patch
+  const cur = (cap.version || '1.0.0').split('.').map(n => parseInt(n, 10) || 0);
+  cur[2] = (cur[2] || 0) + 1;
+  document.getElementById('publish-version').value = cur.join('.');
+  document.getElementById('publish-desc').value = '';
+
+  document.getElementById('publish-modal-overlay')?.classList.add('show');
+  document.getElementById('publish-modal')?.classList.add('show');
+
+  if (!window._publishModalBound) {
+    document.getElementById('publish-modal-close')?.addEventListener('click', closePublishModal);
+    document.getElementById('publish-cancel')?.addEventListener('click', closePublishModal);
+    document.getElementById('publish-confirm')?.addEventListener('click', confirmPublish);
+    document.getElementById('publish-modal-overlay')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closePublishModal();
+    });
+    window._publishModalBound = true;
+  }
+}
+
+/**
+ * Close publish modal
+ */
+function closePublishModal() {
+  document.getElementById('publish-modal')?.classList.remove('show');
+  document.getElementById('publish-modal-overlay')?.classList.remove('show');
+  _publishingCapId = null;
+}
+
+/**
+ * Confirm publish
+ */
+function confirmPublish() {
+  const version = document.getElementById('publish-version')?.value.trim();
+  const desc = document.getElementById('publish-desc')?.value.trim();
+
+  if (!version) { showToast('请填写版本号', 'error'); return; }
+  if (!desc) { showToast('请填写版本描述', 'error'); return; }
+
+  const cap = window.capabilityData?.tableData?.find(c => c.id === _publishingCapId);
+  if (!cap) { closePublishModal(); return; }
+
+  // 旧版本标记为 previous
+  (cap.versions || []).forEach(v => { if (v.status === 'current') v.status = 'previous'; });
+  if (!cap.versions) cap.versions = [];
+  cap.versions.unshift({ version, time: formatNow(), changes: desc, status: 'current' });
+
+  cap.version = version;
+  cap.status = 'published';
+  cap.publishTime = formatNow();
+  cap.updatedAt = formatNow();
+
+  showToast(`能力「${cap.name}」v${version} 已发布`, 'success');
+  closePublishModal();
+  closeDrawer();
   renderCapabilityList();
 }
 
@@ -665,20 +804,57 @@ function openCreateModal() {
   const categorySelect = document.getElementById('cap-category');
   const ownerSelect = document.getElementById('cap-owner');
   const modelSelect = document.getElementById('cap-model');
+  const workflowSelect = document.getElementById('cap-workflow');
+  const knowledgeSelect = document.getElementById('cap-knowledge');
 
-  if (typeSelect) typeSelect.innerHTML = window.capabilityData?.capabilityTypes?.map(t => `<option value="${t}">${t}</option>`).join('') || '';
-  if (categorySelect) categorySelect.innerHTML = ['数据治理', '数据检索', '运营支持', '开发支持', '数据安全'].map(c => `<option value="${c}">${c}</option>`).join('');
-  if (ownerSelect) ownerSelect.innerHTML = window.capabilityData?.owners?.map(o => `<option value="${o}">${o}</option>`).join('') || '';
-  if (modelSelect) modelSelect.innerHTML = ['GPT-4o', 'Claude-3.5-Sonnet', 'Qwen-Max', 'ERNIE-4', 'DeepSeek-V2'].map(m => `<option value="${m}">${m}</option>`).join('');
+  if (typeSelect) typeSelect.innerHTML = '<option value="">请选择</option>' + (window.capabilityData?.capabilityTypes?.map(t => `<option value="${t}">${t}</option>`).join('') || '');
+  if (categorySelect) categorySelect.innerHTML = '<option value="">请选择</option>' + (window.capabilityData?.categories?.map(c => `<option value="${c}">${c}</option>`).join('') || '');
+  if (ownerSelect) ownerSelect.innerHTML = '<option value="">请选择</option>' + (window.capabilityData?.owners?.map(o => `<option value="${o}">${o}</option>`).join('') || '');
+  if (modelSelect) modelSelect.innerHTML = '<option value="">请选择</option>' + ['GPT-4o', 'Claude-3.5-Sonnet', 'Qwen-Max', 'ERNIE-4', 'DeepSeek-V2'].map(m => `<option value="${m}">${m}</option>`).join('');
+  if (workflowSelect) workflowSelect.innerHTML = '<option value="">请选择已编排的工作流</option>' + (window.capabilityData?.availableWorkflows?.map(w => `<option value="${w.id}" data-name="${w.name}" data-version="${w.version}">${w.name} (v${w.version})</option>`).join('') || '');
+  if (knowledgeSelect) knowledgeSelect.innerHTML = '<option value="">请选择知识库</option>' + ['政企数据标准库', '行业法规库', '数据安全知识库'].map(k => `<option value="${k}">${k}</option>`).join('');
+
+  // Reset form & visibility
+  document.getElementById('create-form')?.reset();
+  document.getElementById('cap-version').value = '1.0.0';
+  handleTypeChange();
+  handlePublishChange();
 
   overlay?.classList.add('show');
   modal?.classList.add('show');
 
-  // Setup close handlers
-  document.getElementById('modal-close')?.addEventListener('click', closeCreateModal);
-  document.getElementById('modal-cancel')?.addEventListener('click', closeCreateModal);
-  overlay?.addEventListener('click', closeCreateModal);
-  document.getElementById('modal-confirm')?.addEventListener('click', submitCreateForm);
+  // Bind close handlers only once
+  if (!window._capModalBound) {
+    document.getElementById('modal-close')?.addEventListener('click', closeCreateModal);
+    document.getElementById('modal-cancel')?.addEventListener('click', closeCreateModal);
+    document.getElementById('modal-confirm')?.addEventListener('click', submitCreateForm);
+    // 仅点击遮罩本身关闭，避免内部事件冒泡误关
+    document.getElementById('modal-overlay')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeCreateModal();
+    });
+    window._capModalBound = true;
+  }
+}
+
+/**
+ * Adapt binding fields by capability type
+ */
+function handleTypeChange() {
+  const type = document.getElementById('cap-type')?.value || '';
+  const fields = ['workflow', 'prompt', 'knowledge', 'model', 'mcp', 'agent'];
+  fields.forEach(f => {
+    const el = document.getElementById(`binding-${f}`);
+    if (el) el.classList.toggle('hidden', f !== type.toLowerCase());
+  });
+}
+
+/**
+ * Show/hide version fields by publish checkbox
+ */
+function handlePublishChange() {
+  const checked = document.getElementById('cap-immediate-publish')?.checked;
+  const group = document.getElementById('publish-version-group');
+  if (group) group.classList.toggle('hidden', !checked);
 }
 
 /**
@@ -690,28 +866,118 @@ function closeCreateModal() {
 
   modal?.classList.remove('show');
   overlay?.classList.remove('show');
-
-  // Reset form
-  document.getElementById('create-form')?.reset();
 }
 
 /**
  * Submit create form
  */
 function submitCreateForm() {
-  const name = document.getElementById('cap-name')?.value;
-  const code = document.getElementById('cap-code')?.value;
+  const name = document.getElementById('cap-name')?.value.trim();
+  const code = document.getElementById('cap-code')?.value.trim();
   const type = document.getElementById('cap-type')?.value;
+  const category = document.getElementById('cap-category')?.value;
+  const owner = document.getElementById('cap-owner')?.value;
+  const model = document.getElementById('cap-model')?.value;
+  const description = document.getElementById('cap-description')?.value.trim();
+  const immediatePublish = document.getElementById('cap-immediate-publish')?.checked;
 
-  if (!name || !code) {
-    showToast('请填写必填字段', 'error');
+  if (!name || !code || !type) {
+    showToast('请填写必填字段（名称、编码、类型）', 'error');
     return;
   }
 
-  showToast(`能力"${name}"创建成功`, 'success');
-  closeCreateModal();
+  // 校验类型相关绑定
+  if (type === 'Workflow') {
+    const wf = document.getElementById('cap-workflow')?.value;
+    if (!wf) { showToast('请选择要绑定的工作流', 'error'); return; }
+  } else if (type === 'Prompt') {
+    const prompt = document.getElementById('cap-prompt')?.value.trim();
+    if (!prompt) { showToast('请填写Prompt模板', 'error'); return; }
+  } else if (type === 'Knowledge') {
+    const kb = document.getElementById('cap-knowledge')?.value;
+    if (!kb) { showToast('请选择知识库', 'error'); return; }
+  } else if (type === 'MCP') {
+    const mcp = document.getElementById('cap-mcp-name')?.value.trim();
+    if (!mcp) { showToast('请填写MCP服务标识', 'error'); return; }
+  }
 
-  // In real app, would add to data and re-render
+  // 发布需校验版本信息
+  let version = '1.0.0';
+  let versionDesc = '';
+  if (immediatePublish) {
+    version = document.getElementById('cap-version')?.value.trim() || '1.0.0';
+    versionDesc = document.getElementById('cap-version-desc')?.value.trim();
+    if (!versionDesc) {
+      showToast('发布时请填写版本描述', 'error');
+      return;
+    }
+  }
+
+  // 组装新能力对象
+  const newCap = {
+    id: 'cap-' + Date.now(),
+    name,
+    code,
+    type,
+    category: category || '未分类',
+    version,
+    owner: owner || '—',
+    publishTime: immediatePublish ? formatNow() : '-',
+    calls: 0,
+    status: immediatePublish ? 'published' : 'draft',
+    updatedAt: formatNow(),
+    description: description || '',
+    model: model || '',
+    versions: immediatePublish
+      ? [{ version, time: formatNow(), changes: versionDesc, status: 'current' }]
+      : [{ version, time: formatNow(), changes: '草稿创建', status: 'current' }]
+  };
+
+  // 类型相关来源信息
+  if (type === 'Workflow') {
+    const wfSel = document.getElementById('cap-workflow');
+    const opt = wfSel?.options[wfSel.selectedIndex];
+    newCap.sourceType = 'workflow';
+    newCap.sourceId = wfSel.value;
+    newCap.sourceName = opt?.dataset.name || '';
+  } else if (type === 'Prompt') {
+    newCap.promptTemplate = document.getElementById('cap-prompt')?.value.trim();
+  } else if (type === 'Knowledge') {
+    newCap.sourceType = 'knowledge';
+    newCap.sourceName = document.getElementById('cap-knowledge')?.value;
+  } else if (type === 'MCP') {
+    newCap.sourceType = 'mcp';
+    newCap.sourceName = document.getElementById('cap-mcp-name')?.value.trim();
+  }
+
+  // 写入数据并刷新
+  window.capabilityData?.tableData?.unshift(newCap);
+  window.capabilityData?.cardData?.unshift({
+    id: newCap.id,
+    name: newCap.name,
+    description: newCap.description,
+    type: newCap.type,
+    tags: [newCap.type, newCap.category].filter(Boolean),
+    calls: 0,
+    version: newCap.version,
+    owner: newCap.owner,
+    status: newCap.status
+  });
+
+  showToast(`能力「${name}」${immediatePublish ? '已发布' : '已保存为草稿'}`, 'success');
+  closeCreateModal();
+  currentPage = 1;
+  renderCapabilityList();
+  renderPagination();
+}
+
+/**
+ * Format current time as YYYY-MM-DD HH:mm
+ */
+function formatNow() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /**

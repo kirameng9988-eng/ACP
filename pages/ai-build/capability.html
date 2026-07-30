@@ -11,39 +11,9 @@
 <body class="content-page">
   <!-- 页面内容 -->
   <div class="app-content" id="app-content">
-    <!-- ① Page Header -->
-    <div class="capability-page-header">
-      <div class="capability-page-header-left">
-        <h1 class="capability-page-title">AI能力管理</h1>
-        <p class="capability-page-subtitle">统一建设、管理和运营平台AI能力资产</p>
-      </div>
-      <div class="capability-page-actions">
-        <button class="btn btn-secondary" id="btn-import-capability">
-          <i class="fa-solid fa-upload"></i> 导入能力
-        </button>
-        <button class="btn btn-secondary" id="btn-batch-manage">
-          <i class="fa-solid fa-list-check"></i> 批量管理
-        </button>
-        <button class="btn btn-primary" id="btn-create-capability">
-          <i class="fa-solid fa-plus"></i> 新建AI能力
-        </button>
-      </div>
-    </div>
-
-    <!-- ② AI能力概览 -->
+    <!-- ① AI能力概览 -->
     <section class="cap-section-gap">
       <div id="overview-container" class="overview-grid">
-        <!-- Rendered by JS -->
-      </div>
-    </section>
-
-    <!-- ③ 能力分类统计 -->
-    <section class="cap-section-gap">
-      <div class="section-header">
-        <h2 class="section-title">AI能力分类</h2>
-        <p class="section-desc">点击分类卡片筛选对应类型能力</p>
-      </div>
-      <div id="category-container" class="category-stats-grid">
         <!-- Rendered by JS -->
       </div>
     </section>
@@ -103,7 +73,9 @@
     <section class="cap-section-gap">
       <div class="view-toggle-toolbar">
         <div class="view-toggle-left">
-          <span id="result-count" class="result-count">共 0 个能力</span>
+          <button class="btn btn-primary" id="btn-create-capability">
+            <i class="fa-solid fa-plus"></i> 新建AI能力
+          </button>
         </div>
         <div class="view-toggle-right">
           <div class="view-toggle-buttons">
@@ -173,7 +145,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">能力类型 <span class="required">*</span></label>
-              <select class="form-select" id="cap-type" required>
+              <select class="form-select" id="cap-type" required onchange="handleTypeChange()">
                 <option value="">请选择</option>
               </select>
             </div>
@@ -199,12 +171,41 @@
               <label class="form-label">能力描述</label>
               <textarea class="form-textarea" id="cap-description" placeholder="请输入能力描述"></textarea>
             </div>
-            <div class="form-group full-width">
-              <label class="form-label">Prompt模板</label>
-              <textarea class="form-textarea" id="cap-prompt" placeholder="请输入Prompt模板"></textarea>
-            </div>
-            <div class="form-group full-width">
+
+            <!-- 按能力类型自适应的绑定配置 -->
+            <div class="form-group full-width" id="binding-section">
               <label class="form-label">绑定配置</label>
+              <div id="binding-workflow" class="binding-field hidden">
+                <label class="form-label">绑定工作流 <span class="required">*</span></label>
+                <select class="form-select" id="cap-workflow">
+                  <option value="">请选择已编排的工作流</option>
+                </select>
+                <span class="form-hint">能力将封装所选工作流，发布后随工作流版本升级</span>
+              </div>
+              <div id="binding-prompt" class="binding-field hidden">
+                <label class="form-label">Prompt模板 <span class="required">*</span></label>
+                <textarea class="form-textarea" id="cap-prompt" placeholder="请输入Prompt模板"></textarea>
+              </div>
+              <div id="binding-knowledge" class="binding-field hidden">
+                <label class="form-label">绑定知识库 <span class="required">*</span></label>
+                <select class="form-select" id="cap-knowledge">
+                  <option value="">请选择知识库</option>
+                </select>
+              </div>
+              <div id="binding-model" class="binding-field hidden">
+                <span class="form-hint"><i class="fa-solid fa-circle-info"></i> 模型类型能力请在「默认模型」中选择目标模型</span>
+              </div>
+              <div id="binding-mcp" class="binding-field hidden">
+                <label class="form-label">绑定MCP服务 <span class="required">*</span></label>
+                <input type="text" class="form-input" id="cap-mcp-name" placeholder="请输入MCP服务标识">
+              </div>
+              <div id="binding-agent" class="binding-field hidden">
+                <span class="form-hint"><i class="fa-solid fa-circle-info"></i> Agent 类型能力即将上线，敬请期待</span>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">开放配置</label>
               <div class="form-checkbox-group">
                 <label class="form-checkbox">
                   <input type="checkbox" id="cap-mcp" checked>
@@ -222,10 +223,24 @@
             </div>
             <div class="form-group full-width">
               <label class="form-checkbox">
-                <input type="checkbox" id="cap-immediate-publish">
+                <input type="checkbox" id="cap-immediate-publish" onchange="handlePublishChange()">
                 <span>立即发布</span>
               </label>
               <span class="form-hint">勾选后能力将直接发布，否则将保存为草稿</span>
+            </div>
+
+            <!-- 发布时填写版本信息 -->
+            <div class="form-group full-width hidden" id="publish-version-group">
+              <div class="publish-version-inner">
+                <div class="form-group">
+                  <label class="form-label">版本号 <span class="required">*</span></label>
+                  <input type="text" class="form-input" id="cap-version" placeholder="如: 1.0.0" value="1.0.0">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">版本描述 <span class="required">*</span></label>
+                  <input type="text" class="form-input" id="cap-version-desc" placeholder="请描述本次发布的内容与变更点">
+                </div>
+              </div>
             </div>
           </div>
         </form>
@@ -234,6 +249,42 @@
         <button class="btn btn-secondary" id="modal-cancel">取消</button>
         <button class="btn btn-primary" id="modal-confirm">
           <i class="fa-solid fa-check"></i> 创建
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑧b Publish Capability Modal -->
+  <div class="modal-overlay" id="publish-modal-overlay">
+    <div class="modal" id="publish-modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-rocket"></i> 发布能力</div>
+        <button class="modal-close" id="publish-modal-close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="publish-form">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">发布能力</label>
+            <div class="publish-cap-info" id="publish-cap-name">—</div>
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">版本号 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="publish-version" placeholder="如: 1.0.0">
+            <span class="form-hint">遵循语义化版本号，如 1.0.0 / 1.1.0</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">版本描述 <span class="required">*</span></label>
+            <textarea class="form-textarea" id="publish-desc" placeholder="请描述本次发布的内容、变更点或新增能力..." rows="4"></textarea>
+            <span class="form-hint">版本描述将记录在版本历史中，便于追溯</span>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="publish-cancel">取消</button>
+        <button class="btn btn-primary" id="publish-confirm">
+          <i class="fa-solid fa-rocket"></i> 确认发布
         </button>
       </div>
     </div>

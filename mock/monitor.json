@@ -14,10 +14,10 @@
     "stopped": { "count": 6, "percentage": 4.7, "trend": "0" }
   },
   "trend": {
-    "timePoints": ["00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"],
-    "calls": [1200, 890, 650, 580, 520, 680, 950, 1450, 2100, 2850, 3200, 3400, 3100, 2950, 3200, 3350, 3100, 2900, 2650, 2400, 2100, 1850, 1600, 1350],
-    "responseTime": [180, 165, 155, 150, 148, 152, 165, 190, 220, 245, 260, 270, 255, 248, 262, 275, 260, 245, 230, 215, 200, 188, 175, 168],
-    "successRate": [99.95, 99.97, 99.98, 99.99, 99.99, 99.98, 99.97, 99.95, 99.92, 99.88, 99.85, 99.82, 99.86, 99.88, 99.84, 99.80, 99.85, 99.88, 99.90, 99.92, 99.94, 99.95, 99.96, 99.97]
+    "timePoints": ["06-22", "06-23", "06-24", "06-25", "06-26", "06-27", "06-28"],
+    "calls": [3210, 3456, 3892, 3567, 4123, 3847, 4102],
+    "responseTime": [225, 218, 235, 228, 242, 230, 218],
+    "successRate": [99.82, 99.85, 99.88, 99.84, 99.79, 99.88, 99.91]
   },
   "running": [
     { "id": "cap-001", "name": "智能编目", "status": "healthy", "qps": 128, "avgTime": 185, "errorRate": 0.05, "owner": "张明" },
@@ -41,12 +41,32 @@
     { "id": "evt-007", "level": "warning", "time": "2026-06-27 18:30", "title": "MCP连接失败", "status": "已解决", "desc": "Filesystem MCP 连接超时，已自动重连" }
   ],
   "alarm": {
+    "stats": {
+      "active": 3,
+      "todayTotal": 12,
+      "handled": 9,
+      "handledRate": 75.0,
+      "critical": 1,
+      "warning": 4
+    },
+    "incidents": [
+      { "id": "inc-001", "ruleId": "rule-001", "ruleName": "调用失败率告警", "level": "critical", "capability": "数据血缘分析", "triggerTime": "2026-07-25 10:24", "value": "2.35%", "threshold": "5%", "status": "active", "desc": "数据血缘分析能力调用失败率达 2.35%，持续触发失败率告警" },
+      { "id": "inc-002", "ruleId": "rule-002", "ruleName": "响应超时告警", "level": "warning", "capability": "找数寻源", "triggerTime": "2026-07-25 09:15", "value": "420ms", "threshold": "1000ms", "status": "acknowledged", "desc": "找数寻源平均响应时间 420ms，P99 偶发超时" },
+      { "id": "inc-003", "ruleId": "rule-004", "ruleName": "Token超限告警", "level": "warning", "capability": "智能问答", "triggerTime": "2026-07-25 08:50", "value": "67420", "threshold": "100000", "status": "active", "desc": "智能问答 Token 消耗持续上升，已达 67420" },
+      { "id": "inc-004", "ruleId": "rule-005", "ruleName": "MCP异常告警", "level": "info", "capability": "代码审查", "triggerTime": "2026-07-25 08:30", "value": "1次/5min", "threshold": "3次/5min", "status": "resolved", "desc": "MCP Server 短暂重连，已自动恢复" }
+    ],
     "rules": [
-      { "id": "rule-001", "name": "调用失败率告警", "type": "error-rate", "threshold": "5%", "current": "0.12%", "status": "active", "level": "critical" },
-      { "id": "rule-002", "name": "响应超时告警", "type": "latency", "threshold": "1000ms", "current": "230ms", "status": "active", "level": "warning" },
-      { "id": "rule-003", "name": "QPS异常告警", "type": "qps", "threshold": "500", "current": "128", "status": "active", "level": "info" },
-      { "id": "rule-004", "name": "Token超限告警", "type": "token", "threshold": "100000", "current": "67420", "status": "active", "level": "warning" },
-      { "id": "rule-005", "name": "MCP异常告警", "type": "mcp", "threshold": "3次/5min", "current": "1次/5min", "status": "active", "level": "info" }
+      { "id": "rule-001", "name": "调用失败率告警", "type": "error-rate", "metric": "错误率", "operator": ">=", "threshold": "5%", "current": "0.12%", "status": "active", "level": "critical", "enabled": true, "channels": ["邮件", "短信"], "notifyGroup": "平台运维组" },
+      { "id": "rule-002", "name": "响应超时告警", "type": "latency", "metric": "P99响应时间", "operator": ">", "threshold": "1000ms", "current": "230ms", "status": "active", "level": "warning", "enabled": true, "channels": ["邮件", "钉钉"], "notifyGroup": "平台运维组" },
+      { "id": "rule-003", "name": "QPS异常告警", "type": "qps", "metric": "QPS", "operator": ">", "threshold": "500", "current": "128", "status": "active", "level": "info", "enabled": false, "channels": ["邮件"], "notifyGroup": "能力负责人" },
+      { "id": "rule-004", "name": "Token超限告警", "type": "token", "metric": "Token消耗", "operator": ">", "threshold": "100000", "current": "67420", "status": "active", "level": "warning", "enabled": true, "channels": ["邮件", "短信", "钉钉"], "notifyGroup": "能力负责人" },
+      { "id": "rule-005", "name": "MCP异常告警", "type": "mcp", "metric": "MCP失败次数", "operator": ">=", "threshold": "3次/5min", "current": "1次/5min", "status": "active", "level": "info", "enabled": true, "channels": ["钉钉"], "notifyGroup": "平台运维组" }
+    ],
+    "channels": [
+      { "id": "ch-1", "name": "邮件通知", "type": "email", "target": "ops@platform.com", "enabled": true },
+      { "id": "ch-2", "name": "短信通知", "type": "sms", "target": "138****8888", "enabled": true },
+      { "id": "ch-3", "name": "钉钉群机器人", "type": "dingtalk", "target": "运维告警群", "enabled": true },
+      { "id": "ch-4", "name": "企业微信", "type": "wecom", "target": "运维告警组", "enabled": false }
     ]
   },
   "topology": {

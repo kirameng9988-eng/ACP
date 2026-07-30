@@ -10,6 +10,20 @@ const Market = {
   currentTab: 'guessYouLike',
   selectedCapability: null,
 
+  // Pagination
+  currentPage: 1,
+  pageSize: 9,
+  totalCount: 0,
+
+  // Filters
+  filterType: '',
+  filterCategory: '',
+  filterSort: 'hot',
+
+  // User data
+  favorites: [],
+  applications: [],
+
   // DOM Elements
   elements: {},
 
@@ -27,28 +41,40 @@ const Market = {
       featuredCarousel: document.getElementById('featured-carousel'),
       categoryNav: document.getElementById('category-nav'),
       searchInput: document.getElementById('search-input'),
-      searchBtn: document.getElementById('search-btn'),
       capabilityGrid: document.getElementById('capability-grid'),
       integrationGrid: document.getElementById('integration-grid'),
       recommendTabs: document.getElementById('recommend-tabs'),
       recommendGrid: document.getElementById('recommend-grid'),
       detailDrawer: document.getElementById('detail-drawer'),
       detailDrawerOverlay: document.getElementById('detail-drawer-overlay'),
-      experienceModal: document.getElementById('experience-modal'),
       experienceModalOverlay: document.getElementById('experience-modal-overlay'),
-      applyModal: document.getElementById('apply-modal'),
-      applyModalOverlay: document.getElementById('apply-modal-overlay')
+      applyModalOverlay: document.getElementById('apply-modal-overlay'),
+      myApplicationsOverlay: document.getElementById('my-applications-overlay'),
+      myFavoritesOverlay: document.getElementById('my-favorites-overlay'),
+      paginationContainer: document.getElementById('pagination-container'),
+      capabilityCount: document.getElementById('capability-count'),
+      overviewGrid: document.getElementById('market-overview-grid'),
+      filterType: document.getElementById('filter-type'),
+      filterCategory: document.getElementById('filter-category'),
+      filterSort: document.getElementById('filter-sort')
     };
   },
 
   // Load mock data
   loadMockData() {
     this.data = getMockDataSync('market') || MockData.market;
+
+    // Initialize mock applications
+    this.applications = [
+      { id: 'app-1', capabilityId: 'cap-001', capabilityName: '智能编目', appName: '数据治理平台', status: 'approved', time: '2024-01-15' },
+      { id: 'app-2', capabilityId: 'cap-002', capabilityName: '智能取数', appName: '报表中心', status: 'pending', time: '2024-01-18' },
+      { id: 'app-3', capabilityId: 'cap-003', capabilityName: '数据清洗', appName: '质量监控', status: 'pending', time: '2024-01-20' }
+    ];
   },
 
   // Bind events
   bindEvents() {
-    // Search
+    // Search with Enter key
     const searchInput = this.elements.searchInput;
     if (searchInput) {
       searchInput.addEventListener('keypress', (e) => {
@@ -56,11 +82,6 @@ const Market = {
           this.handleSearch();
         }
       });
-    }
-
-    const searchBtn = this.elements.searchBtn;
-    if (searchBtn) {
-      searchBtn.addEventListener('click', () => this.handleSearch());
     }
 
     // Recommend tabs
@@ -83,13 +104,41 @@ const Market = {
     // Experience modal overlay close
     const expOverlay = this.elements.experienceModalOverlay;
     if (expOverlay) {
-      expOverlay.addEventListener('click', () => this.closeExperienceModal());
+      expOverlay.addEventListener('click', (e) => {
+        if (e.target === expOverlay) {
+          this.closeExperienceModal();
+        }
+      });
     }
 
     // Apply modal overlay close
     const applyOverlay = this.elements.applyModalOverlay;
     if (applyOverlay) {
-      applyOverlay.addEventListener('click', () => this.closeApplyModal());
+      applyOverlay.addEventListener('click', (e) => {
+        if (e.target === applyOverlay) {
+          this.closeApplyModal();
+        }
+      });
+    }
+
+    // My Applications modal overlay close
+    const myAppsOverlay = this.elements.myApplicationsOverlay;
+    if (myAppsOverlay) {
+      myAppsOverlay.addEventListener('click', (e) => {
+        if (e.target === myAppsOverlay) {
+          this.closeMyApplications();
+        }
+      });
+    }
+
+    // My Favorites modal overlay close
+    const myFavOverlay = this.elements.myFavoritesOverlay;
+    if (myFavOverlay) {
+      myFavOverlay.addEventListener('click', (e) => {
+        if (e.target === myFavOverlay) {
+          this.closeMyFavorites();
+        }
+      });
     }
 
     // Global keyboard events
@@ -102,11 +151,42 @@ const Market = {
 
   // Render all sections
   render() {
+    this.renderOverview();
     this.renderFeatured();
     this.renderCategories();
     this.renderCapabilities();
     this.renderIntegration();
     this.renderRecommend();
+  },
+
+  // Render Overview Stats
+  renderOverview() {
+    const container = this.elements.overviewGrid;
+    if (!container || !this.data.capabilities) return;
+
+    const totalCaps = this.data.capabilities.length;
+    const totalCats = this.data.categories ? this.data.categories.length : 0;
+    const totalCalls = this.data.capabilities.reduce((sum, cap) => sum + (cap.calls || 0), 0);
+    const totalApps = this.applications.length;
+
+    const stats = [
+      { key: 'total', label: 'AI能力总数', value: totalCaps, icon: 'fa-cube', color: '#4F46E5' },
+      { key: 'categories', label: '能力分类', value: totalCats, icon: 'fa-folder-tree', color: '#10B981' },
+      { key: 'calls', label: '总调用次数', value: this.formatNumber(totalCalls), icon: 'fa-chart-line', color: '#F59E0B' },
+      { key: 'applications', label: '我的申请', value: totalApps, icon: 'fa-file-alt', color: '#8B5CF6' }
+    ];
+
+    container.innerHTML = stats.map(stat => `
+      <div class="market-overview-card ${stat.key}">
+        <div class="market-overview-icon ${stat.key}" style="background: ${stat.color}20; color: ${stat.color}">
+          <i class="fa-solid ${stat.icon}"></i>
+        </div>
+        <div class="market-overview-content">
+          <div class="market-overview-label">${stat.label}</div>
+          <div class="market-overview-value">${stat.value}</div>
+        </div>
+      </div>
+    `).join('');
   },
 
   // Render Featured Carousel
@@ -160,25 +240,42 @@ const Market = {
     });
   },
 
-  // Render Categories
+  // Render Categories (for filter dropdown)
   renderCategories() {
     const container = this.elements.categoryNav;
-    if (!container || !this.data.categories) return;
+    const filterCategory = this.elements.filterCategory;
+    if (!this.data.categories) return;
 
-    container.innerHTML = this.data.categories.map(cat => `
-      <div class="category-item ${cat.id === this.currentCategory ? 'active' : ''}" data-id="${cat.id}">
-        <i class="fa-solid ${cat.icon}"></i>
-        <span>${cat.name}</span>
-        <span class="count">${cat.count}</span>
-      </div>
-    `).join('');
+    // Render filter dropdown
+    if (filterCategory) {
+      filterCategory.innerHTML = '<option value="">全部分类</option>' +
+        this.data.categories.map(cat => `
+          <option value="${cat.id}">${cat.name}</option>
+        `).join('');
+    }
 
-    // Bind click events
-    container.querySelectorAll('.category-item').forEach(item => {
-      item.addEventListener('click', () => {
-        this.handleCategoryChange(item.dataset.id);
+    // Render category navigation pills
+    if (container) {
+      container.innerHTML = `
+        <div class="category-item ${this.currentCategory === 'all' ? 'active' : ''}" data-id="all">
+          <i class="fa-solid fa-border-all"></i>
+          <span>全部</span>
+        </div>
+      ` + this.data.categories.map(cat => `
+        <div class="category-item ${this.currentCategory === cat.id ? 'active' : ''}" data-id="${cat.id}">
+          <i class="fa-solid ${cat.icon}"></i>
+          <span>${cat.name}</span>
+          <span class="count">${cat.count}</span>
+        </div>
+      `).join('');
+
+      // Bind click events
+      container.querySelectorAll('.category-item').forEach(item => {
+        item.addEventListener('click', () => {
+          this.handleCategoryChange(item.dataset.id);
+        });
       });
-    });
+    }
   },
 
   // Render Capabilities Grid
@@ -186,11 +283,21 @@ const Market = {
     const container = this.elements.capabilityGrid;
     if (!container || !this.data.capabilities) return;
 
-    let filtered = this.data.capabilities;
+    let filtered = [...this.data.capabilities];
 
     // Filter by category
     if (this.currentCategory !== 'all') {
       filtered = filtered.filter(cap => cap.categoryId === this.currentCategory);
+    }
+
+    // Filter by type
+    if (this.filterType) {
+      filtered = filtered.filter(cap => cap.type === this.filterType);
+    }
+
+    // Filter by category dropdown
+    if (this.filterCategory) {
+      filtered = filtered.filter(cap => cap.categoryId === this.filterCategory);
     }
 
     // Filter by search query
@@ -203,7 +310,22 @@ const Market = {
       );
     }
 
-    if (filtered.length === 0) {
+    // Sort
+    filtered = this.sortCapabilities(filtered);
+
+    // Update total count
+    this.totalCount = filtered.length;
+
+    // Update count display
+    if (this.elements.capabilityCount) {
+      this.elements.capabilityCount.innerHTML = `共 <strong>${this.totalCount}</strong> 个能力`;
+    }
+
+    // Paginate
+    const start = (this.currentPage - 1) * this.pageSize;
+    const paged = filtered.slice(start, start + this.pageSize);
+
+    if (paged.length === 0) {
       container.innerHTML = `
         <div class="market-empty">
           <div class="market-empty-icon">
@@ -213,10 +335,13 @@ const Market = {
           <div class="market-empty-desc">尝试调整搜索条件或浏览其他分类</div>
         </div>
       `;
+      this.elements.paginationContainer.innerHTML = '';
       return;
     }
 
-    container.innerHTML = filtered.map(cap => `
+    container.innerHTML = paged.map(cap => {
+      const isFavorited = this.favorites.includes(cap.id);
+      return `
       <div class="capability-card" data-id="${cap.id}">
         <div class="capability-card-header">
           <div class="capability-card-icon" style="background: ${cap.color}">
@@ -229,6 +354,9 @@ const Market = {
             </div>
             <div class="capability-card-category">${cap.category}</div>
           </div>
+          <button class="capability-favorite-btn ${isFavorited ? 'favorited' : ''}" onclick="event.stopPropagation(); Market.toggleFavorite('${cap.id}')">
+            <i class="fa-solid fa-heart"></i>
+          </button>
         </div>
         <div class="capability-card-desc">${cap.description}</div>
         <div class="capability-card-tags">
@@ -263,7 +391,94 @@ const Market = {
           </div>
         </div>
       </div>
-    `).join('');
+    `}).join('');
+
+    // Bind click events for cards
+    container.querySelectorAll('.capability-card').forEach(card => {
+      card.addEventListener('click', () => {
+        this.openDetailDrawer(card.dataset.id);
+      });
+    });
+
+    // Render pagination
+    this.renderPagination();
+  },
+
+  // Sort capabilities
+  sortCapabilities(capabilities) {
+    switch (this.filterSort) {
+      case 'newest':
+        return capabilities.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      case 'rating':
+        return capabilities.sort((a, b) => b.rating - a.rating);
+      case 'calls':
+        return capabilities.sort((a, b) => (b.calls || 0) - (a.calls || 0));
+      case 'hot':
+      default:
+        return capabilities.sort((a, b) => (b.rating * 0.3 + (b.calls || 0) * 0.001) - (a.rating * 0.3 + (a.calls || 0) * 0.001));
+    }
+  },
+
+  // Render Pagination
+  renderPagination() {
+    const container = this.elements.paginationContainer;
+    if (!container) return;
+
+    const totalPages = Math.ceil(this.totalCount / this.pageSize);
+    if (totalPages <= 1) {
+      container.innerHTML = '';
+      return;
+    }
+
+    let html = '';
+
+    // Previous button
+    html += `<button class="pagination-btn" ${this.currentPage === 1 ? 'disabled' : ''} onclick="Market.goToPage(${this.currentPage - 1})">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>`;
+
+    // Page numbers
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button class="pagination-btn ${i === this.currentPage ? 'active' : ''}" onclick="Market.goToPage(${i})">${i}</button>`;
+      }
+    } else {
+      // Always show first page
+      html += `<button class="pagination-btn ${1 === this.currentPage ? 'active' : ''}" onclick="Market.goToPage(1)">1</button>`;
+
+      if (this.currentPage > 3) {
+        html += '<span class="pagination-ellipsis">...</span>';
+      }
+
+      // Middle pages
+      for (let i = Math.max(2, this.currentPage - 1); i <= Math.min(totalPages - 1, this.currentPage + 1); i++) {
+        html += `<button class="pagination-btn ${i === this.currentPage ? 'active' : ''}" onclick="Market.goToPage(${i})">${i}</button>`;
+      }
+
+      if (this.currentPage < totalPages - 2) {
+        html += '<span class="pagination-ellipsis">...</span>';
+      }
+
+      // Always show last page
+      html += `<button class="pagination-btn ${totalPages === this.currentPage ? 'active' : ''}" onclick="Market.goToPage(${totalPages})">${totalPages}</button>`;
+    }
+
+    // Next button
+    html += `<button class="pagination-btn" ${this.currentPage === totalPages ? 'disabled' : ''} onclick="Market.goToPage(${this.currentPage + 1})">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>`;
+
+    container.innerHTML = html;
+  },
+
+  // Go to page
+  goToPage(page) {
+    const totalPages = Math.ceil(this.totalCount / this.pageSize);
+    if (page < 1 || page > totalPages) return;
+    this.currentPage = page;
+    this.renderCapabilities();
+    // Scroll to capability section
+    this.elements.capabilityGrid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
 
   // Render Integration Section
@@ -354,25 +569,165 @@ const Market = {
 
   // Event Handlers
   handleSearch() {
-    this.searchQuery = this.elements.searchInput.value.trim();
+    this.searchQuery = this.elements.searchInput?.value.trim() || '';
+    this.currentPage = 1;
+    this.renderCapabilities();
+  },
+
+  handleFilterChange() {
+    this.filterType = this.elements.filterType?.value || '';
+    this.filterCategory = this.elements.filterCategory?.value || '';
+    this.filterSort = this.elements.filterSort?.value || 'hot';
+    this.currentPage = 1;
     this.renderCapabilities();
   },
 
   handleCategoryChange(categoryId) {
     this.currentCategory = categoryId;
+    // Sync category dropdown
+    if (this.elements.filterCategory) {
+      this.elements.filterCategory.value = categoryId === 'all' ? '' : categoryId;
+    }
+    this.currentPage = 1;
     this.renderCategories();
     this.renderCapabilities();
   },
 
   handleTabChange(tabId) {
     this.currentTab = tabId;
-
-    // Update active tab
-    this.elements.recommendTabs.querySelectorAll('.recommend-tab').forEach(tab => {
-      tab.classList.toggle('active', tab.dataset.tab === tabId);
-    });
-
+    if (this.elements.recommendTabs) {
+      this.elements.recommendTabs.querySelectorAll('.recommend-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.tab === tabId);
+      });
+    }
     this.renderRecommend();
+  },
+
+  resetFilters() {
+    this.filterType = '';
+    this.filterCategory = '';
+    this.filterSort = 'hot';
+    this.searchQuery = '';
+    this.currentCategory = 'all';
+    this.currentPage = 1;
+
+    if (this.elements.filterType) this.elements.filterType.value = '';
+    if (this.elements.filterCategory) this.elements.filterCategory.value = '';
+    if (this.elements.filterSort) this.elements.filterSort.value = 'hot';
+    if (this.elements.searchInput) this.elements.searchInput.value = '';
+
+    this.renderCategories();
+    this.renderCapabilities();
+  },
+
+  // Toggle favorite
+  toggleFavorite(capabilityId) {
+    const index = this.favorites.indexOf(capabilityId);
+    if (index === -1) {
+      this.favorites.push(capabilityId);
+    } else {
+      this.favorites.splice(index, 1);
+    }
+    this.renderCapabilities();
+  },
+
+  // My Applications Modal
+  openMyApplications() {
+    const body = document.getElementById('my-applications-body');
+    if (!body) return;
+
+    if (this.applications.length === 0) {
+      body.innerHTML = `
+        <div class="market-empty">
+          <div class="market-empty-icon">
+            <i class="fa-solid fa-inbox"></i>
+          </div>
+          <div class="market-empty-title">暂无申请记录</div>
+          <div class="market-empty-desc">去能力市场逛逛吧</div>
+        </div>
+      `;
+    } else {
+      body.innerHTML = this.applications.map(app => {
+        const cap = this.data.capabilities.find(c => c.id === app.capabilityId) || {};
+        const statusMap = {
+          pending: { label: '待审核', class: 'pending' },
+          approved: { label: '已通过', class: 'approved' },
+          rejected: { label: '已拒绝', class: 'rejected' }
+        };
+        const status = statusMap[app.status] || statusMap.pending;
+        return `
+        <div class="list-item">
+          <div class="list-item-icon" style="background: ${cap.color || '#4F46E5'}">
+            <i class="fa-solid ${cap.icon || 'fa-cube'}"></i>
+          </div>
+          <div class="list-item-content">
+            <div class="list-item-name">${app.capabilityName}</div>
+            <div class="list-item-desc">应用：${app.appName} | 申请时间：${app.time}</div>
+          </div>
+          <div class="list-item-meta">
+            <span class="list-item-status ${status.class}">${status.label}</span>
+            ${app.status === 'approved' ? `
+              <button class="list-item-action primary" onclick="Market.openExperienceModal('${app.capabilityId}')">立即体验</button>
+            ` : ''}
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    this.elements.myApplicationsOverlay?.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  },
+
+  closeMyApplications() {
+    this.elements.myApplicationsOverlay?.classList.remove('show');
+    document.body.style.overflow = '';
+  },
+
+  // My Favorites Modal
+  openMyFavorites() {
+    const body = document.getElementById('my-favorites-body');
+    if (!body) return;
+
+    if (this.favorites.length === 0) {
+      body.innerHTML = `
+        <div class="market-empty">
+          <div class="market-empty-icon">
+            <i class="fa-solid fa-heart"></i>
+          </div>
+          <div class="market-empty-title">暂无收藏</div>
+          <div class="market-empty-desc">点击能力卡片上的小心心收藏感兴趣的能力</div>
+        </div>
+      `;
+    } else {
+      const favoriteCaps = this.data.capabilities.filter(cap => this.favorites.includes(cap.id));
+      body.innerHTML = favoriteCaps.map(cap => `
+        <div class="list-item">
+          <div class="list-item-icon" style="background: ${cap.color}">
+            <i class="fa-solid ${cap.icon}"></i>
+          </div>
+          <div class="list-item-content">
+            <div class="list-item-name">${cap.name}</div>
+            <div class="list-item-desc">${cap.description}</div>
+          </div>
+          <div class="list-item-meta">
+            <div class="list-item-actions">
+              <button class="list-item-action primary" onclick="Market.openExperienceModal('${cap.id}'); Market.closeMyFavorites();">立即体验</button>
+              <button class="list-item-action danger" onclick="Market.toggleFavorite('${cap.id}'); Market.openMyFavorites();">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    this.elements.myFavoritesOverlay?.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  },
+
+  closeMyFavorites() {
+    this.elements.myFavoritesOverlay?.classList.remove('show');
+    document.body.style.overflow = '';
   },
 
   // Detail Drawer
@@ -392,7 +747,9 @@ const Market = {
 
     document.querySelector('.detail-drawer-title span').textContent = capability.name;
 
-    const drawerBody = this.elements.detailDrawer.querySelector('.detail-drawer-body');
+    const drawerBody = this.elements.detailDrawer?.querySelector('.detail-drawer-body');
+    if (!drawerBody) return;
+
     drawerBody.innerHTML = `
       <div class="detail-section">
         <div class="detail-section-title"><i class="fa-solid fa-info-circle"></i>能力简介</div>
@@ -416,7 +773,7 @@ const Market = {
           </div>
           <div class="detail-meta-item">
             <div class="detail-meta-label">最近更新</div>
-            <div class="detail-meta-value">${detail.lastUpdate}</div>
+            <div class="detail-meta-value">${detail?.lastUpdate || capability.updatedAt}</div>
           </div>
         </div>
       </div>
@@ -428,63 +785,69 @@ const Market = {
         </div>
       </div>
 
-      <div class="detail-section">
-        <div class="detail-section-title"><i class="fa-solid fa-arrow-right-to-bracket"></i>输入参数</div>
-        <table class="detail-params-table">
-          <thead>
-            <tr>
-              <th>参数名</th>
-              <th>类型</th>
-              <th>说明</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${detail.inputParams.map(param => `
+      ${detail?.inputParams?.length ? `
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fa-solid fa-arrow-right-to-bracket"></i>输入参数</div>
+          <table class="detail-params-table">
+            <thead>
               <tr>
-                <td><span class="param-name">${param.name}</span>${param.required ? '<span class="param-required">*</span>' : ''}</td>
-                <td>${param.type}</td>
-                <td>${param.desc}</td>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>说明</th>
               </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="detail-section">
-        <div class="detail-section-title"><i class="fa-solid fa-arrow-left-from-bracket"></i>输出参数</div>
-        <table class="detail-params-table">
-          <thead>
-            <tr>
-              <th>参数名</th>
-              <th>类型</th>
-              <th>说明</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${detail.outputParams.map(param => `
-              <tr>
-                <td><span class="param-name">${param.name}</span></td>
-                <td>${param.type}</td>
-                <td>${param.desc}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="detail-section">
-        <div class="detail-section-title"><i class="fa-solid fa-plug"></i>支持协议</div>
-        <div class="detail-protocols">
-          ${detail.protocols.map(protocol => `
-            <div class="detail-protocol">
-              <i class="fa-solid fa-check"></i>
-              ${protocol}
-            </div>
-          `).join('')}
+            </thead>
+            <tbody>
+              ${detail.inputParams.map(param => `
+                <tr>
+                  <td><span class="param-name">${param.name}</span>${param.required ? '<span class="param-required">*</span>' : ''}</td>
+                  <td>${param.type}</td>
+                  <td>${param.desc}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
         </div>
-      </div>
+      ` : ''}
 
-      ${detail.models.length > 0 ? `
+      ${detail?.outputParams?.length ? `
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fa-solid fa-arrow-left-from-bracket"></i>输出参数</div>
+          <table class="detail-params-table">
+            <thead>
+              <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${detail.outputParams.map(param => `
+                <tr>
+                  <td><span class="param-name">${param.name}</span></td>
+                  <td>${param.type}</td>
+                  <td>${param.desc}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : ''}
+
+      ${detail?.protocols?.length ? `
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fa-solid fa-plug"></i>支持协议</div>
+          <div class="detail-protocols">
+            ${detail.protocols.map(protocol => `
+              <div class="detail-protocol">
+                <i class="fa-solid fa-check"></i>
+                ${protocol}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${detail?.models?.length ? `
         <div class="detail-section">
           <div class="detail-section-title"><i class="fa-solid fa-brain"></i>关联模型</div>
           <div class="detail-tags">
@@ -493,7 +856,7 @@ const Market = {
         </div>
       ` : ''}
 
-      ${detail.knowledgeBases.length > 0 ? `
+      ${detail?.knowledgeBases?.length ? `
         <div class="detail-section">
           <div class="detail-section-title"><i class="fa-solid fa-book"></i>关联知识库</div>
           <div class="detail-tags">
@@ -502,22 +865,24 @@ const Market = {
         </div>
       ` : ''}
 
-      <div class="detail-section">
-        <div class="detail-section-title"><i class="fa-solid fa-code"></i>调用示例</div>
-        <div class="detail-example-label">输入 / 输出</div>
-        <div class="detail-example">${detail.example}</div>
-      </div>
+      ${detail?.example ? `
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fa-solid fa-code"></i>调用示例</div>
+          <div class="detail-example-label">输入 / 输出</div>
+          <div class="detail-example">${detail.example}</div>
+        </div>
+      ` : ''}
     `;
 
     // Show drawer
-    this.elements.detailDrawerOverlay.classList.add('show');
-    this.elements.detailDrawer.classList.add('show');
+    this.elements.detailDrawerOverlay?.classList.add('show');
+    this.elements.detailDrawer?.classList.add('show');
     document.body.style.overflow = 'hidden';
   },
 
   closeDetailDrawer() {
-    this.elements.detailDrawerOverlay.classList.remove('show');
-    this.elements.detailDrawer.classList.remove('show');
+    this.elements.detailDrawerOverlay?.classList.remove('show');
+    this.elements.detailDrawer?.classList.remove('show');
     document.body.style.overflow = '';
     this.selectedCapability = null;
   },
@@ -535,49 +900,53 @@ const Market = {
       titleIcon.style.background = capability.color;
       titleIcon.innerHTML = `<i class="fa-solid ${capability.icon}"></i>`;
     }
-    document.querySelector('.experience-modal-title span').textContent = capability.name;
+    const titleSpan = document.querySelector('.experience-modal-title span');
+    if (titleSpan) titleSpan.textContent = capability.name;
 
     // Set placeholder and examples
     const textarea = document.getElementById('experience-input');
     if (textarea && this.data.experience) {
-      textarea.placeholder = this.data.experience.inputPlaceholder;
+      textarea.placeholder = this.data.experience.inputPlaceholder || '请输入您的问题...';
     }
 
     // Render example buttons
     const examplesContainer = document.getElementById('experience-examples');
-    if (examplesContainer && this.data.experience) {
+    if (examplesContainer && this.data.experience?.examples) {
       examplesContainer.innerHTML = this.data.experience.examples.map(example => `
         <button class="experience-example-btn">${example}</button>
       `).join('');
 
       examplesContainer.querySelectorAll('.experience-example-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          textarea.value = btn.textContent;
+          if (textarea) textarea.value = btn.textContent;
         });
       });
     }
 
     // Reset result
-    document.getElementById('experience-result').classList.remove('show');
-    document.getElementById('experience-loading').classList.add('hidden');
-    document.getElementById('experience-output').classList.add('hidden');
+    const resultSection = document.getElementById('experience-result');
+    const loadingEl = document.getElementById('experience-loading');
+    const outputEl = document.getElementById('experience-output');
+    if (resultSection) resultSection.classList.remove('show');
+    if (loadingEl) loadingEl.classList.add('hidden');
+    if (outputEl) outputEl.classList.add('hidden');
 
     // Show modal
-    this.elements.experienceModalOverlay.classList.add('show');
+    this.elements.experienceModalOverlay?.classList.add('show');
     document.body.style.overflow = 'hidden';
   },
 
   closeExperienceModal() {
-    this.elements.experienceModalOverlay.classList.remove('show');
+    this.elements.experienceModalOverlay?.classList.remove('show');
     document.body.style.overflow = '';
     this.selectedCapability = null;
   },
 
   runExperience() {
     const textarea = document.getElementById('experience-input');
-    const input = textarea.value.trim();
+    const input = textarea?.value.trim();
     if (!input) {
-      textarea.focus();
+      textarea?.focus();
       return;
     }
 
@@ -587,19 +956,20 @@ const Market = {
     const runBtn = document.getElementById('experience-run-btn');
 
     // Show loading
-    loadingEl.classList.remove('hidden');
-    outputEl.classList.add('hidden');
-    runBtn.disabled = true;
+    loadingEl?.classList.remove('hidden');
+    outputEl?.classList.add('hidden');
+    if (runBtn) runBtn.disabled = true;
 
     // Simulate API call
     setTimeout(() => {
-      loadingEl.classList.add('hidden');
-      outputEl.classList.remove('hidden');
-      resultEl.classList.add('show');
-      runBtn.disabled = false;
+      loadingEl?.classList.add('hidden');
+      outputEl?.classList.remove('hidden');
+      resultEl?.classList.add('show');
+      if (runBtn) runBtn.disabled = false;
 
       // Mock response
-      outputEl.textContent = `根据您的输入，系统执行了以下分析：
+      if (outputEl) {
+        outputEl.textContent = `根据您的输入，系统执行了以下分析：
 
 ✅ 数据集识别：销售数据集
 ✅ 自动分类：业务数据 > 销售统计
@@ -615,55 +985,103 @@ const Market = {
   └── 汇总/
 
 建议：检测到 ${Math.floor(Math.random() * 100 + 50)} 条重复记录，是否需要清理？`;
+      }
 
       // Update stats
-      document.getElementById('result-tokens').textContent = Math.floor(Math.random() * 500 + 200);
-      document.getElementById('result-latency').textContent = (Math.random() * 0.5 + 0.1).toFixed(2) + 's';
+      const tokensEl = document.getElementById('result-tokens');
+      const latencyEl = document.getElementById('result-latency');
+      if (tokensEl) tokensEl.textContent = Math.floor(Math.random() * 500 + 200);
+      if (latencyEl) latencyEl.textContent = (Math.random() * 0.5 + 0.1).toFixed(2) + 's';
 
     }, 1500);
   },
 
   // Apply Modal
   openApplyModal() {
-    this.elements.applyModalOverlay.classList.add('show');
+    this.closeDetailDrawer();
+    this.elements.applyModalOverlay?.classList.add('show');
     document.body.style.overflow = 'hidden';
 
     // Pre-fill capability name
     if (this.selectedCapability) {
-      document.getElementById('apply-capability-name').value = this.selectedCapability.name;
+      const nameInput = document.getElementById('apply-capability-name');
+      if (nameInput) nameInput.value = this.selectedCapability.name;
     }
   },
 
   closeApplyModal() {
-    this.elements.applyModalOverlay.classList.remove('show');
+    this.elements.applyModalOverlay?.classList.remove('show');
     document.body.style.overflow = '';
   },
 
   submitApply() {
-    const form = document.getElementById('apply-form');
-    const appName = document.getElementById('apply-app-name').value.trim();
-    const useCase = document.getElementById('apply-use-case').value.trim();
+    const appName = document.getElementById('apply-app-name')?.value.trim();
+    const useCase = document.getElementById('apply-use-case')?.value.trim();
 
     if (!appName || !useCase) {
-      Modal.alert({
-        title: '请填写完整信息',
-        message: '应用名称和使用场景为必填项',
-        type: 'warning'
-      });
+      this.showToast('请填写完整信息', 'warning');
       return;
     }
 
-    // Simulate submission
-    Modal.alert({
-      title: '申请已提交',
-      message: '您的能力使用申请已提交，请等待审核。审核结果将通过站内信通知您。',
-      type: 'success'
-    });
+    // Add to applications
+    const newApp = {
+      id: 'app-' + Date.now(),
+      capabilityId: this.selectedCapability?.id || '',
+      capabilityName: this.selectedCapability?.name || '',
+      appName: appName,
+      status: 'pending',
+      time: new Date().toISOString().split('T')[0]
+    };
+    this.applications.unshift(newApp);
 
+    this.showToast('申请已提交，请等待审核', 'success');
     this.closeApplyModal();
 
     // Reset form
-    form.reset();
+    document.getElementById('apply-form')?.reset();
+  },
+
+  // Toast notification (simple)
+  showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `market-toast market-toast-${type}`;
+    toast.innerHTML = `<i class="fa-solid fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-circle' : 'info-circle'}"></i> ${message}`;
+    toast.style.cssText = `
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      padding: 12px 20px;
+      background: ${type === 'success' ? '#10B981' : type === 'warning' ? '#F59E0B' : '#4F46E5'};
+      color: white;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 9999;
+      animation: toastIn 0.3s ease;
+    `;
+
+    // Add animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes toastIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes toastOut {
+        from { opacity: 1; transform: translateY(0); }
+        to { opacity: 0; transform: translateY(-10px); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.animation = 'toastOut 0.3s ease forwards';
+      setTimeout(() => {
+        toast.remove();
+        style.remove();
+      }, 300);
+    }, 3000);
   },
 
   // Close all modals
@@ -671,6 +1089,8 @@ const Market = {
     this.closeDetailDrawer();
     this.closeExperienceModal();
     this.closeApplyModal();
+    this.closeMyApplications();
+    this.closeMyFavorites();
   },
 
   // Utility functions
