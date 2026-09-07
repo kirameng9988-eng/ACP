@@ -34,11 +34,15 @@ class PromptStudio {
 
   async loadData() {
     try {
-      const analytics = await loadMockData('analytics');
-      if (analytics && analytics.promptStudio) {
-        this.data = analytics.promptStudio;
+      let data = await loadMockData('prompt');
+      if (!data) {
+        const analytics = await loadMockData('analytics');
+        data = (analytics && analytics.promptStudio) ? analytics.promptStudio : null;
+      }
+      if (data) {
+        this.data = data;
       } else {
-        console.error('Failed to load prompt data: analytics.promptStudio is null');
+        console.error('Failed to load prompt data: MockData.prompt is null');
         this.showToast('加载数据失败', 'error');
       }
     } catch (error) {

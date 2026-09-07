@@ -93,77 +93,6 @@ const MockData = {
     }
   },
 
-  capability: {
-    overview: {
-      totalCapabilities: 128,
-      publishedCapabilities: 86,
-      draftCapabilities: 32,
-      deprecatedCapabilities: 10
-    },
-    categoryStats: [
-      { type: "Prompt", label: "Prompt", icon: "fa-terminal", color: "blue", count: 42, percentage: 32.8, trend: 15, status: "active" },
-      { type: "Agent", label: "Agent", icon: "fa-robot", color: "gray", count: 35, percentage: 27.3, trend: 22, status: "active" },
-      { type: "Knowledge", label: "Knowledge", icon: "fa-book", color: "cyan", count: 24, percentage: 18.8, trend: 8, status: "active" },
-      { type: "Model", label: "Model", icon: "fa-microchip", color: "orange", count: 15, percentage: 11.7, trend: 5, status: "active" },
-      { type: "MCP", label: "MCP", icon: "fa-plug", color: "green", count: 12, percentage: 9.4, trend: 30, status: "active" }
-    ],
-    tableData: [
-      { id: "cap-001", name: "智能编目", code: "cap-smart-catalog", type: "Agent", category: "数据治理", version: "2.1.0", owner: "张明", publishTime: "2026-06-20 10:23", calls: 28430, status: "published", updatedAt: "2026-06-28 10:30", description: "基于大模型自动对数据集进行分类、标签标注和目录编制", sourceType: "agent", sourceId: "agt-001", sourceName: "数据资源智能编目助手", sourceVersion: "v1.0" },
-      { id: "cap-002", name: "找数寻源", code: "cap-data-search", type: "Agent", category: "数据检索", version: "1.8.0", owner: "李娜", publishTime: "2026-06-18 16:45", calls: 21890, status: "published", updatedAt: "2026-06-27 14:20", description: "根据自然语言描述快速定位目标数据资产及其来源", sourceType: "agent", sourceId: "agt-004", sourceName: "公共数据分析助手", sourceVersion: "v1.0" },
-      { id: "cap-003", name: "运营助手", code: "cap-ops-assistant", type: "Prompt", category: "运营支持", version: "1.5.0", owner: "王强", publishTime: "2026-06-15 09:00", calls: 19240, status: "published", updatedAt: "2026-06-26 11:15", description: "辅助数据运营人员进行日常数据质量监控和问题诊断" },
-      { id: "cap-004", name: "开发助手", code: "cap-dev-assistant", type: "Agent", category: "开发支持", version: "2.0.0", owner: "刘伟", publishTime: "2026-06-22 11:20", calls: 14560, status: "published", updatedAt: "2026-06-28 09:45", description: "辅助开发人员完成数据接口文档生成和示例代码编写", sourceType: "agent", sourceId: "agt-006", sourceName: "数据产品运营助手", sourceVersion: "v1.0" },
-      { id: "cap-005", name: "数据脱敏", code: "cap-data-mask", type: "Knowledge", category: "数据安全", version: "1.2.0", owner: "赵雪", publishTime: "2026-06-19 14:30", calls: 9870, status: "published", updatedAt: "2026-06-25 16:00", description: "对敏感数据进行自动识别和脱敏处理" },
-      { id: "cap-006", name: "数据血缘分析", code: "cap-data-lineage", type: "Agent", category: "数据治理", version: "0.9.0", owner: "张明", publishTime: "-", calls: 0, status: "draft", updatedAt: "2026-06-27 18:20", description: "自动追踪和可视化数据流转路径及依赖关系", sourceType: "agent", sourceId: "agt-002", sourceName: "数据质量分析助手", sourceVersion: "v1.0" },
-      { id: "cap-007", name: "指标预测", code: "cap-metric-forecast", type: "Model", category: "数据治理", version: "1.0.0", owner: "陈晓燕", publishTime: "2026-06-10 10:00", calls: 8560, status: "published", updatedAt: "2026-06-24 15:30", description: "基于时序模型预测关键业务指标趋势" },
-      { id: "cap-008", name: "异常检测", code: "cap-anomaly-detect", type: "MCP", category: "数据安全", version: "1.1.0", owner: "赵雪", publishTime: "2026-06-12 11:00", calls: 12450, status: "published", updatedAt: "2026-06-23 10:45", description: "自动识别数据流中的异常值和异常模式" },
-      { id: "cap-009", name: "文档智能解析", code: "cap-doc-parse", type: "Prompt", category: "开发支持", version: "1.3.0", owner: "刘伟", publishTime: "-", calls: 0, status: "testing", updatedAt: "2026-06-26 17:00", description: "对PDF、Word等文档进行智能解析和结构化提取" },
-      { id: "cap-010", name: "知识问答", code: "cap-kb-qa", type: "Knowledge", category: "运营支持", version: "2.2.0", owner: "王强", publishTime: "2026-06-05 09:30", calls: 32100, status: "published", updatedAt: "2026-06-28 08:00", description: "基于知识库的智能问答系统" },
-      { id: "cap-011", name: "接口测试助手", code: "cap-api-test", type: "Agent", category: "开发支持", version: "0.8.0", owner: "刘伟", publishTime: "-", calls: 0, status: "draft", updatedAt: "2026-06-25 14:00", description: "自动化接口测试用例生成与执行", sourceType: "agent", sourceId: "agt-005", sourceName: "数据目录审核助手", sourceVersion: "v1.0" },
-      { id: "cap-012", name: "法规合规检查", code: "cap-compliance", type: "Knowledge", category: "数据安全", version: "1.0.0", owner: "赵雪", publishTime: "2026-05-28 10:00", calls: 5620, status: "deprecated", updatedAt: "2026-06-15 12:00", description: "自动检查数据处理是否符合法规要求" }
-    ],
-    cardData: [
-      { id: "cap-001", name: "智能编目", description: "基于大模型自动对数据集进行分类、标签标注和目录编制", type: "Agent", tags: ["GPT-4o", "自动编目", "政企数据"], calls: 28430, version: "2.1.0", owner: "张明", status: "published" },
-      { id: "cap-002", name: "找数寻源", description: "根据自然语言描述快速定位目标数据资产及其来源", type: "Agent", tags: ["Claude", "语义检索", "数据定位"], calls: 21890, version: "1.8.0", owner: "李娜", status: "published" },
-      { id: "cap-003", name: "运营助手", description: "辅助数据运营人员进行日常数据质量监控和问题诊断", type: "Prompt", tags: ["Qwen-Max", "运营监控", "智能诊断"], calls: 19240, version: "1.5.0", owner: "王强", status: "published" },
-      { id: "cap-004", name: "开发助手", description: "辅助开发人员完成数据接口文档生成和示例代码编写", type: "Agent", tags: ["GPT-4o", "代码生成", "文档自动化"], calls: 14560, version: "2.0.0", owner: "刘伟", status: "published" },
-      { id: "cap-005", name: "数据脱敏", description: "对敏感数据进行自动识别和脱敏处理", type: "Knowledge", tags: ["ERNIE-4", "隐私保护", "数据安全"], calls: 9870, version: "1.2.0", owner: "赵雪", status: "published" },
-      { id: "cap-006", name: "数据血缘分析", description: "自动追踪和可视化数据流转路径及依赖关系", type: "Agent", tags: ["图数据库", "血缘追踪"], calls: 0, version: "0.9.0", owner: "张明", status: "draft" }
-    ],
-    detail: {
-      id: "cap-001", name: "智能编目", code: "cap-smart-catalog",
-      description: "基于大模型自动对数据集进行分类、标签标注和目录编制",
-      type: "Agent", category: "数据治理", version: "2.1.0", status: "published",
-      owner: "张明", model: "GPT-4o", promptTemplate: "数据编目Prompt v3",
-      sourceType: "agent", sourceName: "数据资源智能编目助手", sourceVersion: "v1.0",
-      knowledgeBase: "政企数据标准库", mcpEnabled: true, apiEnabled: true, sdkEnabled: true,
-      calls: 28430, avgLatency: 185, createdAt: "2026-05-10", updatedAt: "2026-06-20", publishTime: "2026-06-20 10:23"
-    },
-    version: [
-      { version: "2.1.0", time: "2026-06-20 10:23", changes: "支持批量编目，优化标签生成算法", status: "current" },
-      { version: "2.0.0", time: "2026-06-10 14:00", changes: "集成知识库检索，提升分类准确性", status: "previous" },
-      { version: "1.5.0", time: "2026-05-25 09:00", changes: "支持多语言数据集", status: "history" },
-      { version: "1.0.0", time: "2026-05-10 11:00", changes: "初始版本发布", status: "history" }
-    ],
-    recentInvoke: [
-      { time: "2026-06-28 10:25:30", app: "公共数据门户", tokens: 2840, latency: 185, result: "success" },
-      { time: "2026-06-28 10:20:15", app: "企业数据控制台", tokens: 1920, latency: 190, result: "success" },
-      { time: "2026-06-28 10:15:42", app: "数据治理平台", tokens: 3200, latency: 178, result: "success" },
-      { time: "2026-06-28 10:10:08", app: "政务数据交换平台", tokens: 2150, latency: 195, result: "success" },
-      { time: "2026-06-28 10:05:33", app: "公共数据门户", tokens: 2800, latency: 182, result: "failed" }
-    ],
-    owners: ["张明", "李娜", "王强", "刘伟", "赵雪", "陈晓燕"],
-    categories: ["数据治理", "数据检索", "运营支持", "开发支持", "数据安全"],
-    capabilityTypes: ["Prompt", "Agent", "Knowledge", "Model", "MCP"],
-    availableAgents: [
-      { id: "agt-001", name: "数据资源智能编目助手", version: "v1.0" },
-      { id: "agt-002", name: "数据质量分析助手", version: "v1.0" },
-      { id: "agt-003", name: "数据资产运营助手", version: "v1.1" },
-      { id: "agt-004", name: "公共数据分析助手", version: "v1.0" },
-      { id: "agt-005", name: "数据目录审核助手", version: "v1.0" },
-      { id: "agt-006", name: "数据产品运营助手", version: "v1.0" }
-    ]
-  },
-
   market: {
     featured: [
       { id: "cap-001", name: "智能编目", description: "基于大模型自动对数据集进行分类、标签标注和目录编制", category: "数据治理", rating: 4.8, reviews: 126, calls: 28430, status: "published", version: "2.1.0", tags: ["GPT-4o", "自动编目", "政企数据"], provider: "数据治理组", updatedAt: "2026-06-20", icon: "fa-folder-tree", color: "#4F46E5" },
@@ -218,34 +147,6 @@ const MockData = {
         { id: "cap-003", name: "运营助手", description: "数据质量监控和问题诊断", rating: 4.9, calls: 19240, icon: "fa-chart-line", color: "#10B981" }
       ]
     }
-  },
-
-  system: {
-    users: [
-      { id: "u-001", name: "张明", email: "zhangming@enterprise.com", role: "管理员", dept: "信息技术部", status: "active", lastLogin: "2026-06-28 09:12" },
-      { id: "u-002", name: "李娜", email: "lina@enterprise.com", role: "运维工程师", dept: "数据平台部", status: "active", lastLogin: "2026-06-27 17:45" },
-      { id: "u-003", name: "王强", email: "wangqiang@enterprise.com", role: "算法工程师", dept: "人工智能部", status: "active", lastLogin: "2026-06-28 10:03" },
-      { id: "u-004", name: "陈晓燕", email: "chenxiaoyan@enterprise.com", role: "数据运营", dept: "数据运营部", status: "active", lastLogin: "2026-06-26 14:22" },
-      { id: "u-005", name: "刘伟", email: "liuwei@enterprise.com", role: "开发工程师", dept: "开发平台部", status: "inactive", lastLogin: "2026-06-20 11:30" },
-      { id: "u-006", name: "赵雪", email: "zhaoxue@enterprise.com", role: "安全审计", dept: "安全合规部", status: "active", lastLogin: "2026-06-28 08:55" }
-    ],
-    roles: [
-      { id: "r-001", name: "管理员", desc: "平台最高权限，可管理所有模块", userCount: 2 },
-      { id: "r-002", name: "运维工程师", desc: "负责平台运维和监控", userCount: 3 },
-      { id: "r-003", name: "算法工程师", desc: "负责AI能力建设与Agent配置优化", userCount: 5 },
-      { id: "r-004", name: "数据运营", desc: "负责AI能力调用和数据分析", userCount: 12 },
-      { id: "r-005", name: "开发工程师", desc: "通过API/SDK接入AI能力", userCount: 8 }
-    ],
-    logs: [
-      { time: "2026-06-28 10:23:45", user: "张明", action: "能力发布", target: "智能编目 v2.1.0", result: "成功", ip: "10.0.1.15" },
-      { time: "2026-06-28 09:45:12", user: "系统", action: "MCP服务激活", target: "文件系统-MCP", result: "成功", ip: "127.0.0.1" },
-      { time: "2026-06-28 09:12:33", user: "陈晓燕", action: "知识库更新", target: "政企数据标准库", result: "成功", ip: "10.0.2.28" },
-      { time: "2026-06-27 17:30:08", user: "王强", action: "能力创建", target: "数据血缘分析", result: "成功", ip: "10.0.3.42" },
-      { time: "2026-06-27 16:08:21", user: "张明", action: "SDK发布", target: "Python SDK v1.2.0", result: "成功", ip: "10.0.1.15" },
-      { time: "2026-06-27 15:44:09", user: "李娜", action: "模型配置变更", target: "GPT-4o", result: "成功", ip: "10.0.2.11" },
-      { time: "2026-06-27 14:22:37", user: "刘伟", action: "API Key申请", target: "找数寻源", result: "成功", ip: "10.0.4.18" },
-      { time: "2026-06-27 11:05:52", user: "赵雪", action: "权限变更", target: "u-005", result: "成功", ip: "10.0.5.33" }
-    ]
   },
 
   monitor: {
@@ -753,6 +654,9 @@ const MockData = {
     }
   }
 };
+
+// Prompt 数据独立成 key(与 Prompt 模块对应), 兼容旧 analytics.promptStudio 来源
+MockData.prompt = MockData.analytics && MockData.analytics.promptStudio;
 
 async function loadMockData(filename) {
   const data = MockData[filename];
