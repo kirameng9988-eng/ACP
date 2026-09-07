@@ -573,6 +573,7 @@
   </div>
 
   <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/agent.js"></script>
   <script>
     const Experience = {
       capability: null,
@@ -587,9 +588,6 @@
       },
 
       loadData() {
-        this.data = getMockDataSync('market') || MockData.market;
-
-        // Get capability ID from URL
         const params = new URLSearchParams(window.location.search);
         const id = params.get('id');
         if (!id) {
@@ -597,14 +595,31 @@
           return;
         }
 
-        this.capability = this.data.capabilities.find(c => c.id === id);
-        if (!this.capability) {
-          this.capability = this.data.featured.find(c => c.id === id);
-        }
-        if (!this.capability) {
+        // Agent 即能力: 只允许体验已上架 Agent
+        const agent = (typeof AgentStore !== 'undefined')
+          ? AgentStore.list().find(a => a.id === id && a.status === 'published')
+          : null;
+        if (!agent) {
           this.showError('未找到该能力');
           return;
         }
+        this.capability = {
+          id: agent.id,
+          name: agent.name,
+          description: agent.description || '',
+          category: agent.category || '通用助手',
+          type: 'Agent',
+          version: String(agent.version || 'v1.0').replace(/^v/, ''),
+          provider: agent.creator || '平台',
+          owner: agent.creator || '平台',
+          rating: agent.rating || 4.5,
+          tags: [],
+          icon: 'fa-robot',
+          color: '#4F46E5',
+          calls: agent.calls || agent.usageCount || 0,
+          detail: {}
+        };
+        this.data = (typeof MockData !== 'undefined' && MockData.market) ? MockData.market : {};
 
         this.render();
         this.loadExamples();
