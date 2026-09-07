@@ -39,6 +39,15 @@
         </div>
       </div>
 
+      <!-- 能力使用申请审批 -->
+      <div class="admin-card" id="apply-panel" style="display:none; margin-bottom: var(--space-4); background:#FFF7ED; border:1px solid #FCD34D; border-radius: var(--radius-lg); padding: var(--space-4);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: var(--space-3);">
+          <span style="font-weight:600; color:#92400E;"><i class="fa-solid fa-file-circle-check"></i> 能力使用申请(待审核)</span>
+          <span style="font-size:var(--font-size-sm); color:#92400E;" id="apply-count"></span>
+        </div>
+        <div id="apply-list"></div>
+      </div>
+
       <!-- Data Table -->
       <div class="admin-table-wrapper">
         <table class="admin-table">
@@ -378,6 +387,48 @@
       }, 3000);
     }
 
+    // 渲染待审核的能力使用申请
+    function renderApplyList() {
+      const panel = document.getElementById('apply-panel');
+      const listEl = document.getElementById('apply-list');
+      const countEl = document.getElementById('apply-count');
+      const items = (typeof ApplyStore !== 'undefined') ? ApplyStore.list().filter(a => a.status === 'submitted') : [];
+      if (!panel) return;
+      panel.style.display = items.length ? 'block' : 'none';
+      if (countEl) countEl.textContent = items.length + ' 条待处理';
+      if (!items.length) return;
+      listEl.innerHTML = items.map(it => `
+        <div style="display:flex; gap: var(--space-3); align-items:center; padding: var(--space-2) 0; border-top:1px solid #FDE68A; flex-wrap:wrap;">
+          <div style="flex:1; min-width: 220px;">
+            <div><strong>${it.appName}</strong> 申请使用 <strong>${it.capabilityName}</strong>(${it.protocol})</div>
+            <div style="color: var(--color-text-secondary); font-size: var(--font-size-sm);">${it.useCase} · ${it.time}</div>
+          </div>
+          <div style="display:flex; gap: var(--space-2);">
+            <button class="admin-btn admin-btn-primary" onclick="handleApplyApprove('${it.id}')">通过并授权</button>
+            <button class="admin-btn admin-btn-secondary" onclick="handleApplyReject('${it.id}')">拒绝</button>
+          </div>
+        </div>`).join('');
+    }
+
+    // 通过申请: 自动创建/更新应用并授权对应能力
+    function handleApplyApprove(id) {
+      const item = ApplyStore.approve(id);
+      if (!item) { showToast('申请状态已变更或不存在', 'error'); return; }
+      showToast(`已为「${item.appName}」创建/更新应用并授权「${item.capabilityName}」`);
+      renderApplyList();
+      loadData();
+      renderTable();
+    }
+
+    // 拒绝申请
+    function handleApplyReject(id) {
+      const reason = prompt('拒绝原因(可留空)', '');
+      const item = ApplyStore.reject(id, reason || '');
+      if (!item) { showToast('申请状态已变更或不存在', 'error'); return; }
+      showToast('已拒绝该申请', 'success');
+      renderApplyList();
+    }
+
     // Event bindings
     document.getElementById('btn-search').addEventListener('click', handleSearch);
     document.getElementById('btn-reset').addEventListener('click', handleReset);
@@ -394,6 +445,12 @@
     // Init
     loadData();
     renderTable();
+    renderApplyList();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('acp-store-change', function () {
+        if (typeof ApplyStore !== 'undefined') renderApplyList();
+      });
+    }
   </script>
 </body>
 </html>
