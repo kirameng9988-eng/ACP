@@ -69,6 +69,27 @@ const Market = {
   loadMockData() {
     this.data = getMockDataSync('market') || MockData.market;
 
+    // 能力主数据统一来自 CapabilityStore(已上架); 旧 MockData.market 仅保留集成引导等兜底
+    this.registryCaps = (typeof CapabilityStore !== 'undefined') ? CapabilityStore.listPublished() : [];
+    if (!this.registryCaps.length) {
+      this.registryCaps = (this.data.capabilities || []).map(c => ({
+        id: c.id, name: c.name, description: c.description, category: c.category,
+        rating: c.rating, reviews: c.reviews, calls: c.calls, status: 'published',
+        version: c.version, tags: c.tags, provider: c.provider, owner: c.owner,
+        icon: c.icon, color: c.color, detail: c.detail, protocols: (c.detail && c.detail.protocols) || [],
+        type: '能力', updatedAt: c.updatedAt || (c.version || '')
+      }));
+    }
+    this.data.capabilities = this.registryCaps;
+    this.data.featured = this.registryCaps.slice().sort((a, b) => (b.calls || 0) - (a.calls || 0)).slice(0, 6);
+    // 分类聚合: 由能力业务域派生, 替换旧 Prompt/Agent/... 五类
+    const byCategory = {};
+    this.registryCaps.forEach(c => {
+      const key = c.category || '其他';
+      byCategory[key] = (byCategory[key] || 0) + 1;
+    });
+    this.data.categories = Object.keys(byCategory).map(name => ({ id: name, name, count: byCategory[name], icon: 'fa-tag' }));
+
     // Initialize mock applications
     this.applications = [
       { id: 'app-1', capabilityId: 'cap-001', capabilityName: '智能编目', appName: '数据治理平台', status: 'approved', time: '2024-01-15' },
@@ -323,28 +344,27 @@ const Market = {
   renderCategories() {
     const container = this.elements.categoryNav;
     const filterCategory = this.elements.filterCategory;
-    if (!this.data.categories) return;
-
-    // Render filter dropdown
+    const byCategory = {};
+    (this.data.capabilities || []).forEach(c => {
+      const key = c.category || '其他';
+      byCategory[key] = (byCategory[key] || 0) + 1;
+    });
+    const cats = Object.keys(byCategory);
     if (filterCategory) {
       filterCategory.innerHTML = '<option value="">全部分类</option>' +
-        this.data.categories.map(cat => `
-          <option value="${cat.id}">${cat.name}</option>
-        `).join('');
+        cats.map(name => `<option value="${name}">${name}</option>`).join('');
     }
-
-    // Render category navigation pills
     if (container) {
       container.innerHTML = `
         <div class="category-item ${this.currentCategory === 'all' ? 'active' : ''}" data-id="all">
           <i class="fa-solid fa-border-all"></i>
           <span>全部</span>
         </div>
-      ` + this.data.categories.map(cat => `
-        <div class="category-item ${this.currentCategory === cat.id ? 'active' : ''}" data-id="${cat.id}">
-          <i class="fa-solid ${cat.icon}"></i>
-          <span>${cat.name}</span>
-          <span class="count">${cat.count}</span>
+      ` + cats.map(name => `
+        <div class="category-item ${this.currentCategory === name ? 'active' : ''}" data-id="${name}">
+          <i class="fa-solid fa-tag"></i>
+          <span>${name}</span>
+          <span class="count">${byCategory[name]}</span>
         </div>
       `).join('');
 
@@ -364,19 +384,14 @@ const Market = {
 
     let filtered = [...this.data.capabilities];
 
-    // Filter by category
+    // Filter by category (导航 pills, 按业务域文本)
     if (this.currentCategory !== 'all') {
-      filtered = filtered.filter(cap => cap.categoryId === this.currentCategory);
-    }
-
-    // Filter by type
-    if (this.filterType) {
-      filtered = filtered.filter(cap => cap.type === this.filterType);
+      filtered = filtered.filter(cap => (cap.category || '其他') === this.currentCategory);
     }
 
     // Filter by category dropdown
     if (this.filterCategory) {
-      filtered = filtered.filter(cap => cap.categoryId === this.filterCategory);
+      filtered = filtered.filter(cap => (cap.category || '其他') === this.filterCategory);
     }
 
     // Filter by search query

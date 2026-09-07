@@ -573,6 +573,7 @@
   </div>
 
   <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/capability-registry.js"></script>
   <script>
     const Experience = {
       capability: null,
@@ -587,7 +588,10 @@
       },
 
       loadData() {
-        this.data = getMockDataSync('market') || MockData.market;
+        const registryCaps = (typeof CapabilityStore !== 'undefined') ? CapabilityStore.listPublished() : [];
+        this.data = registryCaps.length
+          ? { capabilities: registryCaps, featured: [] }
+          : (getMockDataSync('market') || MockData.market);
 
         // Get capability ID from URL
         const params = new URLSearchParams(window.location.search);
@@ -599,7 +603,11 @@
 
         this.capability = this.data.capabilities.find(c => c.id === id);
         if (!this.capability) {
-          this.capability = this.data.featured.find(c => c.id === id);
+          this.capability = ((this.data.featured || [])).find(c => c.id === id);
+        }
+        if (!this.capability && MockData && MockData.market) {
+          this.capability = (MockData.market.capabilities || []).find(c => c.id === id)
+            || (MockData.market.featured || []).find(c => c.id === id);
         }
         if (!this.capability) {
           this.showError('未找到该能力');
@@ -618,7 +626,7 @@
         document.getElementById('exp-title-icon').style.background = cap.color;
         document.getElementById('exp-title-icon-i').className = `fa-solid ${cap.icon}`;
         document.getElementById('exp-title-name').textContent = cap.name;
-        document.getElementById('exp-title-meta').textContent = `${cap.type || 'Prompt'} · ${cap.category} · v${cap.version}`;
+        document.getElementById('exp-title-meta').textContent = `${cap.type || 'AI能力'} · ${cap.category || '通用'} · v${cap.version || '-'}`;
 
         // Back button: navigate iframe back to market
         const backBtn = document.getElementById('exp-back-btn');
@@ -634,11 +642,11 @@
         document.getElementById('exp-info-meta').innerHTML = `
           <div class="exp-info-meta-item">
             <div class="exp-info-meta-label">版本</div>
-            <div class="exp-info-meta-value">v${cap.version}</div>
+            <div class="exp-info-meta-value">v${cap.version || '-'}</div>
           </div>
           <div class="exp-info-meta-item">
             <div class="exp-info-meta-label">类型</div>
-            <div class="exp-info-meta-value">${cap.type || 'Prompt'}</div>
+            <div class="exp-info-meta-value">${cap.type || 'AI能力'}</div>
           </div>
           <div class="exp-info-meta-item">
             <div class="exp-info-meta-label">提供者</div>
@@ -854,7 +862,7 @@
 
 📊 执行结果：
 - 能力：${cap.name}
-- 类型：${cap.type || 'Prompt'}
+  - 类型：${cap.type || 'AI能力'}
 - 处理状态：成功
 
 💡 提示：这是模拟响应，实际使用时请通过正式环境测试。`;
