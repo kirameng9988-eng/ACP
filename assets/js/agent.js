@@ -10,7 +10,8 @@ const AGENT_CATEGORIES = ['数据治理', '数据分析', '数据运营', '业�
 const AGENT_STATUS_META = {
   draft: { label: '草稿', cls: 'draft' },
   enabled: { label: '已启用', cls: 'enabled' },
-  published: { label: '已发布', cls: 'published' },
+  submitted: { label: '待审核', cls: 'warning' },
+  published: { label: '已上架', cls: 'published' },
   stopped: { label: '已停用', cls: 'stopped' }
 };
 
@@ -514,6 +515,12 @@ function seedAgents() {
   });
   const pub = (agent, version, note, date) => {
     agent.versions.unshift({ version, note, state: 'published', createdAt: date, creator: agent.creator, snap: snap(agent) });
+    agent.publishInfo = { time: date, approver: '林砚舟', result: 'approved', note };
+    agent.calls = agent.usageCount || 0;
+    agent.rating = agent.rating || 4.5;
+    agent.reviews = agent.reviews || 0;
+    agent.protocols = agent.protocols || ['MCP', 'OpenAPI', 'SDK'];
+    agent.applyMode = agent.applyMode || 'approval';
   };
   pub(seeds[0], 'v1.0', '首次发布：上线数据资源编目岗位。', '2026-08-20 09:30');
   pub(seeds[2], 'v1.0', '首次发布：上线数据资产运营岗位。', '2026-08-26 14:00');
@@ -626,6 +633,10 @@ const AgentStore = {
       version: 'v1.0',
       creator: '林砚舟',
       usageCount: 0, recent7d: 0,
+      protocols: (src.protocols || ['MCP', 'OpenAPI', 'SDK']).slice(),
+      applyMode: src.applyMode || 'approval',
+      calls: 0, rating: src.rating || 0, reviews: 0,
+      publishInfo: null,
       versions: [],
       createdAt: fmtNow(), updatedAt: fmtNow()
     };
@@ -644,8 +655,8 @@ const AgentStore = {
     return maxMinor >= 0 ? 'v1.' + (maxMinor + 1) : 'v1.0';
   },
 
-  /* 发布 Agent：生成已发布版本快照 */
-  publish(row, note) {
+  /* 提交发布审核: draft/enabled/stopped -> submitted, 生成候选版本快照 */
+  submitForReview(row, note) {
     const now = fmtNow();
     const version = this.nextVersion(row);
     const rowSnap = {
@@ -657,11 +668,65 @@ const AgentStore = {
     };
     row.versions = row.versions || [];
     row.versions.unshift({
-      version, state: 'published', note: (note && note.trim()) || '发布智能岗位。',
+      version, state: 'submitted', note: (note && note.trim()) || '提交发布审核。',
       createdAt: now, creator: '林砚舟', snap: rowSnap
     });
     row.version = version;
+    row.status = 'submitted';
+    row.publishInfo = { time: now, result: 'submitted', note: (note && note.trim()) || '' };
+    row.updatedAt = now;
+    this.upsert(row);
+    return row;
+  },
+
+  /* 审核通过: submitted -> published, 上架市场 */
+  approveReview(row, approver) {
+    const now = fmtNow();
+    if (!row || row.status !== 'submitted') return null;
     row.status = 'published';
+    if (row.versions && row.versions[0]) row.versions[0].state = 'published';
+    row.publishInfo = Object.assign({}, row.publishInfo || {}, {
+      time: now, approver: approver || '林砚舟', result: 'approved'
+    });
+    row.updatedAt = now;
+    this.upsert(row);
+    return row;
+  },
+
+  /* 驳回: submitted -> draft */
+  rejectReview(row, reason) {
+    const now = fmtNow();
+    if (!row || row.status !== 'submitted') return null;
+    row.status = 'draft';
+    if (row.versions && row.versions[0]) row.versions[0].state = 'rejected';
+    row.publishInfo = Object.assign({}, row.publishInfo || {}, {
+      time: now, result: 'rejected', reason: reason || ''
+    });
+    row.updatedAt = now;
+    this.upsert(row);
+    return row;
+  },
+
+  /* 已上架 Agent 发布新版本: 保持 published, 直接生成新版本快照 */
+  publishNewVersion(row, note) {
+    const now = fmtNow();
+    const version = this.nextVersion(row);
+    const rowSnap = {
+      name: row.name, roleName: row.roleName, category: row.category, description: row.description,
+      instructionsHtml: row.instructionsHtml, instructions: row.instructions,
+      skills: (row.skills || []).slice(), tools: (row.tools || []).map(t => ({ ...t })),
+      knowledgeBases: (row.knowledgeBases || []).slice(), agents: (row.agents || []).slice(),
+      model: row.model, settings: Object.assign({}, row.settings)
+    };
+    row.versions = row.versions || [];
+    row.versions.unshift({
+      version, state: 'published', note: (note && note.trim()) || '发布新版本。',
+      createdAt: now, creator: '林砚舟', snap: rowSnap
+    });
+    row.version = version;
+    row.publishInfo = Object.assign({}, row.publishInfo || {}, {
+      time: now, approver: '林砚舟', result: 'approved', note: (note && note.trim()) || ''
+    });
     row.updatedAt = now;
     this.upsert(row);
     return row;
