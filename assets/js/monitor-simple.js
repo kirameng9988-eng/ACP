@@ -6,7 +6,7 @@
 let trendChart = null;
 let currentTrendRange = '7d';
 
-// Mock数据（复用monitor.json的部分数据结构）
+// Mock数据(本地常量, 能力名称/数量由 CapabilityStore 派生)
 const MOCK_OVERVIEW = {
   totalCapabilities: 48,
   runningCapabilities: 42,
