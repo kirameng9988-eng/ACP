@@ -15,11 +15,6 @@
     <!-- MCP Hub Container -->
     <div class="mcp-hub">
 
-    <!-- ① MCP Overview Cards -->
-    <section class="mcp-overview" id="mcpOverview">
-      <!-- Rendered by JS -->
-    </section>
-
     <!-- Tab Navigation -->
     <div class="mcp-tabs">
       <button class="tab-item active mcp-tab-btn" data-tab="catalog" onclick="switchTab('catalog')">
@@ -28,21 +23,9 @@
       <button class="tab-item mcp-tab-btn" data-tab="playground" onclick="switchTab('playground')">
         <i class="fa-solid fa-play"></i> MCP在线调试
       </button>
-      <button class="tab-item mcp-tab-btn" data-tab="relations" onclick="switchTab('relations')">
-        <i class="fa-solid fa-link"></i> 调用关系
-      </button>
-      <button class="tab-item mcp-tab-btn" data-tab="monitor" onclick="switchTab('monitor')">
-        <i class="fa-solid fa-desktop"></i> 健康监控
-      </button>
-      <button class="tab-item mcp-tab-btn" data-tab="capability" onclick="switchTab('capability')">
-        <i class="fa-solid fa-cube"></i> AI能力关联
-      </button>
-      <button class="tab-item mcp-tab-btn" data-tab="open" onclick="switchTab('open')">
-        <i class="fa-solid fa-unlock"></i> 开放能力
-      </button>
     </div>
 
-    <!-- ②③ Server Catalog + Tool Browser -->
+    <!-- Server Catalog + Tool Browser -->
     <div class="mcp-tabs-content active" id="tab-catalog">
       <div class="mcp-main-content">
         <!-- Server Catalog Panel -->
@@ -92,7 +75,7 @@
       </div>
     </div>
 
-    <!-- ⑥ MCP Playground -->
+    <!-- MCP Playground -->
     <div class="mcp-tabs-content" id="tab-playground">
       <div class="playground-container">
         <div class="playground-main">
@@ -200,76 +183,6 @@
       </div>
     </div>
 
-    <!-- ④ Relations Graph -->
-    <div class="mcp-tabs-content" id="tab-relations">
-      <div class="relations-container">
-        <div class="relations-header">
-          <span class="relations-title">MCP 能力调用链</span>
-          <div class="relations-legend">
-            <span class="legend-item"><span class="legend-dot model"></span>AI模型</span>
-            <span class="legend-item"><span class="legend-dot workflow"></span>Workflow</span>
-            <span class="legend-item"><span class="legend-dot mcp"></span>MCP Server</span>
-            <span class="legend-item"><span class="legend-dot external"></span>第三方服务</span>
-          </div>
-        </div>
-        <div class="relations-body" id="relationsBody">
-          <!-- Rendered by JS -->
-        </div>
-      </div>
-    </div>
-
-    <!-- ⑦ Health Monitor -->
-    <div class="mcp-tabs-content" id="tab-monitor">
-      <div class="health-monitor-container" id="healthCards">
-        <!-- Rendered by JS -->
-      </div>
-      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-5);">
-        <div class="health-table-container">
-          <div class="health-table-header">
-            <span class="health-table-title">Server 健康状态</span>
-          </div>
-          <div class="health-table-wrapper">
-            <table class="health-table">
-              <thead>
-                <tr>
-                  <th>状态</th>
-                  <th>Server</th>
-                  <th>在线率</th>
-                  <th>响应时间</th>
-                  <th>失败率</th>
-                  <th>今日调用</th>
-                </tr>
-              </thead>
-              <tbody id="healthTableBody">
-                <!-- Rendered by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="recent-alerts">
-          <div class="recent-alerts-header">
-            <span class="recent-alerts-title">最近告警</span>
-          </div>
-          <div class="recent-alerts-list" id="alertsList">
-            <!-- Rendered by JS -->
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ⑧ AI Capability Relations -->
-    <div class="mcp-tabs-content" id="tab-capability">
-      <div class="capability-relations-container" id="capabilityRelations">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
-
-    <!-- ⑨ Open Capabilities -->
-    <div class="mcp-tabs-content" id="tab-open">
-      <div class="open-capabilities" id="openCapabilities">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
   </div>
 
   <!-- Server Detail Drawer -->

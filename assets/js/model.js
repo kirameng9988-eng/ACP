@@ -16,7 +16,6 @@ let mockData = {
 
 // Current State
 let currentState = {
-  selectedProvider: null,
   selectedModel: null,
   currentTab: 'library',
   playgroundInput: '',
@@ -24,7 +23,11 @@ let currentState = {
   playgroundModel: 'model-001',
   playgroundParams: {},
   sortField: 'updatedAt',
-  sortDirection: 'desc'
+  sortDirection: 'desc',
+  currentPage: 1,
+  pageSize: 5,
+  typeFilter: 'all',
+  testFilter: 'all'
 };
 
 // Inline Mock Data (fallback for file:// protocol)
@@ -106,18 +109,15 @@ const inlineMockData = {
   "relations": [
     {"modelId": "model-001", "modelName": "GPT-4o", "relations": [
       {"type": "capability", "id": "cap-001", "name": "智能问答", "count": 5},
-      {"type": "workflow", "id": "wf-001", "name": "客服对话流", "count": 3},
       {"type": "prompt", "id": "prompt-001", "name": "通用助手Prompt", "count": 12},
       {"type": "mcp", "id": "mcp-001", "name": "Web Search", "count": 2}
     ]},
     {"modelId": "model-009", "modelName": "DeepSeek-V2.5", "relations": [
       {"type": "capability", "id": "cap-002", "name": "代码生成", "count": 8},
-      {"type": "workflow", "id": "wf-002", "name": "代码评审流", "count": 2},
       {"type": "prompt", "id": "prompt-002", "name": "代码助手Prompt", "count": 6}
     ]},
     {"modelId": "model-005", "modelName": "Qwen-Max", "relations": [
       {"type": "capability", "id": "cap-003", "name": "中文理解", "count": 10},
-      {"type": "workflow", "id": "wf-003", "name": "内容审核流", "count": 4},
       {"type": "prompt", "id": "prompt-003", "name": "中文写作Prompt", "count": 15},
       {"type": "mcp", "id": "mcp-002", "name": "Document Parser", "count": 3}
     ]}
@@ -133,34 +133,29 @@ async function initModelHub() {
     // Fallback to inline data for file:// protocol
     mockData = inlineMockData;
   }
-  renderOverview();
-  renderProviders();
+  seedTestStatus();
   renderModelTable();
   initPlayground();
-  initAnalytics();
-  initRelations();
-  initProviderModalEvents();
+  initModelModalEvents();
 }
 
-// Initialize Provider Modal Events
-function initProviderModalEvents() {
-  // Logo selection
-  document.querySelectorAll('.provider-logo-option').forEach(opt => {
-    opt.addEventListener('click', () => {
-      document.querySelectorAll('.provider-logo-option').forEach(o => o.classList.remove('selected'));
-      opt.classList.add('selected');
-      document.getElementById('providerLogoPreview').textContent = opt.dataset.logo;
-    });
+// Seed connectivity-test metadata for existing records.
+// Active models default to a passed test (正常); inactive ones remain untested (未检测).
+function seedTestStatus() {
+  mockData.models.forEach((model, idx) => {
+    if (!model.testStatus) {
+      model.testStatus = model.status === 'active' ? 'ok' : 'untested';
+    }
+    if (model.testStatus === 'ok' && !model.lastTestAt) {
+      const base = model.updatedAt || '2026-06-01';
+      const hh = String(9 + (idx % 8)).padStart(2, '0');
+      model.lastTestAt = `${base} ${hh}:15`;
+    }
   });
+}
 
-  // Provider status switch toggle
-  const statusSwitch = document.getElementById('providerStatus');
-  if (statusSwitch) {
-    statusSwitch.addEventListener('change', () => {
-      document.getElementById('providerStatusLabel').textContent = statusSwitch.checked ? '启用' : '禁用';
-    });
-  }
-
+// Initialize Model Modal Events (switch label sync)
+function initModelModalEvents() {
   // Model status switch toggle
   const modelStatusSwitch = document.getElementById('modelStatus');
   if (modelStatusSwitch) {
@@ -178,243 +173,22 @@ function initProviderModalEvents() {
   }
 }
 
-// Render Overview Cards
-function renderOverview() {
-  const overview = mockData.overview;
-  const container = document.getElementById('modelOverview');
-  if (!container) return;
-
-  const formatNumber = (num) => {
-    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-    return num.toString();
-  };
-
-  const formatToken = (num) => {
-    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-    return num.toString();
-  };
-
-  container.innerHTML = `
-    <div class="overview-card">
-      <div class="overview-card-icon primary">
-        <i class="fa-solid fa-layer-group"></i>
-      </div>
-      <div class="overview-card-text">
-        <div class="overview-card-value">${overview.totalModels}</div>
-        <div class="overview-card-label">模型总数</div>
-      </div>
-    </div>
-    <div class="overview-card">
-      <div class="overview-card-icon success">
-        <i class="fa-solid fa-circle-check"></i>
-      </div>
-      <div class="overview-card-text">
-        <div class="overview-card-value">${overview.onlineModels}</div>
-        <div class="overview-card-label">在线模型</div>
-      </div>
-    </div>
-    <div class="overview-card">
-      <div class="overview-card-icon info">
-        <i class="fa-solid fa-building"></i>
-      </div>
-      <div class="overview-card-text">
-        <div class="overview-card-value">${overview.providerCount}</div>
-        <div class="overview-card-label">供应商数量</div>
-      </div>
-    </div>
-    <div class="overview-card">
-      <div class="overview-card-icon warning">
-        <i class="fa-solid fa-phone-volume"></i>
-      </div>
-      <div class="overview-card-text">
-        <div class="overview-card-value">${formatNumber(overview.totalCalls)}</div>
-        <div class="overview-card-label">累计调用次数</div>
-      </div>
-    </div>
-    <div class="overview-card">
-      <div class="overview-card-icon purple">
-        <i class="fa-solid fa-coins"></i>
-      </div>
-      <div class="overview-card-text">
-        <div class="overview-card-value">${formatToken(overview.todayTokenConsumption)}</div>
-        <div class="overview-card-label">今日Token消耗</div>
-      </div>
-    </div>
-    <div class="overview-card">
-      <div class="overview-card-icon cyan">
-        <i class="fa-solid fa-gauge-high"></i>
-      </div>
-      <div class="overview-card-text">
-        <div class="overview-card-value">${overview.avgResponseTime}ms</div>
-        <div class="overview-card-label">平均响应时间</div>
-      </div>
-    </div>
-  `;
-}
-
-// Render Provider List
-function renderProviders() {
-  const container = document.getElementById('providerList');
-  if (!container) return;
-
-  container.innerHTML = mockData.providers.map(provider => `
-    <div class="provider-item ${currentState.selectedProvider === provider.id ? 'active' : ''}"
-         data-provider-id="${provider.id}"
-         onclick="selectProvider('${provider.id}')">
-      <div class="provider-item-logo">${provider.logo}</div>
-      <div class="provider-item-info">
-        <div class="provider-item-name">${provider.name}</div>
-        <div class="provider-item-meta">${provider.modelsCount} 个模型</div>
-      </div>
-      <div class="provider-item-status ${provider.status === 'active' ? 'online' : 'offline'}"></div>
-      <div class="provider-item-actions">
-        <button class="provider-item-action" onclick="event.stopPropagation(); editProvider('${provider.id}')" title="编辑">
-          <i class="fa-solid fa-pen"></i>
-        </button>
-        <button class="provider-item-action danger" onclick="event.stopPropagation(); deleteProvider('${provider.id}')" title="删除">
-          <i class="fa-solid fa-trash"></i>
-        </button>
-      </div>
-    </div>
-  `).join('');
-}
-
-// Open Add Provider Modal
-function openAddProvider() {
-  document.getElementById('providerModalTitle').textContent = '新增供应商';
-  document.getElementById('providerForm').reset();
-  document.getElementById('providerId').value = '';
-  document.getElementById('providerLogoPreview').textContent = '🤖';
-  document.getElementById('providerStatus').checked = true;
-  document.getElementById('providerStatusLabel').textContent = '启用';
-  document.getElementById('providerModal').classList.add('show');
-
-  // Reset logo selection
-  document.querySelectorAll('.provider-logo-option').forEach(opt => opt.classList.remove('selected'));
-  document.querySelector('.provider-logo-option[data-logo="🤖"]').classList.add('selected');
-}
-
-// Edit Provider
-function editProvider(providerId) {
-  const provider = mockData.providers.find(p => p.id === providerId);
-  if (!provider) return;
-
-  document.getElementById('providerModalTitle').textContent = '编辑供应商';
-  document.getElementById('providerId').value = provider.id;
-  document.getElementById('providerName').value = provider.name;
-  document.getElementById('providerDescription').value = provider.description || '';
-  document.getElementById('providerStatus').checked = provider.status === 'active';
-  document.getElementById('providerStatusLabel').textContent = provider.status === 'active' ? '启用' : '禁用';
-  document.getElementById('providerLogoPreview').textContent = provider.logo;
-
-  // Set logo selection
-  document.querySelectorAll('.provider-logo-option').forEach(opt => {
-    opt.classList.toggle('selected', opt.dataset.logo === provider.logo);
-  });
-
-  document.getElementById('providerModal').classList.add('show');
-}
-
-// Close Provider Modal
-function closeProviderModal() {
-  document.getElementById('providerModal').classList.remove('show');
-}
-
-// Save Provider
-function saveProvider() {
-  const id = document.getElementById('providerId').value;
-  const name = document.getElementById('providerName').value.trim();
-  const logo = document.getElementById('providerLogoPreview').textContent;
-  const description = document.getElementById('providerDescription').value.trim();
-  const status = document.getElementById('providerStatus').checked ? 'active' : 'inactive';
-
-  if (!name) {
-    showToast('请输入供应商名称', 'warning');
-    return;
-  }
-
-  if (id) {
-    // Update existing
-    const provider = mockData.providers.find(p => p.id === id);
-    if (provider) {
-      provider.name = name;
-      provider.logo = logo;
-      provider.description = description;
-      provider.status = status;
-      showToast('供应商更新成功', 'success');
-    }
-  } else {
-    // Create new
-    const newId = 'provider-' + Date.now();
-    mockData.providers.push({
-      id: newId,
-      name,
-      logo,
-      description,
-      status,
-      modelsCount: 0
-    });
-    showToast('供应商添加成功', 'success');
-  }
-
-  closeProviderModal();
-  renderProviders();
-}
-
-// Delete Provider
+// Delete Confirm (model)
 let pendingDeleteId = null;
-let pendingDeleteType = null;
-
-function deleteProvider(providerId) {
-  pendingDeleteId = providerId;
-  pendingDeleteType = 'provider';
-  const provider = mockData.providers.find(p => p.id === providerId);
-  document.getElementById('deleteConfirmText').textContent =
-    `确定要删除供应商「${provider?.name}」吗？删除后，该供应商下的所有模型也将解除关联。此操作不可撤销。`;
-  document.getElementById('deleteConfirmModal').classList.add('show');
-}
 
 function closeDeleteModal() {
   document.getElementById('deleteConfirmModal').classList.remove('show');
   pendingDeleteId = null;
-  pendingDeleteType = null;
 }
 
-// Confirm Delete (provider or model)
 function confirmDelete() {
-  if (!pendingDeleteId || !pendingDeleteType) return;
+  if (!pendingDeleteId) return;
 
-  if (pendingDeleteType === 'provider') {
-    const provider = mockData.providers.find(p => p.id === pendingDeleteId);
-    // Unbind models under this provider (keep models, clear provider link)
-    mockData.models.forEach(m => {
-      if (m.providerId === pendingDeleteId) {
-        m.providerId = '';
-        m.provider = '';
-      }
-    });
-    mockData.providers = mockData.providers.filter(p => p.id !== pendingDeleteId);
-    closeDeleteModal();
-    renderProviders();
-    renderModelTable();
-    renderOverview();
-    showToast(`供应商「${provider?.name || ''}」已删除`, 'success');
-  } else if (pendingDeleteType === 'model') {
-    const model = mockData.models.find(m => m.id === pendingDeleteId);
-    const provider = mockData.providers.find(p => p.id === model?.providerId);
-    mockData.models = mockData.models.filter(m => m.id !== pendingDeleteId);
-    if (provider && provider.modelsCount > 0) provider.modelsCount--;
-    // Remove any relation entry for this model
-    mockData.relations = mockData.relations.filter(r => r.modelId !== pendingDeleteId);
-    closeDeleteModal();
-    renderModelTable();
-    renderOverview();
-    renderProviders();
-    if (currentState.currentTab === 'relations') renderRelations();
-    showToast(`模型「${model?.name || ''}」已删除`, 'success');
-  }
+  const model = mockData.models.find(m => m.id === pendingDeleteId);
+  mockData.models = mockData.models.filter(m => m.id !== pendingDeleteId);
+  closeDeleteModal();
+  renderModelTable();
+  showToast(`模型「${model?.name || ''}」已删除`, 'success');
 }
 
 // === Model Management ===
@@ -423,12 +197,13 @@ function openAddModel() {
   document.getElementById('modelModalTitle').textContent = '添加模型';
   document.getElementById('modelForm').reset();
   document.getElementById('modelId').value = '';
-  document.getElementById('modelStatus').checked = true;
-  document.getElementById('modelStatusLabel').textContent = '启用';
+  document.getElementById('modelStatus').checked = false;
+  document.getElementById('modelStatusLabel').textContent = '禁用';
   document.getElementById('modelDefault').checked = false;
   document.getElementById('modelDefaultLabel').textContent = '否';
   document.getElementById('modelApiKey').type = 'password';
   document.getElementById('apiKeyToggleIcon').className = 'fa-solid fa-eye';
+  resetModelConnTest();
 
   // Populate provider dropdown
   const providerSelect = document.getElementById('modelProvider');
@@ -456,6 +231,7 @@ function editModel(modelId) {
   document.getElementById('modelStatusLabel').textContent = model.status === 'active' ? '启用' : '禁用';
   document.getElementById('modelDefault').checked = model.isDefault;
   document.getElementById('modelDefaultLabel').textContent = model.isDefault ? '是' : '否';
+  resetModelConnTest(model.testStatus === 'ok' ? 'ok' : 'off');
 
   // Populate provider dropdown
   const providerSelect = document.getElementById('modelProvider');
@@ -463,6 +239,58 @@ function editModel(modelId) {
     mockData.providers.map(p => `<option value="${p.id}" ${p.id === model.providerId ? 'selected' : ''}>${p.logo} ${p.name}</option>`).join('');
 
   document.getElementById('modelModal').classList.add('show');
+}
+
+// Reset the in-modal connectivity test chip
+// state: 'ok' | 'off' | '' (idle)
+function resetModelConnTest(state = '') {
+  const btn = document.getElementById('modelConnTestBtn');
+  const res = document.getElementById('modelConnTestResult');
+  if (btn) btn.disabled = false;
+  if (!res) return;
+  res.className = 'model-conn-badge';
+  res.innerHTML = '';
+  if (state === 'ok') {
+    res.className = 'model-conn-badge ok';
+    res.innerHTML = '<i class="fa-solid fa-circle-check"></i> 正常';
+  } else if (state === 'off') {
+    res.className = 'model-conn-badge off';
+    res.innerHTML = '<i class="fa-solid fa-circle"></i> 未检测';
+  }
+}
+
+// Run in-modal connectivity test (mock, always passes on success)
+function runModelConnTest() {
+  const btn = document.getElementById('modelConnTestBtn');
+  const res = document.getElementById('modelConnTestResult');
+  const name = (document.getElementById('modelName')?.value || '').trim();
+  const providerId = document.getElementById('modelProvider')?.value || '';
+  const type = document.getElementById('modelType')?.value || '';
+
+  if (!name || !providerId || !type) {
+    showToast('请先填写模型名称、供应商和类型', 'warning');
+    return;
+  }
+  if (!btn || !res) return;
+
+  btn.disabled = true;
+  res.className = 'model-conn-badge testing';
+  res.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 检测中';
+  showToast('正在执行连通性测试…', 'info');
+
+  setTimeout(() => {
+    btn.disabled = false;
+    res.className = 'model-conn-badge ok';
+    res.innerHTML = '<i class="fa-solid fa-circle-check"></i> 正常';
+
+    // Auto-enable model on pass
+    const statusSwitch = document.getElementById('modelStatus');
+    if (statusSwitch && !statusSwitch.checked) {
+      statusSwitch.checked = true;
+      document.getElementById('modelStatusLabel').textContent = '启用';
+    }
+    showToast('连通性测试通过，模型已启用', 'success');
+  }, 900);
 }
 
 // Toggle API Key visibility
@@ -545,7 +373,9 @@ function saveModel() {
       avgLatency: 0,
       cost: 0.001,
       capabilities: [],
-      pricing: { input: 0.001, output: 0.002 }
+      pricing: { input: 0.001, output: 0.002 },
+      testStatus: status === 'active' ? 'ok' : 'untested',
+      lastTestAt: status === 'active' ? formatDateTime(new Date()) : null
     });
 
     // Update provider models count
@@ -565,25 +395,15 @@ function saveModel() {
 
   closeModelModal();
   renderModelTable();
-  renderOverview();
-  renderProviders();
 }
 
 // Delete Model
 function deleteModel(modelId) {
   pendingDeleteId = modelId;
-  pendingDeleteType = 'model';
   const model = mockData.models.find(m => m.id === modelId);
   document.getElementById('deleteConfirmText').textContent =
     `确定要删除模型「${model?.name}」吗？删除后，与该模型关联的AI能力也将解除关联。此操作不可撤销。`;
   document.getElementById('deleteConfirmModal').classList.add('show');
-}
-
-// Select Provider
-function selectProvider(providerId) {
-  currentState.selectedProvider = currentState.selectedProvider === providerId ? null : providerId;
-  renderProviders();
-  renderModelTable();
 }
 
 // Render Model Table
@@ -592,11 +412,6 @@ function renderModelTable() {
   if (!container) return;
 
   let models = mockData.models;
-
-  // Filter by provider if selected
-  if (currentState.selectedProvider) {
-    models = models.filter(m => m.providerId === currentState.selectedProvider);
-  }
 
   // Apply search filter
   const searchInput = document.getElementById('modelSearch');
@@ -609,20 +424,19 @@ function renderModelTable() {
     );
   }
 
-  // Apply type filter
-  const typeFilter = document.querySelector('.model-filter-btn.active[data-filter]');
-  if (typeFilter) {
-    const filterType = typeFilter.dataset.filter;
-    if (filterType !== 'all') {
-      if (filterType === 'online') {
-        models = models.filter(m => m.status === 'active');
-      } else if (filterType === 'offline') {
-        models = models.filter(m => m.status === 'inactive');
-      } else if (filterType === 'default') {
-        models = models.filter(m => m.isDefault);
-      } else {
-        models = models.filter(m => m.type === filterType);
-      }
+  // Apply type filter (dropdown)
+  if (currentState.typeFilter !== 'all') {
+    models = models.filter(m => m.type === currentState.typeFilter);
+  }
+
+  // Apply test/status filter (dropdown)
+  if (currentState.testFilter !== 'all') {
+    if (currentState.testFilter === 'online') {
+      models = models.filter(m => m.status === 'active');
+    } else if (currentState.testFilter === 'offline') {
+      models = models.filter(m => m.status === 'inactive');
+    } else if (currentState.testFilter === 'default') {
+      models = models.filter(m => m.isDefault);
     }
   }
 
@@ -641,22 +455,47 @@ function renderModelTable() {
     return 0;
   });
 
+  // Calculate pagination
+  const totalItems = models.length;
+  const totalPages = Math.ceil(totalItems / currentState.pageSize) || 1;
+  if (currentState.currentPage > totalPages) currentState.currentPage = 1;
+
+  const startIndex = (currentState.currentPage - 1) * currentState.pageSize;
+  const endIndex = startIndex + currentState.pageSize;
+  const paginatedModels = models.slice(startIndex, endIndex);
+
   if (models.length === 0) {
     container.innerHTML = `
       <tr>
-        <td colspan="6">
+        <td colspan="7">
           <div class="model-empty-state">
             <div class="model-empty-state-icon"><i class="fa-solid fa-microchip"></i></div>
             <div class="model-empty-state-title">未找到模型</div>
-            <div class="model-empty-state-desc">请尝试调整搜索条件或选择其他供应商</div>
+            <div class="model-empty-state-desc">请尝试调整搜索或筛选条件</div>
           </div>
         </td>
       </tr>
     `;
+    document.getElementById('modelPagination')?.remove();
     return;
   }
 
-  container.innerHTML = models.map(model => `
+  container.innerHTML = paginatedModels.map(model => {
+    const provider = mockData.providers.find(p => p.id === model.providerId);
+
+    // Test status resolution: explicit field, else derive from enable state
+    const testStatus = model.testStatus || (model.status === 'active' ? 'ok' : 'untested');
+    const testMetaMap = {
+      ok:       { cls: 'ok',       icon: 'fa-solid fa-circle-check', text: '正常' },
+      untested: { cls: 'off',      icon: 'fa-solid fa-circle',       text: '未检测' },
+      testing:  { cls: 'testing',  icon: 'fa-solid fa-spinner fa-spin', text: '检测中' },
+      fail:     { cls: 'fail',     icon: 'fa-solid fa-circle-xmark', text: '异常' }
+    };
+    const testMeta = testMetaMap[testStatus] || testMetaMap.untested;
+    const isTesting = testStatus === 'testing';
+    const testTime = (testStatus === 'ok' && (model.lastTestAt || model.updatedAt)) || '';
+
+    return `
     <tr class="${currentState.selectedModel === model.id ? 'selected' : ''}"
         data-model-id="${model.id}"
         onclick="selectModel('${model.id}')">
@@ -664,8 +503,13 @@ function renderModelTable() {
         <div class="model-name-cell">
           <div>
             <div class="model-name">${model.name}</div>
-            <div class="model-series-badge">${model.provider || '未分配'}</div>
+            ${model.series ? `<div class="model-series-badge">${model.series}${model.version ? ' · ' + model.version : ''}</div>` : ''}
           </div>
+        </div>
+      </td>
+      <td>
+        <div class="model-provider-cell">
+          <span>${model.provider || '未分配'}</span>
         </div>
       </td>
       <td>
@@ -674,30 +518,143 @@ function renderModelTable() {
         </span>
       </td>
       <td>
-        <span class="model-status ${model.status}">
-          <span class="model-status-dot"></span>
-          ${model.status === 'active' ? '在线' : '离线'}
-        </span>
+        <div class="model-test-result">
+          <span class="model-conn-badge ${testMeta.cls}">
+            <i class="${testMeta.icon}"></i> ${testMeta.text}
+          </span>
+          ${testTime ? `<span class="model-test-time" title="最近检测时间">${testTime}</span>` : ''}
+        </div>
       </td>
       <td>
         ${model.isDefault ? '<span class="model-default-badge"><i class="fa-solid fa-star"></i> 默认</span>' : '-'}
       </td>
       <td>${model.updatedAt}</td>
       <td>
-        <div class="model-action-btns">
-          <button class="btn btn-icon btn-sm" onclick="event.stopPropagation(); openModelDetail('${model.id}')" title="查看详情">
-            <i class="fa-solid fa-eye"></i>
-          </button>
-          <button class="btn btn-icon btn-sm" onclick="event.stopPropagation(); editModel('${model.id}')" title="编辑">
-            <i class="fa-solid fa-pen"></i>
-          </button>
-          <button class="btn btn-icon btn-sm" onclick="event.stopPropagation(); deleteModel('${model.id}')" title="删除">
-            <i class="fa-solid fa-trash"></i>
-          </button>
+        <div class="model-op-cell">
+          <div class="model-action-btns">
+            <button class="btn btn-icon btn-sm" onclick="event.stopPropagation(); openModelDetail('${model.id}')" title="查看详情">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+            <button class="btn btn-icon btn-sm" onclick="event.stopPropagation(); runModelTest('${model.id}')" title="连通性测试" ${isTesting ? 'disabled' : ''}>
+              <i class="fa-solid ${isTesting ? 'fa-spinner fa-spin' : 'fa-bolt'}"></i>
+            </button>
+            <button class="btn btn-icon btn-sm" onclick="event.stopPropagation(); editModel('${model.id}')" title="编辑">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button class="btn btn-icon btn-sm" onclick="event.stopPropagation(); deleteModel('${model.id}')" title="删除">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
         </div>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
+
+  // Render pagination
+  renderPagination(totalItems, totalPages);
+}
+
+// Render Pagination
+function renderPagination(totalItems, totalPages) {
+  let pagination = document.getElementById('modelPagination');
+  if (!pagination) {
+    pagination = document.createElement('div');
+    pagination.id = 'modelPagination';
+    pagination.className = 'model-pagination';
+    const tableWrapper = document.querySelector('.model-table-wrapper');
+    tableWrapper.parentNode.insertBefore(pagination, tableWrapper.nextSibling);
+  }
+
+  const startItem = (currentState.currentPage - 1) * currentState.pageSize + 1;
+  const endItem = Math.min(currentState.currentPage * currentState.pageSize, totalItems);
+
+  pagination.innerHTML = `
+    <div class="pagination-info">
+      显示 ${startItem}-${endItem} 条，共 ${totalItems} 条
+    </div>
+    <div class="pagination-controls">
+      <button class="btn btn-sm btn-secondary" onclick="goToPage(1)" ${currentState.currentPage === 1 ? 'disabled' : ''}>
+        <i class="fa-solid fa-angle-left"></i><i class="fa-solid fa-angle-left"></i>
+      </button>
+      <button class="btn btn-sm btn-secondary" onclick="goToPage(currentState.currentPage - 1)" ${currentState.currentPage === 1 ? 'disabled' : ''}>
+        <i class="fa-solid fa-angle-left"></i>
+      </button>
+      <span class="pagination-pages">第 ${currentState.currentPage} / ${totalPages} 页</span>
+      <button class="btn btn-sm btn-secondary" onclick="goToPage(currentState.currentPage + 1)" ${currentState.currentPage === totalPages ? 'disabled' : ''}>
+        <i class="fa-solid fa-angle-right"></i>
+      </button>
+      <button class="btn btn-sm btn-secondary" onclick="goToPage(${totalPages})" ${currentState.currentPage === totalPages ? 'disabled' : ''}>
+        <i class="fa-solid fa-angle-right"></i><i class="fa-solid fa-angle-right"></i>
+      </button>
+    </div>
+  `;
+}
+
+// Go to specific page
+function goToPage(page) {
+  const models = getFilteredModels();
+  const totalPages = Math.ceil(models.length / currentState.pageSize) || 1;
+  if (page < 1 || page > totalPages) return;
+  currentState.currentPage = page;
+  renderModelTable();
+}
+
+// Get filtered models (for pagination)
+function getFilteredModels() {
+  let models = mockData.models;
+
+  const searchInput = document.getElementById('modelSearch');
+  if (searchInput && searchInput.value.trim()) {
+    const query = searchInput.value.toLowerCase();
+    models = models.filter(m =>
+      m.name.toLowerCase().includes(query) ||
+      m.provider.toLowerCase().includes(query) ||
+      m.type.toLowerCase().includes(query)
+    );
+  }
+
+  if (currentState.typeFilter !== 'all') {
+    models = models.filter(m => m.type === currentState.typeFilter);
+  }
+
+  if (currentState.testFilter !== 'all') {
+    if (currentState.testFilter === 'online') {
+      models = models.filter(m => m.status === 'active');
+    } else if (currentState.testFilter === 'offline') {
+      models = models.filter(m => m.status === 'inactive');
+    } else if (currentState.testFilter === 'default') {
+      models = models.filter(m => m.isDefault);
+    }
+  }
+
+  return models;
+}
+
+// Run connectivity test for a model row (mock, always passes after delay)
+function runModelTest(modelId) {
+  const model = mockData.models.find(m => m.id === modelId);
+  if (!model || model.testStatus === 'testing') return;
+
+  model.testStatus = 'testing';
+  renderModelTable();
+  showToast(`正在对「${model.name}」执行连通性测试…`, 'info');
+
+  setTimeout(() => {
+    // Mock result: always passes
+    model.testStatus = 'ok';
+    model.status = 'active';
+    model.lastTestAt = formatDateTime(new Date());
+    model.updatedAt = model.updatedAt || new Date().toISOString().split('T')[0];
+    renderModelTable();
+    showToast(`「${model.name}」连通性测试通过，连接正常`, 'success');
+  }, 900);
+}
+
+// Format a Date into 'YYYY-MM-DD HH:mm'
+function formatDateTime(date) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 // Select Model from Table
@@ -792,10 +749,6 @@ function renderModelDetailContent(model) {
           <div class="model-detail-stat-value">${model.avgLatency}ms</div>
           <div class="model-detail-stat-label">平均延迟</div>
         </div>
-        <div class="model-detail-stat">
-          <div class="model-detail-stat-value">$${model.cost.toFixed(4)}</div>
-          <div class="model-detail-stat-label">单次成本</div>
-        </div>
       </div>
     </div>
 
@@ -839,49 +792,6 @@ function renderModelDetailContent(model) {
         `).join('')}
       </div>
     </div>
-
-    <div class="model-detail-section">
-      <div class="model-detail-section-title">
-        <i class="fa-solid fa-dollar-sign"></i> 价格信息
-      </div>
-      <table class="model-pricing-table">
-        <thead>
-          <tr>
-            <th>类型</th>
-            <th>价格 ($/1K Tokens)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Input</td>
-            <td class="model-pricing-value">$${model.pricing ? model.pricing.input.toFixed(4) : '0.0000'}</td>
-          </tr>
-          <tr>
-            <td>Output</td>
-            <td class="model-pricing-value">$${model.pricing ? model.pricing.output.toFixed(4) : '0.0000'}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    ${relation ? `
-    <div class="model-detail-section">
-      <div class="model-detail-section-title">
-        <i class="fa-solid fa-link"></i> 关联的AI能力
-      </div>
-      <div class="relation-items">
-        ${relation.relations.map(rel => `
-          <div class="relation-item">
-            <div class="relation-item-icon ${rel.type}">
-              <i class="fa-solid fa-${rel.type === 'capability' ? 'cubes' : rel.type === 'workflow' ? 'diagram-project' : rel.type === 'prompt' ? 'terminal' : 'plug'}"></i>
-            </div>
-            <span class="relation-item-name">${rel.name}</span>
-            <span class="relation-item-count">${rel.count} 个</span>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-    ` : ''}
   `;
 }
 
@@ -917,11 +827,6 @@ function switchTab(tabName) {
   document.querySelectorAll('.model-tabs-content').forEach(content => {
     content.classList.toggle('active', content.id === `tab-${tabName}`);
   });
-
-  // Re-render if needed
-  if (tabName === 'analytics') {
-    renderAnalytics();
-  }
 }
 
 // Initialize Playground
@@ -1202,370 +1107,42 @@ function updateParam(paramName, value) {
   currentState.playgroundParams[paramName] = param;
 }
 
-// Initialize Analytics
-function initAnalytics() {
-  renderAnalytics();
+// Filter dropdown handlers
+function handleTypeFilterChange(value) {
+  currentState.typeFilter = value;
+  currentState.currentPage = 1;
+  renderModelTable();
 }
 
-// Render Analytics
-function renderAnalytics() {
-  const analytics = mockData.analytics;
-
-  // Update summary cards
-  const todayStats = document.getElementById('analyticsTodayStats');
-  if (todayStats) {
-    todayStats.innerHTML = `
-      <div class="analytics-card">
-        <div class="analytics-card-label">今日调用</div>
-        <div class="analytics-card-value">${formatNumber(analytics.today.calls)}</div>
-      </div>
-      <div class="analytics-card">
-        <div class="analytics-card-label">Token消耗</div>
-        <div class="analytics-card-value">${formatNumber(analytics.today.tokens)}</div>
-      </div>
-      <div class="analytics-card">
-        <div class="analytics-card-label">平均耗时</div>
-        <div class="analytics-card-value">${analytics.today.avgLatency}ms</div>
-      </div>
-      <div class="analytics-card">
-        <div class="analytics-card-label">成功率</div>
-        <div class="analytics-card-value">${analytics.today.successRate}%</div>
-      </div>
-    `;
-  }
-
-  // Render trend chart
-  const trendChart = document.getElementById('analyticsTrendChart');
-  if (trendChart) {
-    const maxCalls = Math.max(...analytics.trend7Days.map(d => d.calls));
-    const days = analytics.trend7Days.map(d => {
-      const date = new Date(d.date);
-      return date.getDate() + '日';
-    });
-    const calls = analytics.trend7Days.map(d => d.calls);
-    const costs = analytics.trend7Days.map(d => d.cost);
-    const maxCost = Math.max(...costs);
-
-    trendChart.innerHTML = `
-      <div class="chart-container">
-        <div class="chart-legend">
-          <span class="chart-legend-item"><span class="legend-dot calls"></span>调用次数</span>
-          <span class="chart-legend-item"><span class="legend-dot cost"></span>成本(元)</span>
-        </div>
-        <div class="chart-bars">
-          ${analytics.trend7Days.map((d, i) => `
-            <div class="chart-bar-group">
-              <div class="chart-bar-wrapper">
-                <div class="chart-bar calls" style="height: ${(d.calls / maxCalls * 100).toFixed(1)}%" title="${formatNumber(d.calls)}次"></div>
-                <div class="chart-bar cost" style="height: ${(d.cost / maxCost * 100).toFixed(1)}%" title="¥${d.cost.toFixed(1)}"></div>
-              </div>
-              <div class="chart-label">${days[i]}</div>
-              <div class="chart-value">${formatNumber(d.calls)}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  }
-
-  // Render top models
-  const topModels = document.getElementById('analyticsTopModels');
-  if (topModels) {
-    const maxCalls = Math.max(...analytics.topModels.map(m => m.calls));
-    const colors = ['#4F46E5', '#7C3AED', '#0891B2', '#059669'];
-
-    topModels.innerHTML = `
-      <div class="ranking-container">
-        ${analytics.topModels.map((m, i) => `
-          <div class="ranking-item">
-            <div class="ranking-rank ${i < 3 ? 'top-' + (i + 1) : ''}">${i + 1}</div>
-            <div class="ranking-info">
-              <div class="ranking-name">${m.modelName}</div>
-              <div class="ranking-bar-wrapper">
-                <div class="ranking-bar" style="width: ${(m.calls / maxCalls * 100).toFixed(1)}%; background: ${colors[i] || colors[3]};"></div>
-              </div>
-            </div>
-            <div class="ranking-stats">
-              <div class="ranking-calls">${formatNumber(m.calls)}</div>
-              <div class="ranking-percent">${m.percentage}%</div>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
+function handleTestFilterChange(value) {
+  currentState.testFilter = value;
+  currentState.currentPage = 1;
+  renderModelTable();
 }
 
-// Initialize Relations
-function initRelations() {
-  renderRelations();
-}
-
-// Render Relations
-function renderRelations() {
-  const container = document.getElementById('relationsContainer');
-  if (!container) return;
-
-  const relations = mockData.relations;
-
-  container.innerHTML = `
-    <div class="relation-cards">
-      ${relations.map(rel => {
-        const model = mockData.models.find(m => m.id === rel.modelId);
-        const provider = mockData.providers.find(p => p.id === model?.providerId);
-        return `
-          <div class="relation-card" onclick="showModelRelations('${rel.modelId}')">
-            <div class="relation-card-header">
-              <div class="relation-card-icon" style="background: var(--color-primary-light); color: var(--color-primary);">
-                ${provider?.logo || '🤖'}
-              </div>
-              <div class="relation-card-info">
-                <div class="relation-card-model">${model?.name || rel.modelName}</div>
-                <div class="relation-card-provider">${provider?.name || ''}</div>
-              </div>
-            </div>
-            <div class="relation-items">
-              ${rel.relations.map(item => `
-                <div class="relation-item">
-                  <div class="relation-item-icon ${item.type}">
-                    <i class="fa-solid fa-${item.type === 'capability' ? 'cubes' : item.type === 'workflow' ? 'diagram-project' : item.type === 'prompt' ? 'terminal' : 'plug'}"></i>
-                  </div>
-                  <span class="relation-item-name">${item.name}</span>
-                  <span class="relation-item-count">${item.count} 个</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }).join('')}
-    </div>
-  `;
-}
-
-// Show Model Relations (switch to playground)
-function showModelRelations(modelId) {
-  switchTab('playground');
-  currentState.playgroundModel = modelId;
-  const select = document.getElementById('playgroundModelSelect');
-  if (select) {
-    select.value = modelId;
-  }
-}
-
-// Filter button click
+// Legacy filter click (kept for compatibility)
 function handleFilterClick(filterType) {
-  document.querySelectorAll('.model-filter-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.filter === filterType);
-  });
+  if (filterType === 'online') {
+    document.getElementById('testFilterSelect').value = 'online';
+    currentState.testFilter = 'online';
+  } else if (filterType === 'offline') {
+    document.getElementById('testFilterSelect').value = 'offline';
+    currentState.testFilter = 'offline';
+  } else if (filterType === 'default') {
+    document.getElementById('testFilterSelect').value = 'default';
+    currentState.testFilter = 'default';
+  } else {
+    document.getElementById('typeFilterSelect').value = filterType === 'all' ? 'all' : filterType;
+    currentState.typeFilter = filterType;
+  }
+  currentState.currentPage = 1;
   renderModelTable();
 }
 
 // Search handler
 function handleSearch() {
+  currentState.currentPage = 1;
   renderModelTable();
-}
-
-// === Batch Import ===
-let importData = [];
-
-function openImportModal() {
-  document.getElementById('importModal').classList.add('show');
-  resetImportState();
-}
-
-function closeImportModal() {
-  document.getElementById('importModal').classList.remove('show');
-  resetImportState();
-}
-
-function resetImportState() {
-  importData = [];
-  document.getElementById('importFileInput').value = '';
-  document.getElementById('importFileName').textContent = '未选择文件';
-  document.getElementById('importPreview').style.display = 'none';
-  document.getElementById('importResult').style.display = 'none';
-  document.getElementById('importResultDesc').textContent = '等待上传文件...';
-  document.getElementById('importConfirmBtn').disabled = true;
-
-  document.querySelectorAll('.import-step').forEach((step, i) => {
-    step.classList.toggle('active', i === 0);
-    step.classList.toggle('completed', false);
-  });
-}
-
-function downloadImportTemplate() {
-  const template = '模型名称,供应商,类型,API地址,描述\n';
-  const blob = new Blob(['﻿' + template], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = '模型导入模板.csv';
-  link.click();
-  showToast('模板下载成功', 'success');
-}
-
-function handleFileSelect(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  document.getElementById('importFileName').textContent = file.name;
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const text = e.target.result;
-      const lines = text.split('\n').filter(line => line.trim());
-
-      if (lines.length < 2) {
-        showToast('文件内容为空或格式不正确', 'error');
-        return;
-      }
-
-      // Parse CSV
-      const headers = parseCSVLine(lines[0]);
-      importData = [];
-
-      for (let i = 1; i < lines.length; i++) {
-        const values = parseCSVLine(lines[i]);
-        if (values.length >= 4) {
-          const row = {};
-          headers.forEach((h, idx) => {
-            row[h.trim()] = values[idx] ? values[idx].trim() : '';
-          });
-          importData.push(row);
-        }
-      }
-
-      if (importData.length === 0) {
-        showToast('未解析到有效数据', 'error');
-        return;
-      }
-
-      // Show preview
-      showImportPreview(headers);
-
-      // Mark step 2 as completed
-      document.querySelectorAll('.import-step')[1].classList.add('completed');
-
-      // Enable confirm button
-      document.getElementById('importConfirmBtn').disabled = false;
-      document.getElementById('importResultDesc').textContent = `已解析 ${importData.length} 条数据，确认导入？`;
-
-    } catch (err) {
-      showToast('文件解析失败：' + err.message, 'error');
-    }
-  };
-  reader.readAsText(file);
-}
-
-function parseCSVLine(line) {
-  const result = [];
-  let current = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-    if (char === '"') {
-      inQuotes = !inQuotes;
-    } else if (char === ',' && !inQuotes) {
-      result.push(current);
-      current = '';
-    } else {
-      current += char;
-    }
-  }
-  result.push(current);
-  return result;
-}
-
-function showImportPreview(headers) {
-  const preview = document.getElementById('importPreview');
-  const head = document.getElementById('importPreviewHead');
-  const body = document.getElementById('importPreviewBody');
-  const count = document.getElementById('importPreviewCount');
-
-  count.textContent = importData.length;
-
-  head.innerHTML = '<tr>' + headers.map(h => `<th>${h.trim()}</th>`).join('') + '</tr>';
-
-  body.innerHTML = importData.slice(0, 5).map(row => {
-    return '<tr>' + headers.map(h => `<td>${row[h.trim()] || ''}</td>`).join('') + '</tr>';
-  }).join('');
-
-  if (importData.length > 5) {
-    body.innerHTML += `<tr><td colspan="${headers.length}" style="text-align:center;color:var(--color-text-muted);">... 还有 ${importData.length - 5} 条</td></tr>`;
-  }
-
-  preview.style.display = 'block';
-}
-
-function confirmImport() {
-  let successCount = 0;
-  let failedCount = 0;
-
-  importData.forEach(row => {
-    try {
-      const providerName = row['供应商'] || row['provider'];
-      let provider = mockData.providers.find(p => p.name === providerName);
-
-      if (!provider) {
-        // Create provider if not exists
-        const newProviderId = 'provider-' + Date.now() + Math.random().toString(36).substr(2, 5);
-        provider = {
-          id: newProviderId,
-          name: providerName,
-          logo: '🤖',
-          description: '',
-          status: 'active',
-          modelsCount: 0
-        };
-        mockData.providers.push(provider);
-      }
-
-      const modelId = 'model-' + Date.now() + Math.random().toString(36).substr(2, 5);
-      mockData.models.push({
-        id: modelId,
-        name: row['模型名称'] || row['name'] || '未命名',
-        providerId: provider.id,
-        provider: provider.name,
-        type: row['类型'] || row['type'] || '大语言模型',
-        endpoint: row['API地址'] || row['endpoint'] || '',
-        description: row['描述'] || row['description'] || '',
-        status: 'active',
-        isDefault: false,
-        updatedAt: new Date().toISOString().split('T')[0],
-        calls: 0,
-        avgLatency: 0,
-        cost: 0.001,
-        capabilities: [],
-        pricing: { input: 0.001, output: 0.002 }
-      });
-
-      provider.modelsCount++;
-      successCount++;
-    } catch (err) {
-      failedCount++;
-    }
-  });
-
-  // Show result
-  document.getElementById('importSuccessCount').textContent = successCount;
-  document.getElementById('importFailedCount').textContent = failedCount;
-  document.getElementById('importResult').style.display = 'flex';
-  document.getElementById('importResultDesc').textContent = '导入完成';
-  document.getElementById('importConfirmBtn').disabled = true;
-
-  // Mark step 3
-  document.querySelectorAll('.import-step')[2].classList.add('completed');
-
-  if (successCount > 0) {
-    renderModelTable();
-    renderProviders();
-    renderOverview();
-    showToast(`成功导入 ${successCount} 个模型`, 'success');
-  }
-  if (failedCount > 0) {
-    showToast(`${failedCount} 个模型导入失败`, 'error');
-  }
 }
 
 // Sort dropdown toggle
@@ -1579,6 +1156,7 @@ function toggleSortDropdown() {
 function handleSort(field, direction) {
   currentState.sortField = field;
   currentState.sortDirection = direction;
+  currentState.currentPage = 1;
 
   // Update sort indicator icons
   document.querySelectorAll('.model-table th.sortable').forEach(th => {
@@ -1655,13 +1233,23 @@ function createToastContainer() {
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', initModelHub);
 
-// Switch Playground Tab
+// Switch Playground Tab (user/system prompt)
 function switchPlaygroundTab(tab) {
-  document.querySelectorAll('.playground-tab').forEach(t => {
+  document.querySelectorAll('.playground-prompt-tabs .playground-tab').forEach(t => {
     t.classList.toggle('active', t.dataset.tab === tab);
   });
   document.getElementById('userPromptWrapper').style.display = tab === 'user' ? 'flex' : 'none';
   document.getElementById('systemPromptWrapper').style.display = tab === 'system' ? 'flex' : 'none';
+}
+
+// Switch Playground Sidebar Tab (prompt/params/response)
+function switchPlaygroundSidebarTab(tab) {
+  document.querySelectorAll('.playground-sidebar-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+  });
+  document.getElementById('playgroundPanelPrompt').style.display = tab === 'prompt' ? 'block' : 'none';
+  document.getElementById('playgroundPanelParams').style.display = tab === 'params' ? 'block' : 'none';
+  document.getElementById('playgroundPanelResponse').style.display = tab === 'response' ? 'block' : 'none';
 }
 
 // Clear Playground Input
@@ -1673,7 +1261,6 @@ function clearPlaygroundInput() {
 }
 
 // Export functions for global access
-window.selectProvider = selectProvider;
 window.selectModel = selectModel;
 window.openModelDetail = openModelDetail;
 window.closeModelDetail = closeModelDetail;
@@ -1682,12 +1269,9 @@ window.switchTab = switchTab;
 window.handleFilterClick = handleFilterClick;
 window.handleSearch = handleSearch;
 window.updateParam = updateParam;
-window.showModelRelations = showModelRelations;
-window.openAddProvider = openAddProvider;
-window.editProvider = editProvider;
-window.closeProviderModal = closeProviderModal;
-window.saveProvider = saveProvider;
-window.deleteProvider = deleteProvider;
+window.runModelTest = runModelTest;
+window.runModelConnTest = runModelConnTest;
+window.resetModelConnTest = resetModelConnTest;
 window.closeDeleteModal = closeDeleteModal;
 window.confirmDelete = confirmDelete;
 window.openAddModel = openAddModel;
@@ -1698,11 +1282,9 @@ window.deleteModel = deleteModel;
 window.copyToClipboard = copyToClipboard;
 window.handleSort = handleSort;
 window.toggleSortDropdown = toggleSortDropdown;
-window.openImportModal = openImportModal;
-window.closeImportModal = closeImportModal;
-window.downloadImportTemplate = downloadImportTemplate;
-window.handleFileSelect = handleFileSelect;
-window.confirmImport = confirmImport;
 window.toggleApiKeyVisibility = toggleApiKeyVisibility;
 window.switchPlaygroundTab = switchPlaygroundTab;
+window.switchPlaygroundSidebarTab = switchPlaygroundSidebarTab;
 window.clearPlaygroundInput = clearPlaygroundInput;
+window.goToPage = goToPage;
+window.currentState = currentState;

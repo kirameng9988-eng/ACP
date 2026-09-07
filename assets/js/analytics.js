@@ -322,17 +322,17 @@ async function renderAnalytics() {
       <div class="analytics-card">
         <div class="analytics-card-header">
           <div class="analytics-card-title"><i class="fa-solid fa-plug"></i> 服务调用分析</div>
-          <span class="analytics-card-sub">覆盖全部开放服务类型：API / MCP / 工作流</span>
+          <span class="analytics-card-sub">覆盖全部开放服务类型：API / MCP / Agent服务</span>
         </div>
         <div class="analytics-card-body">
           <div class="mcp-analysis-tabs">
             <button class="mcp-tab active" onclick="switchServiceTab('api', this)">API服务</button>
             <button class="mcp-tab" onclick="switchServiceTab('mcp', this)">MCP服务</button>
-            <button class="mcp-tab" onclick="switchServiceTab('workflow', this)">工作流</button>
+            <button class="mcp-tab" onclick="switchServiceTab('agent', this)">Agent服务</button>
           </div>
           ${renderServiceTable('api', data.services.api, true)}
           ${renderServiceTable('mcp', data.services.mcp, false)}
-          ${renderServiceTable('workflow', data.services.workflow, false)}
+          ${renderServiceTable('agent', data.services.agent, false)}
         </div>
       </div>
     </section>

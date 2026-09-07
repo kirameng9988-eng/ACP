@@ -8,10 +8,26 @@
     "successRate": "99.6%"
   },
   "statusLegend": {
-    "online": { "color": "#10B981", "label": "在线", "bg": "#ECFDF5" },
-    "maintenance": { "color": "#F59E0B", "label": "维护", "bg": "#FFFBEB" },
-    "offline": { "color": "#94A3B8", "label": "离线", "bg": "#F1F5F9" },
-    "error": { "color": "#EF4444", "label": "异常", "bg": "#FEF2F2" }
+    "online": {
+      "color": "#10B981",
+      "label": "在线",
+      "bg": "#ECFDF5"
+    },
+    "maintenance": {
+      "color": "#F59E0B",
+      "label": "维护",
+      "bg": "#FFFBEB"
+    },
+    "offline": {
+      "color": "#94A3B8",
+      "label": "离线",
+      "bg": "#F1F5F9"
+    },
+    "error": {
+      "color": "#EF4444",
+      "label": "异常",
+      "bg": "#FEF2F2"
+    }
   },
   "serviceList": [
     {
@@ -30,9 +46,14 @@
       "category": "数据治理",
       "tools": 5,
       "description": "基于大模型自动对数据集进行分类、标签标注和目录编制",
-      "toolsList": ["智能分类", "标签生成", "目录编制", "质量检测", "元数据提取"],
+      "toolsList": [
+        "智能分类",
+        "标签生成",
+        "目录编制",
+        "质量检测",
+        "元数据提取"
+      ],
       "boundPrompt": "智能编目Prompt v3",
-      "boundWorkflow": "智能编目流程",
       "boundModel": "GPT-4o",
       "boundKnowledge": "政企数据标准库",
       "callExample": "{\n  \"method\": \"smart_catalog\",\n  \"params\": {\n    \"text\": \"数据集描述内容\",\n    \"category\": \"政务数据\"\n  }\n}",
@@ -54,9 +75,13 @@
       "category": "运营支持",
       "tools": 4,
       "description": "辅助数据运营人员进行日常数据质量监控和问题诊断",
-      "toolsList": ["质量检测", "异常诊断", "趋势分析", "报告生成"],
+      "toolsList": [
+        "质量检测",
+        "异常诊断",
+        "趋势分析",
+        "报告生成"
+      ],
       "boundPrompt": "运营诊断Prompt v2",
-      "boundWorkflow": "运营诊断流程",
       "boundModel": "Qwen-Max",
       "boundKnowledge": "运营知识库",
       "callExample": "{\n  \"method\": \"ops_diagnosis\",\n  \"params\": {\n    \"metric\": \"数据完整率\",\n    \"period\": \"7d\"\n  }\n}",
@@ -78,9 +103,15 @@
       "category": "数据检索",
       "tools": 6,
       "description": "根据自然语言描述快速定位目标数据资产及其来源",
-      "toolsList": ["语义检索", "血缘追踪", "来源定位", "关联分析", "结果排序", "导出"],
+      "toolsList": [
+        "语义检索",
+        "血缘追踪",
+        "来源定位",
+        "关联分析",
+        "结果排序",
+        "导出"
+      ],
       "boundPrompt": "找数寻源Prompt v2",
-      "boundWorkflow": "找数寻源流程",
       "boundModel": "Claude-3.5",
       "boundKnowledge": "数据资产目录库",
       "callExample": "{\n  \"method\": \"data_search\",\n  \"params\": {\n    \"query\": \"最近一周销售额最高的产品\",\n    \"top_k\": 5\n  }\n}",
@@ -102,9 +133,12 @@
       "category": "数据安全",
       "tools": 3,
       "description": "对企业工商信息进行自动核验和信用评估",
-      "toolsList": ["工商查询", "信用评估", "风险预警"],
+      "toolsList": [
+        "工商查询",
+        "信用评估",
+        "风险预警"
+      ],
       "boundPrompt": "企业核验Prompt v1",
-      "boundWorkflow": "企业核验流程",
       "boundModel": "ERNIE-4",
       "boundKnowledge": "企业信息数据库",
       "callExample": "{\n  \"method\": \"enterprise_verify\",\n  \"params\": {\n    \"name\": \"示例科技有限公司\",\n    \"credit_code\": \"91110000XXXXXXXX\"\n  }\n}",
@@ -126,9 +160,13 @@
       "category": "数据治理",
       "tools": 4,
       "description": "自动生成数据集的属性统计和特征画像",
-      "toolsList": ["统计分析", "分布可视化", "质量评估", "报告生成"],
+      "toolsList": [
+        "统计分析",
+        "分布可视化",
+        "质量评估",
+        "报告生成"
+      ],
       "boundPrompt": "数据画像Prompt v1",
-      "boundWorkflow": "数据画像流程",
       "boundModel": "GPT-4o",
       "boundKnowledge": "数据统计库",
       "callExample": "{\n  \"method\": \"data_profile\",\n  \"params\": {\n    \"dataset_id\": \"ds-001\",\n    \"depth\": \"detailed\"\n  }\n}",
@@ -150,9 +188,11 @@
       "category": "运营支持",
       "tools": 2,
       "description": "基于知识库的智能问答系统",
-      "toolsList": ["知识检索", "RAG问答"],
+      "toolsList": [
+        "知识检索",
+        "RAG问答"
+      ],
       "boundPrompt": "RAG问答Prompt v3",
-      "boundWorkflow": "客服问答流程",
       "boundModel": "GPT-4o",
       "boundKnowledge": "政企数据标准库/运营知识库",
       "callExample": "{\n  \"method\": \"rag_answer\",\n  \"params\": {\n    \"question\": \"公共数据开放平台有哪些安全管理要求？\",\n    \"top_k\": 3\n  }\n}",
@@ -174,9 +214,14 @@
       "category": "数据安全",
       "tools": 5,
       "description": "对敏感数据进行自动识别和脱敏处理",
-      "toolsList": ["敏感识别", "脱敏规则", "批量脱敏", "脱敏验证", "日志记录"],
+      "toolsList": [
+        "敏感识别",
+        "脱敏规则",
+        "批量脱敏",
+        "脱敏验证",
+        "日志记录"
+      ],
       "boundPrompt": "数据脱敏Prompt v1",
-      "boundWorkflow": "数据脱敏流程",
       "boundModel": "ERNIE-4",
       "boundKnowledge": "脱敏规则库",
       "callExample": "{\n  \"method\": \"data_mask\",\n  \"params\": {\n    \"text\": \"张三身份证号：110101199001011234\",\n    \"rules\": [\"身份证\", \"手机号\"]\n  }\n}",
@@ -198,9 +243,12 @@
       "category": "开发支持",
       "tools": 3,
       "description": "自动化接口测试用例生成与执行",
-      "toolsList": ["用例生成", "用例执行", "报告输出"],
+      "toolsList": [
+        "用例生成",
+        "用例执行",
+        "报告输出"
+      ],
       "boundPrompt": "接口测试Prompt v1",
-      "boundWorkflow": "接口测试流程",
       "boundModel": "GPT-4o",
       "boundKnowledge": "API文档库",
       "callExample": "{\n  \"method\": \"api_test\",\n  \"params\": {\n    \"api_spec\": \"openapi.json\",\n    \"test_type\": \"integration\"\n  }\n}",
@@ -222,9 +270,13 @@
       "category": "开发支持",
       "tools": 4,
       "description": "辅助开发人员完成数据接口文档生成和示例代码编写",
-      "toolsList": ["文档生成", "代码生成", "接口验证", "示例输出"],
+      "toolsList": [
+        "文档生成",
+        "代码生成",
+        "接口验证",
+        "示例输出"
+      ],
       "boundPrompt": "开发助手Prompt v4",
-      "boundWorkflow": "开发助手流程",
       "boundModel": "GPT-4o",
       "boundKnowledge": "API文档库",
       "callExample": "{\n  \"method\": \"generate_doc\",\n  \"params\": {\n    \"api_name\": \"用户查询接口\",\n    \"language\": \"Python\"\n  }\n}",
@@ -246,9 +298,11 @@
       "category": "数据治理",
       "tools": 2,
       "description": "基于时序模型预测关键业务指标趋势",
-      "toolsList": ["趋势预测", "异常预警"],
+      "toolsList": [
+        "趋势预测",
+        "异常预警"
+      ],
       "boundPrompt": "指标预测Prompt v1",
-      "boundWorkflow": "指标预测流程",
       "boundModel": "Qwen-Max",
       "boundKnowledge": "时序数据库",
       "callExample": "{\n  \"method\": \"metric_forecast\",\n  \"params\": {\n    \"metric\": \"日活用户\",\n    \"period\": \"7d\"\n  }\n}",
@@ -258,9 +312,24 @@
   "protocolTabs": {
     "current": "mcp",
     "tabs": [
-      { "id": "mcp", "label": "MCP", "count": 10, "active": true },
-      { "id": "openapi", "label": "OpenAPI", "count": 8, "active": false },
-      { "id": "sdk", "label": "SDK", "count": 5, "active": false }
+      {
+        "id": "mcp",
+        "label": "MCP",
+        "count": 10,
+        "active": true
+      },
+      {
+        "id": "openapi",
+        "label": "OpenAPI",
+        "count": 8,
+        "active": false
+      },
+      {
+        "id": "sdk",
+        "label": "SDK",
+        "count": 5,
+        "active": false
+      }
     ]
   },
   "openapiList": [
@@ -383,36 +452,119 @@
     }
   ],
   "trend": {
-    "days": ["06-22", "06-23", "06-24", "06-25", "06-26", "06-27", "06-28"],
-    "calls": [980, 1120, 1056, 1234, 1189, 1342, 1268],
-    "labels": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+    "days": [
+      "06-22",
+      "06-23",
+      "06-24",
+      "06-25",
+      "06-26",
+      "06-27",
+      "06-28"
+    ],
+    "calls": [
+      980,
+      1120,
+      1056,
+      1234,
+      1189,
+      1342,
+      1268
+    ],
+    "labels": [
+      "周一",
+      "周二",
+      "周三",
+      "周四",
+      "周五",
+      "周六",
+      "周日"
+    ]
   },
   "clients": [
-    { "name": "公共数据门户", "calls": 3420, "lastCall": "2026-06-28 10:25", "authStatus": "正常" },
-    { "name": "企业数据控制台", "calls": 2890, "lastCall": "2026-06-28 10:20", "authStatus": "正常" },
-    { "name": "运营监控大屏", "calls": 2156, "lastCall": "2026-06-28 09:45", "authStatus": "正常" },
-    { "name": "数据治理平台", "calls": 1890, "lastCall": "2026-06-28 09:30", "authStatus": "正常" },
-    { "name": "开发测试工具", "calls": 1234, "lastCall": "2026-06-27 17:00", "authStatus": "正常" },
-    { "name": "政务数据交换平台", "calls": 870, "lastCall": "2026-06-27 15:00", "authStatus": "待续期" },
-    { "name": "CRM系统", "calls": 432, "lastCall": "2026-06-25 11:00", "authStatus": "正常" },
-    { "name": "财务核算系统", "calls": 320, "lastCall": "2026-06-24 16:00", "authStatus": "暂停" }
+    {
+      "name": "公共数据门户",
+      "calls": 3420,
+      "lastCall": "2026-06-28 10:25",
+      "authStatus": "正常"
+    },
+    {
+      "name": "企业数据控制台",
+      "calls": 2890,
+      "lastCall": "2026-06-28 10:20",
+      "authStatus": "正常"
+    },
+    {
+      "name": "运营监控大屏",
+      "calls": 2156,
+      "lastCall": "2026-06-28 09:45",
+      "authStatus": "正常"
+    },
+    {
+      "name": "数据治理平台",
+      "calls": 1890,
+      "lastCall": "2026-06-28 09:30",
+      "authStatus": "正常"
+    },
+    {
+      "name": "开发测试工具",
+      "calls": 1234,
+      "lastCall": "2026-06-27 17:00",
+      "authStatus": "正常"
+    },
+    {
+      "name": "政务数据交换平台",
+      "calls": 870,
+      "lastCall": "2026-06-27 15:00",
+      "authStatus": "待续期"
+    },
+    {
+      "name": "CRM系统",
+      "calls": 432,
+      "lastCall": "2026-06-25 11:00",
+      "authStatus": "正常"
+    },
+    {
+      "name": "财务核算系统",
+      "calls": 320,
+      "lastCall": "2026-06-24 16:00",
+      "authStatus": "暂停"
+    }
   ],
   "playground": {
     "selectedService": "svc-001",
     "params": [
-      { "name": "text", "label": "数据集描述", "type": "string", "required": true, "value": "数据集描述内容" },
-      { "name": "category", "label": "分类", "type": "string", "required": false, "value": "政务数据" }
+      {
+        "name": "text",
+        "label": "数据集描述",
+        "type": "string",
+        "required": true,
+        "value": "数据集描述内容"
+      },
+      {
+        "name": "category",
+        "label": "分类",
+        "type": "string",
+        "required": false,
+        "value": "政务数据"
+      }
     ],
     "mockResponse": {
       "success": true,
       "data": {
         "result": "智能分类完成，共处理 128 条数据记录。",
-        "tags": ["政务数据", "公共数据", "高价值数据集"],
+        "tags": [
+          "政务数据",
+          "公共数据",
+          "高价值数据集"
+        ],
         "catalogLevel": 2,
         "confidence": 0.94
       },
       "latency": 45,
-      "tokens": { "input": 320, "output": 280 }
+      "tokens": {
+        "input": 320,
+        "output": 280
+      }
     }
   }
 }

@@ -73,7 +73,7 @@
     "nodes": [
       { "id": "app-001", "name": "业务系统", "type": "app", "icon": "fa-server" },
       { "id": "cap-001", "name": "AI能力", "type": "capability", "icon": "fa-brain" },
-      { "id": "wf-001", "name": "Workflow", "type": "workflow", "icon": "fa-diagram-project" },
+      { "id": "agt-001", "name": "Agent", "type": "agent", "icon": "fa-robot" },
       { "id": "prompt-001", "name": "Prompt", "type": "prompt", "icon": "fa-terminal" },
       { "id": "kb-001", "name": "Knowledge", "type": "knowledge", "icon": "fa-book" },
       { "id": "model-001", "name": "Model", "type": "model", "icon": "fa-microchip" },
@@ -81,9 +81,9 @@
     ],
     "links": [
       { "source": "app-001", "target": "cap-001" },
-      { "source": "cap-001", "target": "wf-001" },
-      { "source": "wf-001", "target": "prompt-001" },
-      { "source": "wf-001", "target": "kb-001" },
+      { "source": "cap-001", "target": "agt-001" },
+      { "source": "agt-001", "target": "prompt-001" },
+      { "source": "agt-001", "target": "kb-001" },
       { "source": "prompt-001", "target": "model-001" },
       { "source": "model-001", "target": "mcp-001" }
     ]

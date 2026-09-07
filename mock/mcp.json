@@ -1,12 +1,4 @@
 {
-  "overview": {
-    "totalServers": 8,
-    "totalTools": 42,
-    "totalClients": 15,
-    "totalCalls": 1284590,
-    "successRate": 99.85,
-    "onlineRate": 87.5
-  },
   "servers": [
     {
       "id": "mcp-001",
@@ -101,7 +93,7 @@
       "calls": 89200,
       "avgLatency": 95,
       "onlineRate": 100,
-      "tags": ["审批", "流程", "工作流"],
+      "tags": ["审批", "流程"],
       "auth": {
         "type": "none",
         "headerKey": "",
@@ -220,6 +212,7 @@
   "tools": [
     {
       "id": "tool-001",
+      "skillRefCount": 6,
       "serverId": "mcp-001",
       "serverName": "数据资源MCP",
       "name": "get_data_resources",
@@ -255,6 +248,7 @@
     },
     {
       "id": "tool-002",
+      "skillRefCount": 4,
       "serverId": "mcp-001",
       "serverName": "数据资源MCP",
       "name": "get_resource_metadata",
@@ -282,6 +276,7 @@
     },
     {
       "id": "tool-003",
+      "skillRefCount": 8,
       "serverId": "mcp-001",
       "serverName": "数据资源MCP",
       "name": "search_data_catalog",
@@ -301,6 +296,7 @@
     },
     {
       "id": "tool-004",
+      "skillRefCount": 5,
       "serverId": "mcp-002",
       "serverName": "数据目录MCP",
       "name": "get_data_lineage",
@@ -320,6 +316,7 @@
     },
     {
       "id": "tool-005",
+      "skillRefCount": 4,
       "serverId": "mcp-002",
       "serverName": "数据目录MCP",
       "name": "assess_data_quality",
@@ -339,6 +336,7 @@
     },
     {
       "id": "tool-006",
+      "skillRefCount": 9,
       "serverId": "mcp-003",
       "serverName": "知识库MCP",
       "name": "search_knowledge",
@@ -359,6 +357,7 @@
     },
     {
       "id": "tool-007",
+      "skillRefCount": 7,
       "serverId": "mcp-003",
       "serverName": "知识库MCP",
       "name": "rag_answer",
@@ -379,6 +378,7 @@
     },
     {
       "id": "tool-008",
+      "skillRefCount": 3,
       "serverId": "mcp-004",
       "serverName": "审批MCP",
       "name": "start_approval",
@@ -398,6 +398,7 @@
     },
     {
       "id": "tool-009",
+      "skillRefCount": 2,
       "serverId": "mcp-004",
       "serverName": "审批MCP",
       "name": "get_approval_status",
@@ -416,6 +417,7 @@
     },
     {
       "id": "tool-010",
+      "skillRefCount": 1,
       "serverId": "mcp-005",
       "serverName": "地图MCP",
       "name": "get_location_info",
@@ -434,6 +436,7 @@
     },
     {
       "id": "tool-011",
+      "skillRefCount": 2,
       "serverId": "mcp-005",
       "serverName": "地图MCP",
       "name": "route_planning",
@@ -454,6 +457,7 @@
     },
     {
       "id": "tool-012",
+      "skillRefCount": 3,
       "serverId": "mcp-007",
       "serverName": "企业服务MCP",
       "name": "get_employee_info",
@@ -473,6 +477,7 @@
     },
     {
       "id": "tool-013",
+      "skillRefCount": 2,
       "serverId": "mcp-007",
       "serverName": "企业服务MCP",
       "name": "get_org_structure",
@@ -491,6 +496,7 @@
     },
     {
       "id": "tool-014",
+      "skillRefCount": 1,
       "serverId": "mcp-008",
       "serverName": "文件系统MCP",
       "name": "read_file",
@@ -509,6 +515,7 @@
     },
     {
       "id": "tool-015",
+      "skillRefCount": 1,
       "serverId": "mcp-008",
       "serverName": "文件系统MCP",
       "name": "search_files",
@@ -527,95 +534,6 @@
       "avgLatency": 68
     }
   ],
-  "relations": {
-    "nodes": [
-      {"id": "ai-001", "name": "GPT-4o", "type": "model", "icon": "fa-brain"},
-      {"id": "ai-002", "name": "Claude-3.5", "type": "model", "icon": "fa-brain"},
-      {"id": "ai-003", "name": "Qwen-Max", "type": "model", "icon": "fa-brain"},
-      {"id": "wf-001", "name": "智能编目流程", "type": "workflow", "icon": "fa-diagram-project"},
-      {"id": "wf-002", "name": "找数寻源流程", "type": "workflow", "icon": "fa-diagram-project"},
-      {"id": "wf-003", "name": "运营诊断流程", "type": "workflow", "icon": "fa-diagram-project"},
-      {"id": "mcp-001", "name": "数据资源MCP", "type": "mcp", "icon": "fa-plug"},
-      {"id": "mcp-002", "name": "数据目录MCP", "type": "mcp", "icon": "fa-plug"},
-      {"id": "mcp-003", "name": "知识库MCP", "type": "mcp", "icon": "fa-plug"},
-      {"id": "ext-001", "name": "数据资源平台", "type": "external", "icon": "fa-cloud"},
-      {"id": "ext-002", "name": "元数据中心", "type": "external", "icon": "fa-database"},
-      {"id": "ext-003", "name": "OA审批系统", "type": "external", "icon": "fa-building"}
-    ],
-    "links": [
-      {"source": "ai-001", "target": "wf-001", "relation": "驱动"},
-      {"source": "ai-002", "target": "wf-002", "relation": "驱动"},
-      {"source": "ai-003", "target": "wf-001", "relation": "驱动"},
-      {"source": "ai-001", "target": "wf-003", "relation": "驱动"},
-      {"source": "wf-001", "target": "mcp-001", "relation": "调用"},
-      {"source": "wf-001", "target": "mcp-003", "relation": "调用"},
-      {"source": "wf-002", "target": "mcp-001", "relation": "调用"},
-      {"source": "wf-002", "target": "mcp-002", "relation": "调用"},
-      {"source": "wf-003", "target": "mcp-002", "relation": "调用"},
-      {"source": "wf-003", "target": "mcp-003", "relation": "调用"},
-      {"source": "mcp-001", "target": "ext-001", "relation": "对接"},
-      {"source": "mcp-001", "target": "ext-002", "relation": "对接"},
-      {"source": "mcp-002", "target": "ext-002", "relation": "对接"},
-      {"source": "mcp-004", "target": "ext-003", "relation": "对接"}
-    ]
-  },
-  "monitor": {
-    "serverHealth": [
-      {"serverId": "mcp-001", "serverName": "数据资源MCP", "onlineRate": 100, "avgLatency": 125, "failRate": 0.05, "callsToday": 3420},
-      {"serverId": "mcp-002", "serverName": "数据目录MCP", "onlineRate": 100, "avgLatency": 185, "failRate": 0.28, "callsToday": 2180},
-      {"serverId": "mcp-003", "serverName": "知识库MCP", "onlineRate": 100, "avgLatency": 220, "failRate": 0.08, "callsToday": 4560},
-      {"serverId": "mcp-004", "serverName": "审批MCP", "onlineRate": 100, "avgLatency": 95, "failRate": 0.01, "callsToday": 890},
-      {"serverId": "mcp-005", "serverName": "地图MCP", "onlineRate": 66.7, "avgLatency": 350, "failRate": 4.80, "callsToday": 450},
-      {"serverId": "mcp-006", "serverName": "天气MCP", "onlineRate": 0, "avgLatency": 0, "failRate": 100, "callsToday": 0},
-      {"serverId": "mcp-007", "serverName": "企业服务MCP", "onlineRate": 100, "avgLatency": 88, "failRate": 0.01, "callsToday": 1230},
-      {"serverId": "mcp-008", "serverName": "文件系统MCP", "onlineRate": 100, "avgLatency": 45, "failRate": 0.15, "callsToday": 890}
-    ],
-    "callTrend": [
-      {"time": "2026-06-22 00:00", "calls": 3210},
-      {"time": "2026-06-22 04:00", "calls": 1240},
-      {"time": "2026-06-22 08:00", "calls": 8920},
-      {"time": "2026-06-22 12:00", "calls": 12350},
-      {"time": "2026-06-22 16:00", "calls": 11560},
-      {"time": "2026-06-22 20:00", "calls": 7840},
-      {"time": "2026-06-23 00:00", "calls": 3450},
-      {"time": "2026-06-23 04:00", "calls": 1380},
-      {"time": "2026-06-23 08:00", "calls": 9540},
-      {"time": "2026-06-23 12:00", "calls": 13200},
-      {"time": "2026-06-23 16:00", "calls": 12450},
-      {"time": "2026-06-23 20:00", "calls": 8230},
-      {"time": "2026-06-24 00:00", "calls": 3680},
-      {"time": "2026-06-24 04:00", "calls": 1520},
-      {"time": "2026-06-24 08:00", "calls": 10120},
-      {"time": "2026-06-24 12:00", "calls": 14560},
-      {"time": "2026-06-24 16:00", "calls": 13230},
-      {"time": "2026-06-24 20:00", "calls": 8750},
-      {"time": "2026-06-25 00:00", "calls": 3890},
-      {"time": "2026-06-25 04:00", "calls": 1620},
-      {"time": "2026-06-25 08:00", "calls": 9680},
-      {"time": "2026-06-25 12:00", "calls": 13890},
-      {"time": "2026-06-25 16:00", "calls": 12560},
-      {"time": "2026-06-25 20:00", "calls": 8450},
-      {"time": "2026-06-26 00:00", "calls": 4120},
-      {"time": "2026-06-26 04:00", "calls": 1780},
-      {"time": "2026-06-26 08:00", "calls": 10890},
-      {"time": "2026-06-26 12:00", "calls": 15340},
-      {"time": "2026-06-26 16:00", "calls": 13980},
-      {"time": "2026-06-26 20:00", "calls": 9230},
-      {"time": "2026-06-27 00:00", "calls": 3980},
-      {"time": "2026-06-27 04:00", "calls": 1650},
-      {"time": "2026-06-27 08:00", "calls": 10230},
-      {"time": "2026-06-27 12:00", "calls": 14890},
-      {"time": "2026-06-27 16:00", "calls": 13450},
-      {"time": "2026-06-27 20:00", "calls": 8920},
-      {"time": "2026-06-28 00:00", "calls": 3847}
-    ],
-    "recentAlerts": [
-      {"time": "2026-06-28 09:30", "level": "warning", "server": "地图MCP", "message": "服务响应时间超过阈值(300ms)，当前350ms"},
-      {"time": "2026-06-28 08:15", "level": "error", "server": "天气MCP", "message": "服务连接失败，已离线"},
-      {"time": "2026-06-27 16:45", "level": "info", "server": "数据资源MCP", "message": "服务扩容完成，当前在线实例: 3"},
-      {"time": "2026-06-27 14:20", "level": "warning", "server": "数据目录MCP", "message": "血缘查询延迟升高，当前285ms"}
-    ]
-  },
   "playground": {
     "selectedServer": "mcp-001",
     "selectedTool": "tool-001",
@@ -662,60 +580,6 @@
       {"time": "10:23:45.234", "level": "info", "message": "发送请求到 https://ai-platform.enterprise.com/mcp/data-resource"},
       {"time": "10:23:45.301", "level": "success", "message": "请求成功，耗时 187ms"},
       {"time": "10:23:45.310", "level": "info", "message": "解析响应数据，返回 2 条记录"}
-    ]
-  },
-  "capabilityRelations": [
-    {
-      "mcpId": "mcp-001",
-      "mcpName": "数据资源MCP",
-      "relatedCapabilities": [
-        {"id": "cap-001", "name": "智能编目", "type": "Prompt", "count": 3},
-        {"id": "cap-002", "name": "找数寻源", "type": "Workflow", "count": 5}
-      ],
-      "relatedPrompts": [
-        {"id": "prompt-001", "name": "数据检索Prompt", "count": 8},
-        {"id": "prompt-002", "name": "编目助手Prompt", "count": 4}
-      ],
-      "relatedWorkflows": [
-        {"id": "wf-001", "name": "智能编目流程"},
-        {"id": "wf-002", "name": "数据接入流程"}
-      ]
-    },
-    {
-      "mcpId": "mcp-003",
-      "mcpName": "知识库MCP",
-      "relatedCapabilities": [
-        {"id": "cap-003", "name": "知识问答", "type": "Knowledge", "count": 6},
-        {"id": "cap-004", "name": "智能写作", "type": "Prompt", "count": 4}
-      ],
-      "relatedPrompts": [
-        {"id": "prompt-003", "name": "RAG问答Prompt", "count": 12}
-      ],
-      "relatedWorkflows": [
-        {"id": "wf-003", "name": "客服问答流程"},
-        {"id": "wf-004", "name": "知识抽取流程"}
-      ]
-    },
-    {
-      "mcpId": "mcp-004",
-      "mcpName": "审批MCP",
-      "relatedCapabilities": [
-        {"id": "cap-005", "name": "自动审批", "type": "Workflow", "count": 2}
-      ],
-      "relatedPrompts": [
-        {"id": "prompt-004", "name": "审批决策Prompt", "count": 3}
-      ],
-      "relatedWorkflows": [
-        {"id": "wf-005", "name": "数据申请审批流"}
-      ]
-    }
-  ],
-  "openCapabilities": {
-    "protocols": [
-      {"name": "MCP", "icon": "fa-plug", "description": "Model Context Protocol - AI能力互联互通标准协议", "status": "active", "version": "1.0"},
-      {"name": "OpenAPI", "icon": "fa-code", "description": "RESTful API - 通用HTTP接口协议", "status": "active", "version": "3.0"},
-      {"name": "SDK", "icon": "fa-box", "description": "Python/Java/Go SDK - 多语言客户端库", "status": "active", "version": "2.1"},
-      {"name": "A2A", "icon": "fa-comments", "description": "Agent to Agent Protocol - 智能体互联协议(规划中)", "status": "coming", "version": "0.9"}
     ]
   }
 }

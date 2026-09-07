@@ -10,20 +10,28 @@
 <body>
   <!-- 顶部导航栏 -->
   <header class="top-header">
+    <!-- 左:品牌 LOGO(闪电)+ 平台名称(中/英两行) -->
     <div class="top-header-logo">
-      <img class="top-header-logo-icon" src="images/logo1.png" alt="Logo">
-      <span class="top-header-logo-text">AI能力开放平台</span>
+      <div class="brand-logo" title="AI能力开放平台">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/>
+        </svg>
+      </div>
+      <div class="brand-name">
+        <b>AI能力开放平台</b>
+        <span>AI Capability Open Platform</span>
+      </div>
     </div>
+
+    <!-- 右:企业标签 + 分割线 + 用户 -->
     <div class="top-header-actions">
-      <button class="header-action-btn" title="消息中心">
-        <i class="fa-regular fa-bell"></i>
-      </button>
-      <button class="header-action-btn" title="帮助中心">
-        <i class="fa-regular fa-circle-question"></i>
-      </button>
       <div class="header-user" id="header-user">
-        <div class="header-avatar">管</div>
-        <span class="header-username">Administrator</span>
+        <span class="user-avatar">林</span>
+        <span class="user-meta">
+          <b>林砚舟</b>
+          <span>平台管理员</span>
+        </span>
         <i class="fa-solid fa-chevron-down header-user-arrow"></i>
         <div class="header-user-dropdown" id="header-user-dropdown">
           <a href="#" class="dropdown-item"><i class="fa-regular fa-user"></i>个人中心</a>
@@ -46,7 +54,11 @@
     <main class="app-main">
       <!-- 面包屑 -->
       <div class="content-breadcrumb" id="content-breadcrumb">
-        <span>运营总览</span>
+        <span>能力市场</span>
+        <div class="breadcrumb-right">
+          <a href="#" class="breadcrumb-link" id="breadcrumb-my-applications"><i class="fa-regular fa-file-lines"></i> 我的申请</a>
+          <a href="#" class="breadcrumb-link" id="breadcrumb-my-favorites"><i class="fa-regular fa-star"></i> 我的收藏</a>
+        </div>
       </div>
 
       <!-- iframe 内容区域 -->
@@ -54,7 +66,7 @@
         <iframe
           id="content-frame"
           name="content-frame"
-          src="dashboard.html"
+          src="pages/ai-open/market.html"
           frameborder="0"
           scrolling="yes"
         ></iframe>
@@ -78,8 +90,23 @@
             const filename = e.data.url.split('/').pop().split('?')[0];
             setActiveMenu(filename);
           }
+          // Update breadcrumb
+          const breadcrumb = document.getElementById('content-breadcrumb');
+          if (breadcrumb && e.data.breadcrumb) {
+            breadcrumb.innerHTML = e.data.breadcrumb;
+          }
         }
       }
+    });
+
+    // Breadcrumb links: tell iframe to open my-applications / my-favorites
+    document.getElementById('breadcrumb-my-applications')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('content-frame').contentWindow?.postMessage({ type: 'openMyApplications' }, '*');
+    });
+    document.getElementById('breadcrumb-my-favorites')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('content-frame').contentWindow?.postMessage({ type: 'openMyFavorites' }, '*');
     });
   </script>
 </body>

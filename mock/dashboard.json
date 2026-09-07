@@ -38,7 +38,6 @@
   ],
   "quickAccess": [
     { "label": "能力管理", "icon": "fa-solid fa-cube", "color": "blue", "page": "pages/ai-build/capability.html" },
-    { "label": "能力编排", "icon": "fa-solid fa-diagram-project", "color": "purple", "page": "pages/ai-build/workflow.html" },
     { "label": "Prompt工程", "icon": "fa-solid fa-wand-magic-sparkles", "color": "cyan", "page": "pages/ai-build/prompt.html" },
     { "label": "知识库", "icon": "fa-solid fa-books", "color": "green", "page": "pages/ai-build/knowledge.html" },
     { "label": "模型管理", "icon": "fa-solid fa-brain", "color": "orange", "page": "pages/ai-build/model.html" },
@@ -75,7 +74,7 @@
   "announcement": {
     "version": "v2.1.0",
     "updates": [
-      { "tag": "新增", "text": "支持多模态能力编排引擎" },
+      { "tag": "新增", "text": "新增多模态推理与智能体协同能力" },
       { "tag": "优化", "text": "平台响应时间降低40%" },
       { "tag": "修复", "text": "知识库同步稳定性问题" }
     ]

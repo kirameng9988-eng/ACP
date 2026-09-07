@@ -402,7 +402,7 @@ function showTopologyGraph() {
 
   showModal('调用链路', `
     <p style="color: var(--color-text-muted); font-size: 13px; margin: 0 0 12px;">
-      <i class="fa-solid fa-circle-info"></i> 完整的 AI 能力调用链路：业务系统 → AI能力 → 工作流 → Prompt/知识库 → 模型 → MCP。点击节点查看上下游关系。
+      <i class="fa-solid fa-circle-info"></i> 完整的 AI 能力调用链路：业务系统 → AI能力 → Agent → Prompt/知识库 → 模型 → MCP。点击节点查看上下游关系。
     </p>
     <div class="topology-flow">${renderTopologyFlow(data.topology)}</div>
   `, false);
@@ -419,13 +419,13 @@ function renderTopologyFlow(topologyData) {
   const typeMeta = {
     'app':        { color: '#4F46E5', label: '业务系统' },
     'capability': { color: '#8B5CF6', label: 'AI能力' },
-    'workflow':   { color: '#06B6D4', label: '工作流编排' },
+    'agent':      { color: '#06B6D4', label: 'Agent' },
     'prompt':     { color: '#F97316', label: 'Prompt' },
     'knowledge':  { color: '#10B981', label: '知识库' },
     'model':      { color: '#D946EF', label: '模型' },
     'mcp':        { color: '#64748B', label: 'MCP服务' }
   };
-  const levels = { 'app': 0, 'capability': 1, 'workflow': 2, 'prompt': 3, 'knowledge': 3, 'model': 4, 'mcp': 5 };
+  const levels = { 'app': 0, 'capability': 1, 'agent': 2, 'prompt': 3, 'knowledge': 3, 'model': 4, 'mcp': 5 };
 
   const byLevel = {};
   topologyData.nodes.forEach(n => {
@@ -465,7 +465,7 @@ function showTopologyNodeDetail(id) {
   if (!node) return;
 
   const typeMeta = {
-    'app': '业务系统', 'capability': 'AI能力', 'workflow': '工作流编排',
+    'app': '业务系统', 'capability': 'AI能力', 'agent': 'Agent',
     'prompt': 'Prompt', 'knowledge': '知识库', 'model': '模型', 'mcp': 'MCP服务'
   };
   const meta = typeMeta[node.type] || node.type;

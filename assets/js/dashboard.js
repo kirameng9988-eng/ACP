@@ -18,56 +18,13 @@ async function renderDashboard() {
   }
 
   const html = `
-    <!-- ① KPI Cards -->
-    <section class="section-gap">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-icon kpi-icon-blue"><i class="fa-solid fa-cube"></i></div>
-          <div class="kpi-content">
-            <div class="kpi-label">AI能力总数</div>
-            <div class="kpi-value">${formatNumber(data.kpi.totalCapabilities.value)}</div>
-            <div class="kpi-trend ${data.kpi.totalCapabilities.trend}">
-              <i class="fa-solid fa-arrow-trend-${data.kpi.totalCapabilities.trend === 'up' ? 'up' : 'down'}"></i>
-              +${data.kpi.totalCapabilities.change}%
-            </div>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-icon kpi-icon-green"><i class="fa-solid fa-check-circle"></i></div>
-          <div class="kpi-content">
-            <div class="kpi-label">已发布能力</div>
-            <div class="kpi-value">${formatNumber(data.kpi.activeCapabilities.value)}</div>
-            <div class="kpi-trend ${data.kpi.activeCapabilities.trend}">
-              <i class="fa-solid fa-arrow-trend-${data.kpi.activeCapabilities.trend === 'up' ? 'up' : 'down'}"></i>
-              +${data.kpi.activeCapabilities.change}%
-            </div>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-icon kpi-icon-purple"><i class="fa-solid fa-phone-volume"></i></div>
-          <div class="kpi-content">
-            <div class="kpi-label">累计调用次数</div>
-            <div class="kpi-value">${formatNumber(data.kpi.totalCalls.value)}</div>
-            <div class="kpi-trend ${data.kpi.totalCalls.trend}">
-              <i class="fa-solid fa-arrow-trend-${data.kpi.totalCalls.trend === 'up' ? 'up' : 'down'}"></i>
-              +${data.kpi.totalCalls.change}%
-            </div>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-icon kpi-icon-orange"><i class="fa-solid fa-bolt"></i></div>
-          <div class="kpi-content">
-            <div class="kpi-label">调用成功率</div>
-            <div class="kpi-value">${data.kpi.successRate.value}%</div>
-            <div class="kpi-trend ${data.kpi.successRate.trend}">
-              <i class="fa-solid fa-arrow-trend-${data.kpi.successRate.trend === 'up' ? 'up' : 'down'}"></i>
-              +${data.kpi.successRate.change}%
-            </div>
-          </div>
-        </div>
+    <!-- 页面顶部快捷入口 -->
+    <div class="dashboard-topbar">
+      <div class="dashboard-topbar-right">
+        <a href="pages/ai-operate/my-applications.html" class="topbar-link"><i class="fa-regular fa-file-lines"></i> 我的申请</a>
+        <a href="pages/ai-operate/my-favorites.html" class="topbar-link"><i class="fa-regular fa-star"></i> 我的收藏</a>
       </div>
-    </section>
-
+    </div>
 
     <!-- ⑤ Trend Chart (ECharts) -->
     <section class="section-gap">

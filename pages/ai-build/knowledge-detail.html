@@ -431,8 +431,8 @@
 
       // Related capabilities (mock data)
       const relatedCaps = [
-        { name: '智能编目', type: 'Prompt' },
-        { name: '找数寻源', type: 'Workflow' },
+        { name: '智能编目', type: 'Agent' },
+        { name: '找数寻源', type: 'Agent' },
         { name: '知识问答', type: 'Knowledge' }
       ];
       document.getElementById('related-caps').innerHTML = relatedCaps.map(cap => `
@@ -454,7 +454,7 @@
     function getTypeIcon(type) {
       const map = {
         'Prompt': 'fa-terminal',
-        'Workflow': 'fa-diagram-project',
+        'Agent': 'fa-robot',
         'Knowledge': 'fa-book',
         'Model': 'fa-microchip',
         'MCP': 'fa-plug'

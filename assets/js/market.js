@@ -9,6 +9,7 @@ const Market = {
   searchQuery: '',
   currentTab: 'guessYouLike',
   selectedCapability: null,
+  currentMainTab: 'featured', // 'featured' | 'all'
 
   // Pagination
   currentPage: 1,
@@ -56,7 +57,11 @@ const Market = {
       overviewGrid: document.getElementById('market-overview-grid'),
       filterType: document.getElementById('filter-type'),
       filterCategory: document.getElementById('filter-category'),
-      filterSort: document.getElementById('filter-sort')
+      filterSort: document.getElementById('filter-sort'),
+      featuredGrid: document.getElementById('featured-grid'),
+      featuredView: document.getElementById('featured-view'),
+      allView: document.getElementById('all-view'),
+      guideFlow: document.getElementById('guide-flow')
     };
   },
 
@@ -147,16 +152,30 @@ const Market = {
         this.closeAllModals();
       }
     });
+
+    // Main tab switcher (热门能力 / 全部能力)
+    document.querySelectorAll('.market-main-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const tabName = tab.dataset.tab;
+        this.switchMainTab(tabName);
+      });
+    });
+
+    // Listen for messages from parent page (index.html breadcrumb links)
+    window.addEventListener('message', (e) => {
+      if (e.data?.type === 'openMyApplications') {
+        this.openMyApplications();
+      } else if (e.data?.type === 'openMyFavorites') {
+        this.openMyFavorites();
+      }
+    });
   },
 
   // Render all sections
   render() {
-    this.renderOverview();
-    this.renderFeatured();
-    this.renderCategories();
+    this.renderFeaturedGrid();
+    this.renderGuide();
     this.renderCapabilities();
-    this.renderIntegration();
-    this.renderRecommend();
   },
 
   // Render Overview Stats
@@ -189,19 +208,26 @@ const Market = {
     `).join('');
   },
 
-  // Render Featured Carousel
-  renderFeatured() {
-    const container = this.elements.featuredCarousel;
+  // Render Featured Grid (3-per-row, centered)
+  renderFeaturedGrid() {
+    const container = this.elements.featuredGrid;
     if (!container || !this.data.featured) return;
 
     container.innerHTML = this.data.featured.map(item => `
       <div class="featured-card" data-id="${item.id}" style="--card-accent-color: ${item.color}">
+        <div class="card-hover-actions">
+          <button class="card-hover-btn apply" onclick="event.stopPropagation(); Market.openApplyModalFromCard('${item.id}')">申请使用</button>
+          <button class="card-hover-btn experience" onclick="event.stopPropagation(); Market.openExperiencePage('${item.id}')">立即体验</button>
+        </div>
         <div class="featured-card-header">
           <div class="featured-card-icon" style="background: ${item.color}">
             <i class="fa-solid ${item.icon}"></i>
           </div>
           <div class="featured-card-info">
-            <div class="featured-card-name">${item.name}</div>
+            <div class="featured-card-name">
+              ${item.name}
+              <span class="capability-type-badge">${item.type || 'Prompt'}</span>
+            </div>
             <div class="featured-card-category">
               <i class="fa-solid fa-tag"></i>
               ${item.category}
@@ -216,28 +242,81 @@ const Market = {
           <div class="featured-card-stats">
             <div class="featured-card-stat">
               <i class="fa-solid fa-arrow-up-right"></i>
-              ${this.formatNumber(item.calls)}次调用
+              ${this.formatNumber(item.calls)}次
             </div>
             <div class="featured-card-stat">
               <i class="fa-solid fa-user"></i>
               ${item.provider}
             </div>
           </div>
-          <div class="featured-card-rating">
-            <span class="stars">${this.renderStars(item.rating)}</span>
-            ${item.rating}
-          </div>
         </div>
       </div>
     `).join('');
 
+    // Bind click events - open detail drawer
+    container.querySelectorAll('.featured-card').forEach(card => {
+      card.addEventListener('click', () => {
+        this.openDetailDrawer(card.dataset.id);
+      });
+    });
+
     // Bind click events
     container.querySelectorAll('.featured-card').forEach(card => {
       card.addEventListener('click', () => {
-        const id = card.dataset.id;
-        this.openDetailDrawer(id);
+        this.openDetailDrawer(card.dataset.id);
       });
     });
+  },
+
+  // Render 操作指引图
+  renderGuide() {
+    const container = this.elements.guideFlow;
+    if (!container) return;
+
+    const steps = [
+      {
+        icon: 'fa-magnifying-glass',
+        bgClass: 'bg-indigo',
+        num: '1',
+        title: '浏览能力',
+        desc: '在能力市场浏览各类AI能力，了解功能与适用场景'
+      },
+      {
+        icon: 'fa-file-alt',
+        bgClass: 'bg-cyan',
+        num: '2',
+        title: '申请使用',
+        desc: '找到需要的能力后，提交使用申请并填写应用信息'
+      },
+      {
+        icon: 'fa-plug',
+        bgClass: 'bg-green',
+        num: '3',
+        title: '接入集成',
+        desc: '审批通过后，通过MCP/Open API/SDK将能力接入应用'
+      },
+      {
+        icon: 'fa-bolt',
+        bgClass: 'bg-amber',
+        num: '4',
+        title: '在线体验',
+        desc: '在能力详情页直接体验能力效果，确认满足需求'
+      }
+    ];
+
+    container.innerHTML = steps.map(step => `
+      <div class="guide-step">
+        <div class="guide-step-icon-wrap">
+          <div class="guide-step-number">${step.num}</div>
+          <div class="guide-step-icon ${step.bgClass}">
+            <i class="fa-solid ${step.icon}"></i>
+          </div>
+        </div>
+        <div class="guide-step-title">${step.title}</div>
+        <div class="guide-step-desc">${step.desc}</div>
+        <div class="guide-step-connector"></div>
+      </div>
+    `).join('');
   },
 
   // Render Categories (for filter dropdown)
@@ -381,13 +460,10 @@ const Market = {
           </div>
         </div>
         <div class="capability-card-footer">
-          <div class="capability-card-rating">
-            <span class="stars">${this.renderStars(cap.rating)}</span>
-            <span class="rating-text">${cap.rating} (${cap.reviews})</span>
-          </div>
+          <div></div>
           <div class="capability-card-actions">
             <button class="capability-card-btn secondary" onclick="event.stopPropagation(); Market.openDetailDrawer('${cap.id}')">查看详情</button>
-            <button class="capability-card-btn primary" onclick="event.stopPropagation(); Market.openExperienceModal('${cap.id}')">立即体验</button>
+            <button class="capability-card-btn primary" onclick="event.stopPropagation(); Market.openExperiencePage('${cap.id}')">立即体验</button>
           </div>
         </div>
       </div>
@@ -593,6 +669,21 @@ const Market = {
     this.renderCapabilities();
   },
 
+  switchMainTab(tabName) {
+    this.currentMainTab = tabName;
+    // Update tab active state
+    document.querySelectorAll('.market-main-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.tab === tabName);
+    });
+    // Show/hide views
+    if (this.elements.featuredView) {
+      this.elements.featuredView.style.display = tabName === 'featured' ? '' : 'none';
+    }
+    if (this.elements.allView) {
+      this.elements.allView.style.display = tabName === 'all' ? '' : 'none';
+    }
+  },
+
   handleTabChange(tabId) {
     this.currentTab = tabId;
     if (this.elements.recommendTabs) {
@@ -600,7 +691,7 @@ const Market = {
         tab.classList.toggle('active', tab.dataset.tab === tabId);
       });
     }
-    this.renderRecommend();
+    // recommend section removed - keep method for compatibility
   },
 
   resetFilters() {
@@ -732,7 +823,8 @@ const Market = {
 
   // Detail Drawer
   openDetailDrawer(capabilityId) {
-    const capability = this.data.capabilities.find(c => c.id === capabilityId);
+    const capability = this.data.capabilities.find(c => c.id === capabilityId)
+      || this.data.featured?.find(c => c.id === capabilityId);
     if (!capability) return;
 
     this.selectedCapability = capability;
@@ -1006,6 +1098,33 @@ const Market = {
     if (this.selectedCapability) {
       const nameInput = document.getElementById('apply-capability-name');
       if (nameInput) nameInput.value = this.selectedCapability.name;
+    }
+  },
+
+  // Open apply modal from card hover button
+  openApplyModalFromCard(capabilityId) {
+    const capability = this.data.capabilities.find(c => c.id === capabilityId)
+      || this.data.featured?.find(c => c.id === capabilityId);
+    if (!capability) return;
+    this.selectedCapability = capability;
+    this.openApplyModal();
+  },
+
+  // Open experience page (navigate iframe to experience.html)
+  openExperiencePage(capabilityId) {
+    const cap = this.data.capabilities.find(c => c.id === capabilityId)
+      || this.data.featured?.find(c => c.id === capabilityId);
+    const capName = cap ? `在线体验：${cap.name}` : '在线体验';
+    const targetUrl = `pages/ai-open/experience.html?id=${capabilityId}`;
+    const breadcrumb = `
+      <span>能力市场</span>
+      <i class="fa-solid fa-chevron-right breadcrumb-sep"></i>
+      <span>${capName}</span>
+    `;
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'navigate', url: targetUrl, breadcrumb }, '*');
+    } else {
+      window.location.href = targetUrl;
     }
   },
 

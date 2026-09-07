@@ -100,7 +100,7 @@
   "categories": [
     { "id": "all", "name": "全部", "icon": "fa-border-all", "count": 86 },
     { "id": "prompt", "name": "Prompt", "icon": "fa-terminal", "count": 32 },
-    { "id": "workflow", "name": "Workflow", "icon": "fa-diagram-project", "count": 28 },
+    { "id": "agent", "name": "Agent", "icon": "fa-robot", "count": 28 },
     { "id": "knowledge", "name": "Knowledge", "icon": "fa-book", "count": 24 },
     { "id": "model", "name": "Model", "icon": "fa-microchip", "count": 16 },
     { "id": "mcp", "name": "MCP", "icon": "fa-plug", "count": 18 },
@@ -151,7 +151,7 @@
       "name": "找数寻源",
       "description": "根据自然语言描述快速定位目标数据资产及其来源",
       "category": "数据检索",
-      "categoryId": "prompt",
+      "categoryId": "agent",
       "rating": 4.6,
       "reviews": 89,
       "calls": 21890,
@@ -164,7 +164,7 @@
       "publishedAt": "2026-06-18",
       "icon": "fa-magnifying-glass",
       "color": "#0EA5E9",
-      "type": "Workflow",
+      "type": "Agent",
       "detail": {
         "inputParams": [
           { "name": "query", "type": "string", "required": true, "desc": "自然语言查询" }
@@ -233,7 +233,7 @@
       "publishedAt": "2026-06-22",
       "icon": "fa-code",
       "color": "#8B5CF6",
-      "type": "Workflow",
+      "type": "Agent",
       "detail": {
         "inputParams": [
           { "name": "api_spec", "type": "object", "required": true, "desc": "API规格说明" }

@@ -58,10 +58,11 @@
   --sidebar-border: #E5E7EB;             /* Light border */
   --sidebar-secondary-item-bg: #F9FAFB;  /* Secondary item bg */
 
-  /* === Header === */
+  /* === Header (Deep Blue Gradient Nav) === */
   --header-height: 60px;
-  --header-bg: #FFFFFF;
-  --header-border: #E2E8F0;
+  --header-bg: #0a1730;              /* gradient start */
+  --header-bg-end: #10275a;          /* gradient end */
+  --header-shadow: 0 2px 12px rgba(9, 17, 35, 0.28);
 
   /* === Card === */
   --card-bg: #FFFFFF;

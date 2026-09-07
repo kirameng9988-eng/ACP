@@ -952,11 +952,13 @@
   opacity: 0;
   visibility: hidden;
   transition: all var(--transition-normal);
+  pointer-events: none;
 }
 
 .admin-modal-overlay.active {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .admin-modal {

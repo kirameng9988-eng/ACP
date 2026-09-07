@@ -10,7 +10,7 @@
   "roles": [
     { "id": "r-001", "name": "管理员", "desc": "平台最高权限，可管理所有模块", "userCount": 2 },
     { "id": "r-002", "name": "运维工程师", "desc": "负责平台运维和监控", "userCount": 3 },
-    { "id": "r-003", "name": "算法工程师", "desc": "负责AI能力建设和编排", "userCount": 5 },
+    { "id": "r-003", "name": "算法工程师", "desc": "负责AI能力建设与Agent配置优化", "userCount": 5 },
     { "id": "r-004", "name": "数据运营", "desc": "负责AI能力调用和数据分析", "userCount": 12 },
     { "id": "r-005", "name": "开发工程师", "desc": "通过API/SDK接入AI能力", "userCount": 8 }
   ],

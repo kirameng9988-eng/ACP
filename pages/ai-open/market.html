@@ -12,140 +12,105 @@
   <div class="app-content" id="app-content">
     <div class="market-page">
 
-      <!-- ① Page Header -->
-      <div class="market-page-header">
-        <div class="market-page-actions" style="margin-left: auto;">
-          <button class="btn btn-secondary" id="btn-my-applications" onclick="Market.openMyApplications()">
-            <i class="fa-solid fa-file-alt"></i> 我的申请
-          </button>
-          <button class="btn btn-secondary" id="btn-my-favorites" onclick="Market.openMyFavorites()">
-            <i class="fa-solid fa-heart"></i> 我的收藏
-          </button>
-        </div>
-      </div>
-
-      <!-- ② Statistics Overview -->
+      <!-- ③ Main Tabs + Featured -->
       <section class="market-section-gap">
-        <div class="market-overview-grid" id="market-overview-grid">
-          <!-- Rendered by JavaScript -->
-        </div>
-      </section>
-
-      <!-- ③ Featured Carousel -->
-      <section class="market-section-gap">
-        <div class="section-header">
-          <h2 class="section-title">
-            <i class="fa-solid fa-star"></i>
-            热门能力
-          </h2>
-          <span class="section-action">
-            查看全部 <i class="fa-solid fa-arrow-right"></i>
-          </span>
-        </div>
-        <div class="featured-carousel" id="featured-carousel">
-          <!-- Rendered by JavaScript -->
-        </div>
-      </section>
-
-      <!-- ④ Filter Toolbar -->
-      <section class="market-section-gap">
-        <div class="filter-toolbar">
-          <div class="filter-group">
-            <div class="filter-input">
-              <i class="fa-solid fa-search"></i>
-              <input type="text" id="search-input" placeholder="搜索能力名称、描述或标签...">
-            </div>
+        <!-- Tab Switcher -->
+        <div class="market-tabs-wrapper">
+          <div class="market-main-tabs">
+            <button class="market-main-tab active" data-tab="featured" id="tab-featured">
+              <i class="fa-solid fa-fire"></i> 热门能力
+            </button>
+            <button class="market-main-tab" data-tab="all" id="tab-all">
+              <i class="fa-solid fa-layer-group"></i> 全部能力
+            </button>
           </div>
-          <div class="filter-group">
-            <span class="filter-label">能力类型</span>
-            <select class="filter-select" id="filter-type" onchange="Market.handleFilterChange()">
-              <option value="">全部</option>
-              <option value="Prompt">Prompt</option>
-              <option value="Workflow">Workflow</option>
-              <option value="Knowledge">Knowledge</option>
-              <option value="Model">Model</option>
-              <option value="MCP">MCP</option>
-              <option value="Agent">Agent</option>
-            </select>
-          </div>
-          <div class="filter-group">
-            <span class="filter-label">分类</span>
-            <select class="filter-select" id="filter-category" onchange="Market.handleFilterChange()">
-              <option value="">全部分类</option>
-            </select>
-          </div>
-          <div class="filter-group">
-            <span class="filter-label">排序</span>
-            <select class="filter-select" id="filter-sort" onchange="Market.handleFilterChange()">
-              <option value="hot">热门推荐</option>
-              <option value="newest">最新发布</option>
-              <option value="rating">评分最高</option>
-              <option value="calls">调用量最高</option>
-            </select>
-          </div>
-          <div class="filter-actions">
-            <button class="btn btn-ghost btn-sm" onclick="Market.resetFilters()">
-              <i class="fa-solid fa-rotate-left"></i> 重置
+          <div class="market-action-tabs">
+            <button class="market-action-tab" onclick="Market.openMyApplications()">
+              <i class="fa-solid fa-file-alt"></i> 我的申请
+            </button>
+            <button class="market-action-tab" onclick="Market.openMyFavorites()">
+              <i class="fa-solid fa-heart"></i> 我的收藏
             </button>
           </div>
         </div>
-      </section>
 
-      <!-- ⑤ Category Navigation -->
-      <section class="market-section-gap">
-        <div class="category-nav" id="category-nav">
-          <!-- Rendered by JavaScript -->
-        </div>
-      </section>
+        <!-- Featured View (3-per-row grid) -->
+        <div id="featured-view">
+          <div class="featured-grid" id="featured-grid">
+            <!-- Rendered by JavaScript -->
+          </div>
 
-      <!-- ⑥ AI能力列表 -->
-      <section class="market-section-gap">
-        <div class="section-header">
-          <h2 class="section-title">
-            <i class="fa-solid fa-layer-group"></i>
-            AI能力
-          </h2>
-          <span class="section-action" id="capability-count">
-            共 <strong>0</strong> 个能力
-          </span>
+          <!-- 操作指引图 -->
+          <div class="guide-section">
+            <div class="guide-section-header">
+              <h3 class="guide-section-title"><i class="fa-solid fa-compass"></i> 快速上手指南</h3>
+            </div>
+            <div class="guide-flow" id="guide-flow">
+              <!-- Rendered by JavaScript -->
+            </div>
+          </div>
         </div>
-        <div class="capability-grid" id="capability-grid">
-          <!-- Rendered by JavaScript -->
-        </div>
-        <!-- Pagination -->
-        <div class="market-pagination" id="pagination-container">
-          <!-- Rendered by JavaScript -->
-        </div>
-      </section>
 
-      <!-- ⑦ 接入方式 -->
-      <section class="market-section-gap">
-        <div class="section-header">
-          <h2 class="section-title">
-            <i class="fa-solid fa-plug"></i>
-            接入方式
-          </h2>
-        </div>
-        <div class="integration-grid" id="integration-grid">
-          <!-- Rendered by JavaScript -->
-        </div>
-      </section>
+        <!-- All Capabilities View (hidden by default) -->
+        <div id="all-view" style="display:none">
+          <!-- Filter Toolbar -->
+          <div class="filter-toolbar">
+            <div class="filter-group">
+              <div class="filter-input">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="search-input" placeholder="搜索能力名称、描述或标签...">
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">能力类型</span>
+              <select class="filter-select" id="filter-type" onchange="Market.handleFilterChange()">
+                <option value="">全部</option>
+                <option value="Prompt">Prompt</option>
+                <option value="Agent">Agent</option>
+                <option value="Knowledge">Knowledge</option>
+                <option value="Model">Model</option>
+                <option value="MCP">MCP</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">分类</span>
+              <select class="filter-select" id="filter-category" onchange="Market.handleFilterChange()">
+                <option value="">全部分类</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">排序</span>
+              <select class="filter-select" id="filter-sort" onchange="Market.handleFilterChange()">
+                <option value="hot">热门推荐</option>
+                <option value="newest">最新发布</option>
+                <option value="rating">评分最高</option>
+                <option value="calls">调用量最高</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button class="btn btn-ghost btn-sm" onclick="Market.resetFilters()">
+                <i class="fa-solid fa-rotate-left"></i> 重置
+              </button>
+            </div>
+          </div>
 
-      <!-- ⑧ 推荐能力 -->
-      <section class="market-section-gap">
-        <div class="section-header">
-          <h2 class="section-title">
-            <i class="fa-solid fa-thumbs-up"></i>
-            为你推荐
-          </h2>
-        </div>
-        <div class="recommend-tabs" id="recommend-tabs">
-          <button class="recommend-tab active" data-tab="guessYouLike">猜你喜欢</button>
-          <button class="recommend-tab" data-tab="latestPublish">最新发布</button>
-          <button class="recommend-tab" data-tab="hotCalls">热门调用</button>
-        </div>
-        <div class="recommend-grid" id="recommend-grid">
-          <!-- Rendered by JavaScript -->
+          <!-- AI能力列表 -->
+          <div class="section-header" style="margin-top:var(--space-6)">
+            <h2 class="section-title">
+              <i class="fa-solid fa-layer-group"></i>
+              AI能力
+            </h2>
+            <span class="section-action" id="capability-count">
+              共 <strong>0</strong> 个能力
+            </span>
+          </div>
+          <div class="capability-grid" id="capability-grid">
+            <!-- Rendered by JavaScript -->
+          </div>
+          <!-- Pagination -->
+          <div class="market-pagination" id="pagination-container">
+            <!-- Rendered by JavaScript -->
+          </div>
         </div>
       </section>
 
@@ -172,7 +137,7 @@
         <i class="fa-solid fa-paper-plane"></i>
         申请使用
       </button>
-      <button class="btn btn-primary" onclick="Market.openExperienceModal(Market.selectedCapability?.id)">
+      <button class="btn btn-primary" onclick="Market.openExperiencePage(Market.selectedCapability?.id)">
         <i class="fa-solid fa-play"></i>
         立即体验
       </button>

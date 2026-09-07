@@ -278,7 +278,7 @@
 .type-badge.prompt { background: #EEF2FF; color: #4F46E5; }
 .type-badge.model { background: #F5F3FF; color: #8B5CF6; }
 .type-badge.knowledge { background: #ECFEFF; color: #06B6D4; }
-.type-badge.workflow { background: #ECFDF5; color: #10B981; }
+.type-badge.agent { background: #ECFDF5; color: #10B981; }
 .type-badge.mcp { background: #FFF7ED; color: #F97316; }
 
 /* ---- Tasks Grid ---- */

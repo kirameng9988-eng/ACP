@@ -150,15 +150,15 @@
         ]
       },
       {
-        id: 'module-workflow',
-        name: '能力编排',
-        icon: 'fa-diagram-project',
+        id: 'module-agent',
+        name: 'Agent管理',
+        icon: 'fa-user-tie',
         permissions: [
-          { id: 'workflow-view', name: '查看编排', code: 'workflow:view', desc: '查看工作流列表' },
-          { id: 'workflow-create', name: '创建编排', code: 'workflow:create', desc: '新建工作流编排' },
-          { id: 'workflow-edit', name: '编辑编排', code: 'workflow:edit', desc: '修改工作流配置' },
-          { id: 'workflow-delete', name: '删除编排', code: 'workflow:delete', desc: '删除工作流' },
-          { id: 'workflow-run', name: '执行编排', code: 'workflow:run', desc: '执行工作流' }
+          { id: 'agent-view', name: '查看Agent', code: 'agent:view', desc: '查看Agent列表' },
+          { id: 'agent-create', name: '创建Agent', code: 'agent:create', desc: '新建Agent' },
+          { id: 'agent-edit', name: '编辑Agent', code: 'agent:edit', desc: '修改Agent配置' },
+          { id: 'agent-delete', name: '删除Agent', code: 'agent:delete', desc: '删除Agent' },
+          { id: 'agent-test', name: '测试Agent', code: 'agent:test', desc: '测试Agent' }
         ]
       },
       {
@@ -243,9 +243,9 @@
 
     // Role's current permissions (mock data)
     const rolePermissions = {
-      'role-001': ['user-view', 'user-create', 'user-edit', 'user-delete', 'user-reset-pwd', 'user-enable', 'role-view', 'role-create', 'role-edit', 'role-delete', 'role-permission', 'capability-view', 'capability-create', 'capability-edit', 'capability-delete', 'capability-publish', 'capability-test', 'workflow-view', 'workflow-create', 'workflow-edit', 'workflow-delete', 'workflow-run', 'prompt-view', 'prompt-create', 'prompt-edit', 'prompt-delete', 'knowledge-view', 'knowledge-create', 'knowledge-edit', 'knowledge-delete', 'knowledge-upload', 'model-view', 'model-create', 'model-edit', 'model-delete', 'model-test', 'mcp-view', 'mcp-create', 'mcp-edit', 'mcp-delete', 'mcp-test', 'monitor-view', 'monitor-alert', 'monitor-log', 'log-view', 'log-export', 'log-clean', 'config-view', 'config-edit', 'config-export', 'config-import'],
+      'role-001': ['user-view', 'user-create', 'user-edit', 'user-delete', 'user-reset-pwd', 'user-enable', 'role-view', 'role-create', 'role-edit', 'role-delete', 'role-permission', 'capability-view', 'capability-create', 'capability-edit', 'capability-delete', 'capability-publish', 'capability-test', 'agent-view', 'agent-create', 'agent-edit', 'agent-delete', 'agent-test', 'prompt-view', 'prompt-create', 'prompt-edit', 'prompt-delete', 'knowledge-view', 'knowledge-create', 'knowledge-edit', 'knowledge-delete', 'knowledge-upload', 'model-view', 'model-create', 'model-edit', 'model-delete', 'model-test', 'mcp-view', 'mcp-create', 'mcp-edit', 'mcp-delete', 'mcp-test', 'monitor-view', 'monitor-alert', 'monitor-log', 'log-view', 'log-export', 'log-clean', 'config-view', 'config-edit', 'config-export', 'config-import'],
       'role-002': ['capability-view', 'capability-publish', 'capability-test', 'monitor-view', 'monitor-alert', 'monitor-log', 'log-view'],
-      'role-003': ['capability-view', 'capability-create', 'capability-edit', 'capability-test', 'workflow-view', 'workflow-create', 'workflow-edit', 'workflow-run', 'prompt-view', 'prompt-create', 'prompt-edit', 'knowledge-view', 'knowledge-create', 'knowledge-edit', 'knowledge-upload', 'model-view', 'model-test', 'mcp-view', 'mcp-test'],
+      'role-003': ['capability-view', 'capability-create', 'capability-edit', 'capability-test', 'agent-view', 'agent-create', 'agent-edit', 'agent-test', 'prompt-view', 'prompt-create', 'prompt-edit', 'knowledge-view', 'knowledge-create', 'knowledge-edit', 'knowledge-upload', 'model-view', 'model-test', 'mcp-view', 'mcp-test'],
       'role-004': ['capability-view', 'capability-publish', 'log-view', 'config-view'],
       'role-005': ['capability-view', 'capability-test']
     };

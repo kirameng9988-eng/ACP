@@ -505,11 +505,10 @@
       { "id": "kb-001", "name": "政企数据标准库", "type": "knowledge", "icon": "fa-book" },
       { "id": "kb-002", "name": "数据资产目录库", "type": "knowledge", "icon": "fa-book" },
       { "id": "kb-003", "name": "运营知识库", "type": "knowledge", "icon": "fa-book" },
-      { "id": "cap-001", "name": "智能编目", "type": "capability", "icon": "fa-terminal" },
-      { "id": "cap-002", "name": "找数寻源", "type": "capability", "icon": "fa-diagram-project" },
+      { "id": "cap-001", "name": "智能编目", "type": "capability", "icon": "fa-robot" },
+      { "id": "cap-002", "name": "找数寻源", "type": "capability", "icon": "fa-robot" },
       { "id": "cap-003", "name": "运营助手", "type": "capability", "icon": "fa-terminal" },
       { "id": "cap-010", "name": "知识问答", "type": "capability", "icon": "fa-book" },
-      { "id": "wf-001", "name": "数据治理工作流", "type": "workflow", "icon": "fa-diagram-project" },
       { "id": "prompt-001", "name": "编目Prompt v3", "type": "prompt", "icon": "fa-terminal" },
       { "id": "mcp-001", "name": "文件系统MCP", "type": "mcp", "icon": "fa-plug" }
     ],
@@ -518,11 +517,9 @@
       { "source": "kb-001", "target": "cap-010", "relation": "检索" },
       { "source": "kb-002", "target": "cap-002", "relation": "检索" },
       { "source": "kb-003", "target": "cap-003", "relation": "检索" },
-      { "source": "cap-001", "target": "wf-001", "relation": "编排" },
       { "source": "cap-001", "target": "prompt-001", "relation": "使用" },
       { "source": "kb-001", "target": "mcp-001", "relation": "接入" },
       { "source": "cap-010", "target": "prompt-001", "relation": "使用" },
-      { "source": "wf-001", "target": "cap-002", "relation": "调用" },
       { "source": "kb-002", "target": "cap-010", "relation": "检索" }
     ]
   },

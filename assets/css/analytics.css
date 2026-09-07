@@ -576,7 +576,6 @@
 }
 
 .bar-chart-fill.prompt { background: linear-gradient(90deg, #4F46E5, #8B5CF6); }
-.bar-chart-fill.workflow { background: linear-gradient(90deg, #10B981, #34D399); }
 .bar-chart-fill.knowledge { background: linear-gradient(90deg, #06B6D4, #22D3EE); }
 .bar-chart-fill.mcp { background: linear-gradient(90deg, #F97316, #FB923C); }
 

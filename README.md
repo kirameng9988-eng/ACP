@@ -23,7 +23,8 @@ ai-capability-open-platform-demo/
 ├── pages/
 │   ├── ai-build/                   # AI能力建设
 │   │   ├── capability.html          # AI能力管理
-│   │   ├── workflow.html           # 能力编排
+│   │   ├── agent.html               # Agent管理
+│   │   ├── skill.html               # Skill管理
 │   │   ├── prompt.html              # Prompt管理
 │   │   ├── knowledge.html           # 知识库管理
 │   │   ├── model.html               # 模型管理
@@ -57,7 +58,6 @@ ai-capability-open-platform-demo/
 ├── mock/                           # Mock数据
 │   ├── dashboard.json
 │   ├── capability.json
-│   ├── workflow.json
 │   ├── prompt.json
 │   ├── knowledge.json
 │   ├── model.json
@@ -76,10 +76,12 @@ ai-capability-open-platform-demo/
 | 模块 | 说明 | 状态 |
 |------|------|------|
 | 运营总览 | 平台全局运营数据 | ✅ 已完成 |
-| AI能力建设 | 能力管理/编排/Prompt/知识库/模型/MCP | 🔲 待开发 |
-| AI能力开放 | 市场/发布/MCP服务/API/SDK | 🔲 待开发 |
-| AI能力运营 | 监控/分析/优化 | 🔲 待开发 |
-| 系统管理 | 用户/角色/配置/日志 | 🔲 待开发 |
+| AI能力建设 | 能力管理/Agent/Skill/Prompt/知识库/模型/MCP | ✅ 已完成 |
+| AI能力开放 | 市场/发布/MCP服务/API/SDK | ✅ 已完成 |
+| AI能力运营 | 监控/分析/优化 | ✅ 已完成 |
+| 系统管理 | 用户/角色/配置/日志 | ✅ 已完成 |
+
+> 架构链路为 **MCP(工具) → Skill(任务能力) → Agent(岗位执行体) → AI能力(开放资产)**，不设固定步骤编排；原「能力编排 / Workflow」概念已整体移除。
 
 ## 设计规范
 

@@ -1,6 +1,12 @@
 /**
  * AI能力开放平台 - 统一菜单配置
  * 所有页面共享此配置
+ *
+ * 信息架构：
+ * - AI能力管理：能力市场、能力管理、能力发布、开放服务
+ * - AI能力组件：Skill管理、MCP管理、知识库管理、组件管理
+ * - AI能力监控：能力监控
+ * - 系统管理
  */
 window.MENU_CONFIG = {
   // 平台基础信息
@@ -9,70 +15,22 @@ window.MENU_CONFIG = {
     logo: 'fa-brain'
   },
 
-  // 菜单分组
+  // 菜单分组（固定结构，分组标题不可点击）
   groups: [
     {
-      // 运营总览 - 无分组标题，单一菜单
-      title: null,
-      items: [
-        {
-          name: '运营总览',
-          icon: 'fa-chart-pie',
-          url: 'dashboard.html',
-          target: 'content-frame'
-        }
-      ]
-    },
-    {
-      // AI能力建设
-      title: 'AI能力建设',
-      items: [
-        {
-          name: 'AI能力管理',
-          icon: 'fa-robot',
-          url: 'pages/ai-build/capability.html',
-          target: 'content-frame'
-        },
-        {
-          name: '能力编排',
-          icon: 'fa-diagram-project',
-          url: 'pages/ai-build/workflow.html',
-          target: 'content-frame'
-        },
-        {
-          name: '提示词管理',
-          icon: 'fa-terminal',
-          url: 'pages/ai-build/prompt.html',
-          target: 'content-frame'
-        },
-        {
-          name: '知识库管理',
-          icon: 'fa-book',
-          url: 'pages/ai-build/knowledge.html',
-          target: 'content-frame'
-        },
-        {
-          name: '模型管理',
-          icon: 'fa-microchip',
-          url: 'pages/ai-build/model.html',
-          target: 'content-frame'
-        },
-        {
-          name: 'MCP管理',
-          icon: 'fa-plug',
-          url: 'pages/ai-build/mcp.html',
-          target: 'content-frame'
-        }
-      ]
-    },
-    {
-      // 能力开发
-      title: '能力开发',
+      // AI能力管理
+      title: 'AI能力管理',
       items: [
         {
           name: '能力市场',
           icon: 'fa-store',
           url: 'pages/ai-open/market.html',
+          target: 'content-frame'
+        },
+        {
+          name: '能力管理',
+          icon: 'fa-robot',
+          url: 'pages/ai-build/agent.html',
           target: 'content-frame'
         },
         {
@@ -90,25 +48,43 @@ window.MENU_CONFIG = {
       ]
     },
     {
-      // AI能力运营
-      title: 'AI能力运营',
+      // AI能力组件
+      title: 'AI能力组件',
+      items: [
+        {
+          name: 'Skill管理',
+          icon: 'fa-certificate',
+          url: 'pages/ai-build/skill.html',
+          target: 'content-frame'
+        },
+        {
+          name: 'MCP管理',
+          icon: 'fa-plug',
+          url: 'pages/ai-build/mcp.html',
+          target: 'content-frame'
+        },
+        {
+          name: '知识库管理',
+          icon: 'fa-book',
+          url: 'pages/ai-build/knowledge.html',
+          target: 'content-frame'
+        },
+        {
+          name: '组件管理',
+          icon: 'fa-toolbox',
+          url: 'pages/ai-build/component.html',
+          target: 'content-frame'
+        }
+      ]
+    },
+    {
+      // AI能力监控
+      title: 'AI能力监控',
       items: [
         {
           name: '能力监控',
           icon: 'fa-desktop',
           url: 'pages/ai-operate/monitor.html',
-          target: 'content-frame'
-        },
-        {
-          name: '调用分析',
-          icon: 'fa-chart-line',
-          url: 'pages/ai-operate/analytics.html',
-          target: 'content-frame'
-        },
-        {
-          name: '能力优化',
-          icon: 'fa-wand-magic-sparkles',
-          url: 'pages/ai-operate/optimize.html',
           target: 'content-frame'
         }
       ]
@@ -118,27 +94,9 @@ window.MENU_CONFIG = {
       title: '系统管理',
       items: [
         {
-          name: '用户管理',
-          icon: 'fa-users',
-          url: 'pages/system/user.html',
-          target: 'content-frame'
-        },
-        {
-          name: '角色管理',
-          icon: 'fa-shield-halved',
-          url: 'pages/system/role.html',
-          target: 'content-frame'
-        },
-        {
-          name: '日志管理',
-          icon: 'fa-file-lines',
-          url: 'pages/system/logs.html',
-          target: 'content-frame'
-        },
-        {
-          name: '系统配置',
+          name: '系统管理',
           icon: 'fa-gear',
-          url: 'pages/system/config.html',
+          url: 'pages/system/admin.html',
           target: 'content-frame'
         }
       ]

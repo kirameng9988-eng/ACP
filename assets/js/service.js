@@ -295,7 +295,6 @@
       `<span class="binding-item"><i class="fa-solid fa-check"></i>${t}</span>`
     ).join('');
     document.getElementById('drawerPrompt').textContent = svc.boundPrompt;
-    document.getElementById('drawerWorkflow').textContent = svc.boundWorkflow;
     document.getElementById('drawerModel').textContent = svc.boundModel;
     document.getElementById('drawerKnowledge').textContent = svc.boundKnowledge;
     document.getElementById('drawerCallExample').textContent = svc.callExample;

@@ -1,7 +1,7 @@
 /* =====================================================
    Prompt Studio JavaScript
    AI Capability Open Platform
-   Sprint 04 - Interactive Prompt Management
+   Redesigned: Card Grid + Editor + Tabbed Detail Panel
    ===================================================== */
 
 class PromptStudio {
@@ -9,6 +9,7 @@ class PromptStudio {
     this.data = null;
     this.currentPrompt = null;
     this.currentTab = 'system';
+    this.currentDetailTab = 'variables';
     this.isRunning = false;
 
     // Pagination & filter state
@@ -24,10 +25,6 @@ class PromptStudio {
   async init() {
     try {
       await this.loadData();
-      // Auto-select first prompt
-      if (this.data?.promptList?.length > 0) {
-        this.currentPrompt = this.data.promptList[0];
-      }
       this.render();
       this.bindEvents();
     } catch (error) {
@@ -53,68 +50,17 @@ class PromptStudio {
   /* ---- Render Methods ---- */
 
   render() {
-    this.renderOverview();
-    this.renderPromptList();
+    this.renderCardGrid();
     this.renderPagination();
     if (this.currentPrompt) {
       this.renderEditor();
       this.renderVariables();
       this.renderPerformanceStats();
       this.renderVersionHistory();
+      this.renderTestInputs();
     } else {
       this.renderEmptyEditor();
     }
-  }
-
-  renderOverview() {
-    const overview = this.data.overview;
-    const container = document.getElementById('overviewStats');
-    if (!container) return;
-
-    container.innerHTML = `
-      <div class="overview-stat">
-        <div class="overview-stat-icon total"><i class="fa-solid fa-layer-group"></i></div>
-        <div class="overview-stat-content">
-          <div class="overview-stat-label">Prompt 总数</div>
-          <div class="overview-stat-value">${overview.total}</div>
-        </div>
-      </div>
-      <div class="overview-stat">
-        <div class="overview-stat-icon published"><i class="fa-solid fa-check-circle"></i></div>
-        <div class="overview-stat-content">
-          <div class="overview-stat-label">已发布</div>
-          <div class="overview-stat-value">${overview.published}</div>
-        </div>
-      </div>
-      <div class="overview-stat">
-        <div class="overview-stat-icon testing"><i class="fa-solid fa-flask"></i></div>
-        <div class="overview-stat-content">
-          <div class="overview-stat-label">测试中</div>
-          <div class="overview-stat-value">${overview.testing}</div>
-        </div>
-      </div>
-      <div class="overview-stat">
-        <div class="overview-stat-icon draft"><i class="fa-solid fa-file-edit"></i></div>
-        <div class="overview-stat-content">
-          <div class="overview-stat-label">草稿</div>
-          <div class="overview-stat-value">${overview.draft}</div>
-        </div>
-      </div>
-      <div class="overview-stat">
-        <div class="overview-stat-icon calls"><i class="fa-solid fa-chart-line"></i></div>
-        <div class="overview-stat-content">
-          <div class="overview-stat-label">日调用次数</div>
-          <div class="overview-stat-value">${this.formatNumber(overview.dailyCalls)}</div>
-        </div>
-      </div>
-      <div class="overview-stat">
-        <div class="overview-stat-icon latency"><i class="fa-solid fa-bolt"></i></div>
-        <div class="overview-stat-content">
-          <div class="overview-stat-label">平均延迟</div>
-          <div class="overview-stat-value">${overview.avgLatency}ms</div>
-        </div>
-      </div>
-    `;
   }
 
   getFilteredPrompts() {
@@ -137,8 +83,9 @@ class PromptStudio {
     return list;
   }
 
-  renderPromptList() {
-    const container = document.getElementById('promptList');
+  renderCardGrid() {
+    const container = document.getElementById('promptCardGrid');
+    const countEl = document.getElementById('cardsCount');
     if (!container) return;
 
     const allFiltered = this.getFilteredPrompts();
@@ -148,9 +95,11 @@ class PromptStudio {
     const start = (this.page - 1) * this.pageSize;
     const prompts = allFiltered.slice(start, start + this.pageSize);
 
+    if (countEl) countEl.textContent = allFiltered.length;
+
     if (allFiltered.length === 0) {
       container.innerHTML = `
-        <div class="empty-state-inline">
+        <div class="empty-state-inline" style="padding: var(--space-8);">
           <i class="fa-solid fa-search"></i>
           <h3>未找到匹配</h3>
           <p>尝试调整筛选条件</p>
@@ -160,19 +109,27 @@ class PromptStudio {
     }
 
     container.innerHTML = prompts.map(prompt => `
-      <div class="prompt-item ${this.currentPrompt?.id === prompt.id ? 'active' : ''}" data-id="${prompt.id}">
-        <div class="prompt-item-header">
-          <div class="prompt-item-name">${prompt.name}</div>
-          <span class="prompt-item-status status-${prompt.status}">${this.getStatusText(prompt.status)}</span>
+      <div class="prompt-card ${this.currentPrompt?.id === prompt.id ? 'active' : ''}" data-id="${prompt.id}">
+        <div class="prompt-card-header">
+          <div class="prompt-card-name">${this.escapeHtml(prompt.name)}</div>
+          <span class="prompt-card-status status-${prompt.status}">${this.getStatusText(prompt.status)}</span>
         </div>
-        <div class="prompt-item-meta">
-          <span class="prompt-item-category">${prompt.category}</span>
-          <span class="prompt-item-version">v${prompt.version}</span>
-          <span>·</span>
-          <span>${prompt.calls}次调用</span>
+        <div class="prompt-card-category">
+          <i class="fa-solid fa-folder"></i>
+          ${prompt.category}
         </div>
-        <div class="prompt-item-tags">
-          ${prompt.tags.slice(0, 3).map(tag => `<span class="prompt-item-tag">${tag}</span>`).join('')}
+        <div class="prompt-card-desc">${this.escapeHtml(prompt.description || '')}</div>
+        <div class="prompt-card-tags">
+          ${(prompt.tags || []).slice(0, 3).map(tag => `<span class="prompt-card-tag">${this.escapeHtml(tag)}</span>`).join('')}
+        </div>
+        <div class="prompt-card-footer">
+          <div class="prompt-card-meta">
+            <span class="prompt-card-version">v${prompt.version}</span>
+            <span class="prompt-card-calls">${this.formatNumber(prompt.calls)}次调用</span>
+          </div>
+          <div class="prompt-card-meta">
+            <i class="fa-solid fa-user"></i> ${prompt.owner}
+          </div>
         </div>
       </div>
     `).join('');
@@ -185,9 +142,8 @@ class PromptStudio {
     const total = this.getFilteredPrompts().length;
     const totalPages = Math.max(1, Math.ceil(total / this.pageSize));
 
-    // Hide pagination when only one page
     if (totalPages <= 1) {
-      container.innerHTML = `<span class="pagination-info">共 ${total} 条</span>`;
+      container.innerHTML = `<span class="pagination-info">共 ${total} 条</span><div class="pagination-controls"></div>`;
       return;
     }
 
@@ -195,18 +151,15 @@ class PromptStudio {
     const end = Math.min(this.page * this.pageSize, total);
 
     let pagesHtml = '';
-    // Prev
     pagesHtml += `<button class="pagination-item" data-page="prev" ${this.page === 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>`;
-    // Page numbers (simple: show all for small sets)
     for (let i = 1; i <= totalPages; i++) {
       pagesHtml += `<button class="pagination-item ${i === this.page ? 'active' : ''}" data-page="${i}">${i}</button>`;
     }
-    // Next
     pagesHtml += `<button class="pagination-item" data-page="next" ${this.page === totalPages ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>`;
 
     container.innerHTML = `
       <span class="pagination-info">${start}-${end} / 共 ${total} 条</span>
-      <div class="pagination">${pagesHtml}</div>
+      <div class="pagination-controls">${pagesHtml}</div>
     `;
   }
 
@@ -217,55 +170,97 @@ class PromptStudio {
     page = Number(page);
     if (isNaN(page) || page < 1 || page > totalPages || page === this.page) return;
     this.page = page;
-    this.renderPromptList();
+    this.renderCardGrid();
     this.renderPagination();
-    // scroll list to top
-    document.getElementById('promptList')?.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   renderEditor() {
     const detail = this.data.promptDetail;
 
-    // Update header
     document.getElementById('editorTitle').textContent = detail.name;
     document.getElementById('editorBadge').textContent = `v${detail.version}`;
 
-    // Render System Prompt
     const systemEditor = document.getElementById('systemPromptEditor');
     systemEditor.innerHTML = this.highlightVariables(detail.systemPrompt);
 
-    // Render User Prompt
     const userEditor = document.getElementById('userPromptEditor');
     userEditor.innerHTML = this.highlightVariables(detail.userPrompt);
 
-    // Render Assistant Prompt
     const assistantEditor = document.getElementById('assistantPromptEditor');
     assistantEditor.innerHTML = this.escapeHtml(detail.assistantPrompt);
 
-    // Update model info
     document.getElementById('modelName').textContent = detail.model;
     document.getElementById('tempValue').textContent = detail.temperature;
+    document.getElementById('tempSlider').value = detail.temperature;
 
-    // Update version selector
     const versionSelect = document.getElementById('versionSelect');
     versionSelect.innerHTML = detail.versions.map(v =>
       `<option value="${v}" ${v === detail.version ? 'selected' : ''}>v${v}</option>`
     ).join('');
 
-    // Update version count
     document.getElementById('versionCount').textContent = `${detail.versions.length} 个版本`;
   }
 
+  renderEmptyEditor() {
+    document.getElementById('editorTitle').textContent = '选择 Prompt';
+    document.getElementById('editorBadge').textContent = '';
+    document.getElementById('modelName').textContent = '--';
+    document.getElementById('tempValue').textContent = '0.7';
+
+    const systemEditor = document.getElementById('systemPromptEditor');
+    if (systemEditor) {
+      systemEditor.innerHTML = `
+        <div class="empty-state-inline">
+          <i class="fa-solid fa-hand-pointer"></i>
+          <h3>选择左侧 Prompt</h3>
+          <p>从卡片列表中选择一个 Prompt 开始编辑</p>
+        </div>
+      `;
+    }
+
+    const userEditor = document.getElementById('userPromptEditor');
+    if (userEditor) userEditor.innerHTML = '';
+
+    const assistantEditor = document.getElementById('assistantPromptEditor');
+    if (assistantEditor) assistantEditor.innerHTML = '';
+
+    document.getElementById('versionSelect').innerHTML = '<option value="">--</option>';
+    document.getElementById('versionCount').textContent = '0 个版本';
+  }
+
+  /* ---- Detail Tab Rendering ---- */
+
   renderVariables() {
-    const variables = this.data.variables;
+    const variables = this.data.variables || [];
     const container = document.getElementById('variablesList');
     if (!container) return;
+
+    if (!this.currentPrompt) {
+      container.innerHTML = `
+        <div class="empty-state-inline" style="padding: var(--space-8);">
+          <i class="fa-solid fa-list-check" style="font-size:28px;"></i>
+          <h3>暂无变量</h3>
+          <p>选择一个 Prompt 查看其变量</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (variables.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state-inline" style="padding: var(--space-6);">
+          <i class="fa-solid fa-list-check" style="font-size:24px;"></i>
+          <p style="font-size: var(--font-size-xs);">暂无变量</p>
+        </div>
+      `;
+      return;
+    }
 
     container.innerHTML = variables.map(v => `
       <div class="variable-item" data-id="${v.id}">
         <div class="variable-item-header">
           <div class="variable-name">
-            ${v.name}
+            ${this.escapeHtml(v.name)}
             ${v.required ? '<span class="required-dot"></span>' : ''}
           </div>
           <span class="variable-type-badge">${v.type}</span>
@@ -278,30 +273,34 @@ class PromptStudio {
             <i class="fa-solid fa-trash"></i>
           </button>
         </div>
-        <div class="variable-item-meta">
-          <div class="variable-default">
-            默认值: <span class="variable-default-value">${v.defaultValue || '无'}</span>
-          </div>
-          <div class="variable-desc">${v.description}</div>
-        </div>
+        <div class="variable-default">默认值: <span class="variable-default-value">${v.defaultValue || '无'}</span></div>
+        <div class="variable-desc">${this.escapeHtml(v.description || '')}</div>
       </div>
     `).join('');
-
-    // Also render test inputs
-    this.renderTestInputs();
   }
 
   renderPerformanceStats() {
-    const detail = this.data.promptDetail;
+    const detail = this.data.promptDetail || {};
     const container = document.getElementById('performanceStats');
-    if (!container || !detail) return;
+    if (!container) return;
+
+    if (!this.currentPrompt) {
+      container.innerHTML = `
+        <div class="empty-state-inline" style="padding: var(--space-8);">
+          <i class="fa-solid fa-gauge-high" style="font-size:28px;"></i>
+          <h3>暂无数据</h3>
+          <p>选择一个 Prompt 查看指标</p>
+        </div>
+      `;
+      return;
+    }
 
     const stats = [
-      { label: '日调用次数', value: this.formatNumber(detail.dailyCalls || 0), icon: 'fa-chart-line', class: '' },
-      { label: '活跃应用', value: detail.activeApps || 0, icon: 'fa-rocket', class: '' },
+      { label: '日调用次数', value: this.formatNumber(detail.dailyCalls || 0), icon: 'fa-chart-line' },
+      { label: '活跃应用', value: detail.activeApps || 0, icon: 'fa-rocket' },
       { label: '成功率', value: (detail.successRate || 0) + '%', icon: 'fa-check-circle', class: detail.successRate >= 99 ? 'success' : 'warning' },
-      { label: 'P99延迟', value: (detail.p99Latency || 0) + 'ms', icon: 'fa-gauge', class: '' },
-      { label: 'Token消耗/日', value: this.formatNumber(detail.dailyTokens || 0), icon: 'fa-coins', class: '' }
+      { label: 'P99延迟', value: (detail.p99Latency || 0) + 'ms', icon: 'fa-gauge' },
+      { label: 'Token消耗/日', value: this.formatNumber(detail.dailyTokens || 0), icon: 'fa-coins' }
     ];
 
     container.innerHTML = stats.map(s => `
@@ -310,21 +309,65 @@ class PromptStudio {
           <i class="fa-solid ${s.icon}"></i>
           ${s.label}
         </div>
-        <div class="perf-stat-value ${s.class}">${s.value}</div>
+        <div class="perf-stat-value ${s.class || ''}">${s.value}</div>
       </div>
     `).join('');
   }
 
-  renderTestInputs(container) {
-    const target = container || document.getElementById('testInputs');
-    if (!target) return;
+  renderVersionHistory() {
+    const versions = this.data.versionHistory || [];
+    const container = document.getElementById('versionList');
+    if (!container) return;
+
+    if (!this.currentPrompt) {
+      container.innerHTML = `
+        <div class="empty-state-inline" style="padding: var(--space-8);">
+          <i class="fa-solid fa-history" style="font-size:28px;"></i>
+          <h3>暂无版本</h3>
+          <p>选择一个 Prompt 查看版本</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = versions.map(v => `
+      <div class="version-item ${v.isCurrent ? 'current' : ''}" data-version="${v.version}">
+        <div class="version-dot"></div>
+        <div class="version-content">
+          <div class="version-number">v${v.version}</div>
+          <div class="version-meta">
+            <span>${v.updatedBy}</span>
+            <span>·</span>
+            <span>${v.updatedAt}</span>
+            ${v.isCurrent ? '<span class="version-current-badge">当前</span>' : ''}
+          </div>
+          <div class="version-changes">${this.escapeHtml(v.changes || '')}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  renderTestInputs() {
+    const container = document.getElementById('testInputs');
+    if (!container) return;
+
     const variables = this.data.variables || [];
     const testResult = this.data.testResult;
 
-    target.innerHTML = variables.map(v => `
+    if (!this.currentPrompt || variables.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state-inline">
+          <i class="fa-solid fa-keyboard" style="font-size:24px;"></i>
+          <p>选择 Prompt 后在此填写变量</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = variables.map(v => `
       <div class="test-variable">
         <label class="test-variable-label">
-          ${v.name}
+          ${this.escapeHtml(v.name)}
           ${v.required ? '<span class="required">*</span>' : ''}
         </label>
         ${v.type === 'select'
@@ -339,158 +382,14 @@ class PromptStudio {
     `).join('');
   }
 
-  renderVersionHistory() {
-    const versions = this.data.versionHistory;
-    const container = document.getElementById('versionList');
-    if (!container) return;
-
-    container.innerHTML = versions.map(v => `
-      <div class="version-item ${v.isCurrent ? 'current' : ''}" data-version="${v.version}">
-        <div class="version-indicator"></div>
-        <div class="version-content">
-          <div class="version-number">v${v.version}</div>
-          <div class="version-meta">
-            <span class="version-author">${v.updatedBy}</span>
-            <span>·</span>
-            <span>${v.updatedAt}</span>
-            ${v.isCurrent ? '<span class="version-current-badge">当前</span>' : ''}
-          </div>
-          <div class="version-changes">${v.changes}</div>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  renderTestOutput(targetBody, targetMeta) {
-    const result = this.data.testResult;
-    if (!result || !targetBody) return;
-
-    targetBody.innerHTML = this.highlightJson(result.output.result);
-    if (targetMeta) {
-      targetMeta.innerHTML = `
-        <span class="test-output-stat tokens">
-          <i class="fa-solid fa-hashtag"></i>
-          <span>${result.tokens.totalTokens}</span> tokens
-        </span>
-        <span class="test-output-stat latency">
-          <i class="fa-solid fa-clock"></i>
-          <span>${result.latency}</span>ms
-        </span>
-        <span class="test-output-stat version">
-          <i class="fa-solid fa-code-branch"></i>
-          v${this.data.promptDetail.version}
-        </span>
-      `;
-    }
-  }
-
-  /* ---- Test Drawer ---- */
-
-  showTestDrawer() {
-    if (!this.currentPrompt) {
-      this.showToast('请先选择提示词', 'error');
-      return;
-    }
-
-    const models = this.data.models || [];
-    const detail = this.data.promptDetail || {};
-
-    const content = `
-      <div class="test-drawer-section">
-        <div class="test-drawer-controls">
-          <div class="test-control-group">
-            <span class="test-control-label">测试模型</span>
-            <select class="test-model-select" id="testModel">
-              ${models.map(m => `<option value="${m}" ${m === detail.model ? 'selected' : ''}>${m}</option>`).join('')}
-            </select>
-          </div>
-          <div class="test-control-group">
-            <span class="test-control-label">温度</span>
-            <span class="test-control-value" id="testTempValue">${detail.temperature ?? 0.7}</span>
-          </div>
-          <div class="test-control-group">
-            <span class="test-control-label">版本</span>
-            <span class="test-control-value">v${detail.version}</span>
-          </div>
-        </div>
-      </div>
-      <div class="test-drawer-section">
-        <div class="test-panel-title">
-          <i class="fa-solid fa-keyboard"></i>
-          输入参数
-        </div>
-        <div class="test-variables" id="testInputs"></div>
-      </div>
-      <div class="test-drawer-section">
-        <div class="test-panel-title">
-          <i class="fa-solid fa-terminal"></i>
-          返回结果
-        </div>
-        <div class="test-output-area">
-          <div class="test-output-header">
-            <div class="test-output-meta" id="testOutputMeta">
-              <span class="test-output-stat tokens"><i class="fa-solid fa-hashtag"></i> <span>0</span> tokens</span>
-              <span class="test-output-stat latency"><i class="fa-solid fa-clock"></i> <span>0</span>ms</span>
-              <span class="test-output-stat version"><i class="fa-solid fa-code-branch"></i> v${detail.version}</span>
-            </div>
-          </div>
-          <div class="test-output-body" id="testOutputBody">
-            <div class="empty-state-inline" style="padding: var(--space-6);">
-              <i class="fa-solid fa-flask" style="font-size: 32px;"></i>
-              <h3>准备就绪</h3>
-              <p>填写参数后点击"运行测试"</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const drawer = Drawer.create({
-      id: 'testDrawer',
-      title: '提示词测试',
-      content: content,
-      placement: 'right',
-      size: 'lg',
-      footer: `
-        <button class="btn btn-secondary" data-action="close">关闭</button>
-        <button class="btn btn-primary" id="drawerRunTest">
-          <i class="fa-solid fa-play"></i> 运行测试
-        </button>
-      `
-    });
-
-    drawer.open();
-
-    setTimeout(() => {
-      this.renderTestInputs(document.getElementById('testInputs'));
-
-      // Pre-fill output if a previous result exists
-      this.renderTestOutput(
-        document.getElementById('testOutputBody'),
-        document.getElementById('testOutputMeta')
-      );
-
-      // Model select syncs temperature hint
-      document.getElementById('testModel')?.addEventListener('change', (e) => {
-        document.getElementById('modelName') && (document.getElementById('modelName').textContent = e.target.value);
-      });
-
-      // Run test inside drawer
-      document.getElementById('drawerRunTest')?.addEventListener('click', () => {
-        this.runTest(drawer);
-      });
-    }, 100);
-  }
-
   /* ---- Event Binding ---- */
 
   bindEvents() {
-    // Prompt list selection
-    document.getElementById('promptList')?.addEventListener('click', (e) => {
-      const item = e.target.closest('.prompt-item');
-      if (item) {
-        const id = item.dataset.id;
-        this.selectPrompt(id);
+    // Card grid selection
+    document.getElementById('promptCardGrid')?.addEventListener('click', (e) => {
+      const card = e.target.closest('.prompt-card');
+      if (card) {
+        this.selectPrompt(card.dataset.id);
       }
     });
 
@@ -498,6 +397,13 @@ class PromptStudio {
     document.querySelectorAll('.editor-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         this.switchTab(tab.dataset.tab);
+      });
+    });
+
+    // Detail tabs
+    document.querySelectorAll('.detail-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        this.switchDetailTab(tab.dataset.detailTab);
       });
     });
 
@@ -509,16 +415,6 @@ class PromptStudio {
     // Temperature slider
     document.getElementById('tempSlider')?.addEventListener('input', (e) => {
       document.getElementById('tempValue').textContent = e.target.value;
-    });
-
-    // Run test button (opens test drawer)
-    document.getElementById('btnTest')?.addEventListener('click', () => {
-      this.showTestDrawer();
-    });
-
-    // Model select
-    document.getElementById('testModel')?.addEventListener('change', (e) => {
-      document.getElementById('modelName').textContent = e.target.value;
     });
 
     // Filter selects
@@ -535,7 +431,7 @@ class PromptStudio {
       this.searchPrompts(e.target.value);
     });
 
-    // Pagination clicks (event delegation)
+    // Pagination clicks
     document.getElementById('promptPagination')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.pagination-item');
       if (btn && !btn.disabled) {
@@ -553,62 +449,40 @@ class PromptStudio {
       this.showImportDialog();
     });
 
-    // Version items click
-    document.getElementById('versionList')?.addEventListener('click', (e) => {
-      const item = e.target.closest('.version-item');
-      if (item && !item.classList.contains('current')) {
-        const version = item.dataset.version;
-        Modal.confirm({
-          title: '确认回滚',
-          message: `确定要回滚到版本 v${version} 吗？`,
-          type: 'warning',
-          confirmText: '确认回滚',
-          onConfirm: () => {
-            this.rollbackToVersion(version);
-          }
-        });
-      }
-    });
-
     // Add variable button
-    document.getElementById('addVariable')?.addEventListener('click', () => {
+    document.getElementById('addVariableBtn')?.addEventListener('click', () => {
       this.showAddVariableDialog();
     });
 
-    // Variable list actions (edit/delete)
+    // Run test button
+    document.getElementById('runTestBtn')?.addEventListener('click', () => {
+      this.runTest();
+    });
+
+    // Variable list actions
     document.getElementById('variablesList')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action="edit-var"]');
       if (btn) {
-        const varId = btn.dataset.varId;
-        this.showEditVariableDialog(varId);
+        this.showEditVariableDialog(btn.dataset.varId);
         return;
       }
       const delBtn = e.target.closest('[data-action="delete-var"]');
       if (delBtn) {
-        const varId = delBtn.dataset.varId;
         Modal.confirm({
           title: '确认删除',
           message: '确定要删除这个变量吗？',
           type: 'danger',
           confirmText: '删除',
           onConfirm: () => {
-            this.deleteVariable(varId);
+            this.deleteVariable(delBtn.dataset.varId);
           }
         });
       }
     });
 
-    // Toolbar drawer buttons
-    document.getElementById('btnVariables')?.addEventListener('click', () => {
-      this.showVariablesDrawer();
-    });
-
-    document.getElementById('btnPerformance')?.addEventListener('click', () => {
-      this.showPerformanceDrawer();
-    });
-
-    document.getElementById('btnVersion')?.addEventListener('click', () => {
-      this.showVersionDrawer();
+    // Test model select syncs with editor
+    document.getElementById('testModel')?.addEventListener('change', (e) => {
+      document.getElementById('modelName').textContent = e.target.value;
     });
   }
 
@@ -618,263 +492,17 @@ class PromptStudio {
     const prompt = this.data.promptList.find(p => p.id === id);
     if (prompt) {
       this.currentPrompt = prompt;
-      this.renderPromptList();
+      this.renderCardGrid();
+      this.renderPagination();
       this.renderEditor();
       this.renderVariables();
       this.renderPerformanceStats();
       this.renderVersionHistory();
+      this.renderTestInputs();
+
+      // Switch to variables tab when selecting a new prompt
+      this.switchDetailTab('variables');
     }
-  }
-
-  renderEmptyEditor() {
-    document.getElementById('editorTitle').textContent = '选择 Prompt';
-    document.getElementById('editorBadge').textContent = '';
-    document.getElementById('modelName').textContent = '--';
-    document.getElementById('tempValue').textContent = '0.7';
-
-    const systemEditor = document.getElementById('systemPromptEditor');
-    if (systemEditor) {
-      systemEditor.innerHTML = `
-        <div class="empty-state-inline">
-          <i class="fa-solid fa-hand-pointer"></i>
-          <h3>选择左侧 Prompt</h3>
-          <p>从列表中选择一个 Prompt 开始编辑</p>
-        </div>
-      `;
-    }
-
-    const userEditor = document.getElementById('userPromptEditor');
-    if (userEditor) userEditor.innerHTML = '';
-
-    const assistantEditor = document.getElementById('assistantPromptEditor');
-    if (assistantEditor) assistantEditor.innerHTML = '';
-
-    document.getElementById('versionSelect').innerHTML = '<option value="">--</option>';
-    document.getElementById('versionCount').textContent = '0 个版本';
-  }
-
-  /* ---- Drawer Methods ---- */
-
-  showVariablesDrawer() {
-    if (!this.currentPrompt) {
-      this.showToast('请先选择 Prompt', 'error');
-      return;
-    }
-
-    const variables = this.data.variables || [];
-
-    const variablesHtml = variables.length === 0 ? `
-      <div class="empty-state-inline" style="padding: var(--space-6);">
-        <p style="font-size: var(--font-size-xs);">暂无变量</p>
-      </div>
-    ` : variables.map(v => `
-      <div class="variable-item" data-id="${v.id}">
-        <div class="variable-item-header">
-          <div class="variable-name">
-            ${this.escapeHtml(v.name)}
-            ${v.required ? '<span class="required-dot"></span>' : ''}
-          </div>
-          <span class="variable-type-badge">${v.type}</span>
-        </div>
-        <div class="variable-item-actions">
-          <button class="btn-icon-sm" data-action="edit-var" data-var-id="${v.id}" title="编辑">
-            <i class="fa-solid fa-pen"></i>
-          </button>
-          <button class="btn-icon-sm" data-action="delete-var" data-var-id="${v.id}" title="删除">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-        </div>
-        <div class="variable-item-meta">
-          <div class="variable-default">
-            默认值: <span class="variable-default-value">${v.defaultValue || '无'}</span>
-          </div>
-          <div class="variable-desc">${this.escapeHtml(v.description || '')}</div>
-        </div>
-      </div>
-    `).join('');
-
-    const content = `
-      <div class="drawer-panel-section">
-        <div class="variables-list">
-          ${variablesHtml}
-        </div>
-      </div>
-    `;
-
-    const drawer = Drawer.create({
-      id: 'variablesDrawer',
-      title: '变量管理',
-      content: content,
-      placement: 'right',
-      size: 'lg',
-      footer: `
-        <button class="btn btn-secondary" data-action="close">关闭</button>
-        <button class="btn btn-primary" id="drawerAddVariable">
-          <i class="fa-solid fa-plus"></i> 添加变量
-        </button>
-      `
-    });
-
-    drawer.open();
-
-    // Bind drawer events
-    setTimeout(() => {
-      document.getElementById('drawerAddVariable')?.addEventListener('click', () => {
-        drawer.close();
-        this.showAddVariableDialog();
-      });
-
-      // Edit/delete in drawer
-      document.getElementById('variablesDrawer')?.querySelector('.drawer-body')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-action="edit-var"]');
-        if (btn) {
-          const varId = btn.dataset.varId;
-          drawer.close();
-          this.showEditVariableDialog(varId);
-          return;
-        }
-        const delBtn = e.target.closest('[data-action="delete-var"]');
-        if (delBtn) {
-          const varId = delBtn.dataset.varId;
-          Modal.confirm({
-            title: '确认删除',
-            message: '确定要删除这个变量吗？',
-            type: 'danger',
-            confirmText: '删除',
-            onConfirm: () => {
-              this.deleteVariable(varId);
-              drawer.close();
-            }
-          });
-        }
-      });
-    }, 100);
-  }
-
-  showPerformanceDrawer() {
-    if (!this.currentPrompt) {
-      this.showToast('请先选择 Prompt', 'error');
-      return;
-    }
-
-    const detail = this.data.promptDetail || {};
-    const stats = [
-      { label: '日调用次数', value: this.formatNumber(detail.dailyCalls || 0), icon: 'fa-chart-line' },
-      { label: '活跃应用', value: detail.activeApps || 0, icon: 'fa-rocket' },
-      { label: '成功率', value: (detail.successRate || 0) + '%', icon: 'fa-check-circle', class: detail.successRate >= 99 ? 'success' : 'warning' },
-      { label: 'P99延迟', value: (detail.p99Latency || 0) + 'ms', icon: 'fa-gauge' },
-      { label: 'Token消耗/日', value: this.formatNumber(detail.dailyTokens || 0), icon: 'fa-coins' }
-    ];
-
-    const content = `
-      <div class="drawer-panel-section">
-        <div class="performance-stats">
-          ${stats.map(s => `
-            <div class="perf-stat-item">
-              <div class="perf-stat-label">
-                <i class="fa-solid ${s.icon}"></i>
-                ${s.label}
-              </div>
-              <div class="perf-stat-value ${s.class || ''}">${s.value}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-
-    const drawer = Drawer.create({
-      id: 'performanceDrawer',
-      title: '压力指标',
-      content: content,
-      placement: 'right',
-      size: 'sm',
-      footer: `
-        <button class="btn btn-secondary" data-action="close">关闭</button>
-      `
-    });
-
-    drawer.open();
-  }
-
-  showVersionDrawer() {
-    if (!this.currentPrompt) {
-      this.showToast('请先选择 Prompt', 'error');
-      return;
-    }
-
-    const versions = this.data.versionHistory || [];
-
-    const content = `
-      <div class="drawer-panel-section">
-        <div class="version-list">
-          ${versions.map(v => `
-            <div class="version-item ${v.isCurrent ? 'current' : ''}" data-version="${v.version}">
-              <div class="version-indicator"></div>
-              <div class="version-content">
-                <div class="version-number">v${v.version}</div>
-                <div class="version-meta">
-                  <span class="version-author">${v.updatedBy}</span>
-                  <span>·</span>
-                  <span>${v.updatedAt}</span>
-                  ${v.isCurrent ? '<span class="version-current-badge">当前</span>' : ''}
-                </div>
-                <div class="version-changes">${this.escapeHtml(v.changes || '')}</div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-
-    const drawer = Drawer.create({
-      id: 'versionDrawer',
-      title: '版本历史',
-      content: content,
-      placement: 'right',
-      size: 'md',
-      footer: `
-        <button class="btn btn-secondary" data-action="close">关闭</button>
-        <button class="btn btn-primary" id="drawerRollback" disabled>
-          <i class="fa-solid fa-rotate-left"></i> 回滚到选中版本
-        </button>
-      `
-    });
-
-    drawer.open();
-
-    // Bind version selection
-    setTimeout(() => {
-      const drawerBody = document.getElementById('versionDrawer')?.querySelector('.drawer-body');
-      const rollbackBtn = document.getElementById('drawerRollback');
-
-      drawerBody?.addEventListener('click', (e) => {
-        const item = e.target.closest('.version-item');
-        if (item && !item.classList.contains('current')) {
-          // Deselect all
-          drawerBody.querySelectorAll('.version-item').forEach(el => el.classList.remove('selected'));
-          // Select this one
-          item.classList.add('selected');
-          rollbackBtn.disabled = false;
-        }
-      });
-
-      rollbackBtn?.addEventListener('click', () => {
-        const selected = drawerBody?.querySelector('.version-item.selected');
-        if (selected) {
-          const version = selected.dataset.version;
-          Modal.confirm({
-            title: '确认回滚',
-            message: `确定要回滚到版本 v${version} 吗？`,
-            type: 'warning',
-            confirmText: '确认回滚',
-            onConfirm: () => {
-              this.rollbackToVersion(version);
-              drawer.close();
-            }
-          });
-        }
-      });
-    }, 100);
   }
 
   switchTab(tab) {
@@ -887,18 +515,55 @@ class PromptStudio {
     });
   }
 
+  switchDetailTab(tab) {
+    this.currentDetailTab = tab;
+    document.querySelectorAll('.detail-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.detailTab === tab);
+    });
+    document.querySelectorAll('.detail-pane').forEach(p => {
+      p.classList.toggle('active', p.id === `detail${tab.charAt(0).toUpperCase() + tab.slice(1)}`);
+    });
+  }
+
   switchVersion(version) {
     this.showToast(`切换到版本 v${version}（Mock）`, 'info');
   }
 
-  async runTest(drawer) {
+  applyFilters() {
+    this.filterCategory = document.getElementById('categoryFilter')?.value || '';
+    this.filterStatus = document.getElementById('statusFilter')?.value || '';
+    this.page = 1;
+    this.renderCardGrid();
+    this.renderPagination();
+  }
+
+  searchPrompts(query) {
+    this.searchQuery = (query || '').trim();
+    this.page = 1;
+    this.renderCardGrid();
+    this.renderPagination();
+  }
+
+  async runTest() {
+    if (!this.currentPrompt) {
+      this.showToast('请先选择 Prompt', 'error');
+      return;
+    }
+
     if (this.isRunning) return;
-
     this.isRunning = true;
-    const btn = document.getElementById('drawerRunTest');
-    if (btn) btn.disabled = true;
 
+    const btn = document.getElementById('runTestBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner spinner"></i> 运行中';
+    }
+
+    const outputSection = document.getElementById('testOutputSection');
     const outputBody = document.getElementById('testOutputBody');
+    const outputMeta = document.getElementById('testOutputMeta');
+
+    if (outputSection) outputSection.style.display = 'block';
     if (outputBody) {
       outputBody.innerHTML = `
         <div class="test-output-loading">
@@ -908,33 +573,33 @@ class PromptStudio {
       `;
     }
 
+    // Sync temperature
+    const temp = parseFloat(document.getElementById('tempSlider')?.value || 0.7);
+    document.getElementById('testTempDisplay').textContent = temp.toFixed(1);
+
     // Simulate API call
     await this.delay(1500);
 
     this.isRunning = false;
-    if (btn) btn.disabled = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-play"></i>运行';
+    }
 
-    // Show mock result into drawer
-    this.renderTestOutput(
-      document.getElementById('testOutputBody'),
-      document.getElementById('testOutputMeta')
-    );
+    // Show mock result
+    const result = this.data.testResult;
+    if (result && outputBody) {
+      outputBody.innerHTML = this.highlightJson(result.output.result);
+      if (outputMeta) {
+        outputMeta.innerHTML = `
+          <span class="test-output-stat tokens"><i class="fa-solid fa-hashtag"></i> ${result.tokens.totalTokens} tokens</span>
+          <span class="test-output-stat latency"><i class="fa-solid fa-clock"></i> ${result.latency}ms</span>
+          <span class="test-output-stat version"><i class="fa-solid fa-code-branch"></i> v${this.data.promptDetail.version}</span>
+        `;
+      }
+    }
+
     this.showToast('测试完成（Mock 数据）', 'success');
-  }
-
-  applyFilters() {
-    this.filterCategory = document.getElementById('categoryFilter')?.value || '';
-    this.filterStatus = document.getElementById('statusFilter')?.value || '';
-    this.page = 1;
-    this.renderPromptList();
-    this.renderPagination();
-  }
-
-  searchPrompts(query) {
-    this.searchQuery = (query || '').trim();
-    this.page = 1;
-    this.renderPromptList();
-    this.renderPagination();
   }
 
   /* ---- Utility Methods ---- */
@@ -967,21 +632,13 @@ class PromptStudio {
   }
 
   formatNumber(num) {
-    if (num >= 1000000) {
-      return (num / 1000000).toFixed(1) + 'M';
-    }
-    if (num >= 1000) {
-      return (num / 1000).toFixed(1) + 'K';
-    }
+    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
     return num.toString();
   }
 
   getStatusText(status) {
-    const map = {
-      published: '已发布',
-      draft: '草稿',
-      testing: '测试中'
-    };
+    const map = { published: '已发布', draft: '草稿', testing: '测试中' };
     return map[status] || status;
   }
 
@@ -990,20 +647,9 @@ class PromptStudio {
   }
 
   showToast(message, type = 'info') {
-    // Map type to Toast API format
-    const typeMap = {
-      success: 'success',
-      error: 'danger',
-      info: 'info',
-      warning: 'warning'
-    };
+    const typeMap = { success: 'success', error: 'danger', info: 'info', warning: 'warning' };
     const toastType = typeMap[type] || 'info';
-
-    Toast.show({
-      type: toastType,
-      message: message,
-      duration: 3000
-    });
+    Toast.show({ type: toastType, message, duration: 3000 });
   }
 
   /* ---- Dialog Methods ---- */
@@ -1021,7 +667,7 @@ class PromptStudio {
           <label class="form-label form-label-required">Prompt 名称</label>
           <input type="text" class="form-input" id="newPromptName" placeholder="输入 Prompt 名称">
         </div>
-        <div class="form-row">
+        <div class="form-grid">
           <div class="form-group">
             <label class="form-label form-label-required">所属分类</label>
             <select class="form-select" id="newPromptCategory">
@@ -1048,7 +694,6 @@ class PromptStudio {
 
     modal.open();
 
-    // Bind confirm button
     setTimeout(() => {
       document.getElementById('confirmNewPrompt')?.addEventListener('click', () => {
         const name = document.getElementById('newPromptName')?.value?.trim();
@@ -1061,7 +706,6 @@ class PromptStudio {
           return;
         }
 
-        // Create new prompt object
         const newPrompt = {
           id: 'prompt-' + Date.now(),
           name: name,
@@ -1079,17 +723,11 @@ class PromptStudio {
           versions: ['1.0']
         };
 
-        // Add to list
         this.data.promptList.unshift(newPrompt);
         this.currentPrompt = newPrompt;
+        this.page = 1;
 
-        // Update overview
-        this.data.overview.draft = (this.data.overview.draft || 0) + 1;
-        this.data.overview.total = (this.data.overview.total || 0) + 1;
-
-        // Re-render
         this.render();
-
         modal.close();
         this.showToast('Prompt 创建成功', 'success');
       });
@@ -1137,7 +775,6 @@ class PromptStudio {
 
     modal.open();
 
-    // Handle radio toggle
     setTimeout(() => {
       document.querySelectorAll('input[name="importType"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
@@ -1147,7 +784,6 @@ class PromptStudio {
         });
       });
 
-      // File upload preview
       document.getElementById('importFile')?.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (file) {
@@ -1164,7 +800,6 @@ class PromptStudio {
         }
       });
 
-      // Confirm import
       document.getElementById('confirmImport')?.addEventListener('click', () => {
         const importType = document.querySelector('input[name="importType"]:checked')?.value;
 
@@ -1175,7 +810,6 @@ class PromptStudio {
             return;
           }
 
-          // Parse as simple prompt
           const newPrompt = {
             id: 'prompt-' + Date.now(),
             name: text.substring(0, 30) + (text.length > 30 ? '...' : ''),
@@ -1195,15 +829,13 @@ class PromptStudio {
           };
 
           this.data.promptList.unshift(newPrompt);
-          this.data.overview.draft = (this.data.overview.draft || 0) + 1;
-          this.data.overview.total = (this.data.overview.total || 0) + 1;
           this.currentPrompt = newPrompt;
+          this.page = 1;
           this.render();
 
           modal.close();
           this.showToast('Prompt 导入成功', 'success');
         } else {
-          // JSON import - mock success
           modal.close();
         }
       });
@@ -1217,7 +849,7 @@ class PromptStudio {
     }
 
     const types = ['string', 'textarea', 'number', 'boolean', 'select', 'array', 'json'];
-    const options = types.map(t => `<option value="${t}">${t}</option>`).join('');
+    const typesHtml = types.map(t => `<option value="${t}">${t}</option>`).join('');
 
     const modal = Modal.create({
       id: 'addVariableDialog',
@@ -1228,12 +860,10 @@ class PromptStudio {
           <label class="form-label form-label-required">变量名称</label>
           <input type="text" class="form-input" id="varName" placeholder="输入变量名称">
         </div>
-        <div class="form-row">
+        <div class="form-grid">
           <div class="form-group">
             <label class="form-label form-label-required">变量类型</label>
-            <select class="form-select" id="varType">
-              ${options}
-            </select>
+            <select class="form-select" id="varType">${typesHtml}</select>
           </div>
           <div class="form-group">
             <label class="form-label">必填</label>
@@ -1265,10 +895,8 @@ class PromptStudio {
     modal.open();
 
     setTimeout(() => {
-      // Show/hide options based on type
       document.getElementById('varType')?.addEventListener('change', (e) => {
-        const showOptions = e.target.value === 'select';
-        document.getElementById('optionsGroup').style.display = showOptions ? 'block' : 'none';
+        document.getElementById('optionsGroup').style.display = e.target.value === 'select' ? 'block' : 'none';
       });
 
       document.getElementById('confirmAddVar')?.addEventListener('click', () => {
@@ -1294,16 +922,11 @@ class PromptStudio {
           options: type === 'select' && options ? options.split(',').map(o => o.trim()) : []
         };
 
-        // Add to current prompt's variables
-        if (!this.currentPrompt.variables) {
-          this.currentPrompt.variables = [];
-        }
+        if (!this.currentPrompt.variables) this.currentPrompt.variables = [];
         this.currentPrompt.variables.push(newVar);
 
-        // Re-render
         this.renderVariables();
         this.renderTestInputs();
-        this.renderEditor();
 
         modal.close();
         this.showToast('变量添加成功', 'success');
@@ -1324,6 +947,7 @@ class PromptStudio {
     }
 
     const types = ['string', 'textarea', 'number', 'boolean', 'select', 'array', 'json'];
+    const typesHtml = types.map(t => `<option value="${t}" ${t === variable.type ? 'selected' : ''}>${t}</option>`).join('');
 
     const modal = Modal.create({
       id: 'editVariableDialog',
@@ -1334,12 +958,10 @@ class PromptStudio {
           <label class="form-label form-label-required">变量名称</label>
           <input type="text" class="form-input" id="editVarName" value="${this.escapeHtml(variable.name)}">
         </div>
-        <div class="form-row">
+        <div class="form-grid">
           <div class="form-group">
             <label class="form-label form-label-required">变量类型</label>
-            <select class="form-select" id="editVarType">
-              ${types.map(t => `<option value="${t}" ${t === variable.type ? 'selected' : ''}>${t}</option>`).join('')}
-            </select>
+            <select class="form-select" id="editVarType">${typesHtml}</select>
           </div>
           <div class="form-group">
             <label class="form-label">必填</label>
@@ -1372,8 +994,7 @@ class PromptStudio {
 
     setTimeout(() => {
       document.getElementById('editVarType')?.addEventListener('change', (e) => {
-        const showOptions = e.target.value === 'select';
-        document.getElementById('editOptionsGroup').style.display = showOptions ? 'block' : 'none';
+        document.getElementById('editOptionsGroup').style.display = e.target.value === 'select' ? 'block' : 'none';
       });
 
       document.getElementById('confirmEditVar')?.addEventListener('click', () => {
@@ -1389,7 +1010,6 @@ class PromptStudio {
           return;
         }
 
-        // Update variable
         variable.name = name;
         variable.type = type;
         variable.required = required;
@@ -1397,10 +1017,8 @@ class PromptStudio {
         variable.description = desc || '';
         variable.options = type === 'select' && options ? options.split(',').map(o => o.trim()) : [];
 
-        // Re-render
         this.renderVariables();
         this.renderTestInputs();
-        this.renderEditor();
 
         modal.close();
         this.showToast('变量保存成功', 'success');
@@ -1410,45 +1028,17 @@ class PromptStudio {
 
   deleteVariable(varId) {
     if (!this.currentPrompt?.variables) return;
-
     const index = this.currentPrompt.variables.findIndex(v => v.id === varId);
     if (index !== -1) {
       this.currentPrompt.variables.splice(index, 1);
       this.renderVariables();
       this.renderTestInputs();
-      this.renderEditor();
       this.showToast('变量已删除', 'success');
     }
   }
-
-  rollbackToVersion(version) {
-    if (!this.currentPrompt || !this.data.promptDetail) return;
-
-    // Find version in history
-    const historyItem = this.data.versionHistory?.find(v => v.version === version);
-    if (!historyItem) {
-      this.showToast('未找到该版本', 'error');
-      return;
-    }
-
-    // Update current version
-    this.data.promptDetail.version = version;
-    this.data.promptDetail.updatedAt = new Date().toISOString().replace('T', ' ').substring(0, 16);
-
-    // Update version list
-    this.data.versionHistory?.forEach(v => {
-      v.isCurrent = v.version === version;
-    });
-
-    // Re-render
-    this.renderEditor();
-    this.renderVersionHistory();
-
-    this.showToast(`已回滚到版本 v${version}`, 'success');
-  }
 }
 
-/* ---- Initialize on DOM Ready ---- */
+/* ---- Initialize ---- */
 document.addEventListener('DOMContentLoaded', () => {
   window.promptStudio = new PromptStudio();
 });

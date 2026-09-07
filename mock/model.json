@@ -89,11 +89,18 @@
       "avgLatency": 185,
       "cost": 0.015,
       "description": "OpenAI 最新多模态大模型，支持文本和图像理解",
-      "capabilities": ["vision", "function_calling", "json_mode", "streaming"],
+      "capabilities": [
+        "vision",
+        "function_calling",
+        "json_mode",
+        "streaming"
+      ],
       "pricing": {
         "input": 2.5,
         "output": 10
-      }
+      },
+      "series": "GPT-4",
+      "version": "o"
     },
     {
       "id": "model-002",
@@ -110,11 +117,17 @@
       "avgLatency": 120,
       "cost": 0.008,
       "description": "GPT-4o轻量版，高性价比",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
+      "capabilities": [
+        "function_calling",
+        "json_mode",
+        "streaming"
+      ],
       "pricing": {
         "input": 0.15,
         "output": 0.6
-      }
+      },
+      "series": "GPT-4",
+      "version": "o-Mini"
     },
     {
       "id": "model-005",
@@ -131,11 +144,18 @@
       "avgLatency": 195,
       "cost": 0.008,
       "description": "阿里云通义千问旗舰模型，中文理解能力强",
-      "capabilities": ["function_calling", "json_mode", "streaming", "mcp"],
+      "capabilities": [
+        "function_calling",
+        "json_mode",
+        "streaming",
+        "mcp"
+      ],
       "pricing": {
         "input": 0.04,
         "output": 0.12
-      }
+      },
+      "series": "Qwen",
+      "version": "Max"
     },
     {
       "id": "model-006",
@@ -152,11 +172,17 @@
       "avgLatency": 150,
       "cost": 0.004,
       "description": "通义千问Plus版本，高性价比",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
+      "capabilities": [
+        "function_calling",
+        "json_mode",
+        "streaming"
+      ],
       "pricing": {
         "input": 0.004,
         "output": 0.012
-      }
+      },
+      "series": "Qwen",
+      "version": "Plus"
     },
     {
       "id": "model-007",
@@ -173,11 +199,17 @@
       "avgLatency": 210,
       "cost": 0.01,
       "description": "百度文心大模型4.0，政企场景适配度高",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
+      "capabilities": [
+        "function_calling",
+        "json_mode",
+        "streaming"
+      ],
       "pricing": {
         "input": 0.02,
         "output": 0.06
-      }
+      },
+      "series": "ERNIE-4",
+      "version": "Turbo"
     },
     {
       "id": "model-008",
@@ -194,11 +226,15 @@
       "avgLatency": 120,
       "cost": 0.006,
       "description": "百度高速推理模型",
-      "capabilities": ["streaming"],
+      "capabilities": [
+        "streaming"
+      ],
       "pricing": {
         "input": 0.008,
         "output": 0.02
-      }
+      },
+      "series": "ERNIE",
+      "version": "Speed"
     },
     {
       "id": "model-009",
@@ -215,11 +251,18 @@
       "avgLatency": 160,
       "cost": 0.005,
       "description": "深度求索开源大模型，性价比极高",
-      "capabilities": ["function_calling", "json_mode", "streaming", "mcp"],
+      "capabilities": [
+        "function_calling",
+        "json_mode",
+        "streaming",
+        "mcp"
+      ],
       "pricing": {
         "input": 0.001,
         "output": 0.002
-      }
+      },
+      "series": "DeepSeek",
+      "version": "V2.5"
     },
     {
       "id": "model-010",
@@ -236,11 +279,17 @@
       "avgLatency": 180,
       "cost": 0.007,
       "description": "智谱清言旗舰模型",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
+      "capabilities": [
+        "function_calling",
+        "json_mode",
+        "streaming"
+      ],
       "pricing": {
         "input": 0.01,
         "output": 0.01
-      }
+      },
+      "series": "GLM-4",
+      "version": "Plus"
     },
     {
       "id": "model-012",
@@ -257,11 +306,17 @@
       "avgLatency": 175,
       "cost": 0.006,
       "description": "Moonshot AI 大模型，长上下文优秀",
-      "capabilities": ["function_calling", "json_mode", "streaming"],
+      "capabilities": [
+        "function_calling",
+        "json_mode",
+        "streaming"
+      ],
       "pricing": {
         "input": 0.003,
         "output": 0.006
-      }
+      },
+      "series": "Moonshot",
+      "version": "k1.5"
     },
     {
       "id": "model-013",
@@ -278,11 +333,16 @@
       "avgLatency": 140,
       "cost": 0.005,
       "description": "MiniMax 海螺大模型",
-      "capabilities": ["function_calling", "streaming"],
+      "capabilities": [
+        "function_calling",
+        "streaming"
+      ],
       "pricing": {
         "input": 0.001,
         "output": 0.002
-      }
+      },
+      "series": "MiniMax",
+      "version": "abab6.5s"
     },
     {
       "id": "model-016",
@@ -299,11 +359,15 @@
       "avgLatency": 0,
       "cost": 0.003,
       "description": "用户自定义LLM模型（当前未启用）",
-      "capabilities": ["streaming"],
+      "capabilities": [
+        "streaming"
+      ],
       "pricing": {
         "input": 0.001,
         "output": 0.002
-      }
+      },
+      "series": "Custom",
+      "version": "v1"
     }
   ],
   "parameters": {
@@ -396,27 +460,105 @@
       "cost": 128.56
     },
     "trend7Days": [
-      {"date": "2026-06-22", "calls": 11200, "tokens": 38234500, "cost": 108.2},
-      {"date": "2026-06-23", "calls": 12450, "tokens": 42567800, "cost": 118.5},
-      {"date": "2026-06-24", "calls": 11890, "tokens": 39876500, "cost": 112.3},
-      {"date": "2026-06-25", "calls": 13200, "tokens": 45678900, "cost": 135.8},
-      {"date": "2026-06-26", "calls": 14560, "tokens": 51234600, "cost": 148.9},
-      {"date": "2026-06-27", "calls": 13890, "tokens": 48901200, "cost": 142.1},
-      {"date": "2026-06-28", "calls": 12845, "tokens": 45678920, "cost": 128.56}
+      {
+        "date": "2026-06-22",
+        "calls": 11200,
+        "tokens": 38234500,
+        "cost": 108.2
+      },
+      {
+        "date": "2026-06-23",
+        "calls": 12450,
+        "tokens": 42567800,
+        "cost": 118.5
+      },
+      {
+        "date": "2026-06-24",
+        "calls": 11890,
+        "tokens": 39876500,
+        "cost": 112.3
+      },
+      {
+        "date": "2026-06-25",
+        "calls": 13200,
+        "tokens": 45678900,
+        "cost": 135.8
+      },
+      {
+        "date": "2026-06-26",
+        "calls": 14560,
+        "tokens": 51234600,
+        "cost": 148.9
+      },
+      {
+        "date": "2026-06-27",
+        "calls": 13890,
+        "tokens": 48901200,
+        "cost": 142.1
+      },
+      {
+        "date": "2026-06-28",
+        "calls": 12845,
+        "tokens": 45678920,
+        "cost": 128.56
+      }
     ],
     "topModels": [
-      {"modelId": "model-001", "modelName": "GPT-4o", "calls": 482300, "percentage": 47.8},
-      {"modelId": "model-005", "modelName": "Qwen-Max", "calls": 281000, "percentage": 27.9},
-      {"modelId": "model-009", "modelName": "DeepSeek-V2.5", "calls": 245600, "percentage": 24.3}
+      {
+        "modelId": "model-001",
+        "modelName": "GPT-4o",
+        "calls": 482300,
+        "percentage": 47.8
+      },
+      {
+        "modelId": "model-005",
+        "modelName": "Qwen-Max",
+        "calls": 281000,
+        "percentage": 27.9
+      },
+      {
+        "modelId": "model-009",
+        "modelName": "DeepSeek-V2.5",
+        "calls": 245600,
+        "percentage": 24.3
+      }
     ],
     "tokenTrend": [
-      {"date": "2026-06-22", "input": 28000000, "output": 10234500},
-      {"date": "2026-06-23", "input": 31200000, "output": 11367800},
-      {"date": "2026-06-24", "input": 29500000, "output": 10376500},
-      {"date": "2026-06-25", "input": 33500000, "output": 12178900},
-      {"date": "2026-06-26", "input": 37500000, "output": 13734600},
-      {"date": "2026-06-27", "input": 35800000, "output": 13101200},
-      {"date": "2026-06-28", "input": 33400000, "output": 12278920}
+      {
+        "date": "2026-06-22",
+        "input": 28000000,
+        "output": 10234500
+      },
+      {
+        "date": "2026-06-23",
+        "input": 31200000,
+        "output": 11367800
+      },
+      {
+        "date": "2026-06-24",
+        "input": 29500000,
+        "output": 10376500
+      },
+      {
+        "date": "2026-06-25",
+        "input": 33500000,
+        "output": 12178900
+      },
+      {
+        "date": "2026-06-26",
+        "input": 37500000,
+        "output": 13734600
+      },
+      {
+        "date": "2026-06-27",
+        "input": 35800000,
+        "output": 13101200
+      },
+      {
+        "date": "2026-06-28",
+        "input": 33400000,
+        "output": 12278920
+      }
     ]
   },
   "relations": [
@@ -424,29 +566,66 @@
       "modelId": "model-001",
       "modelName": "GPT-4o",
       "relations": [
-        {"type": "capability", "id": "cap-001", "name": "智能问答", "count": 5},
-        {"type": "workflow", "id": "wf-001", "name": "客服对话流", "count": 3},
-        {"type": "prompt", "id": "prompt-001", "name": "通用助手Prompt", "count": 12},
-        {"type": "mcp", "id": "mcp-001", "name": "Web Search", "count": 2}
+        {
+          "type": "capability",
+          "id": "cap-001",
+          "name": "智能问答",
+          "count": 5
+        },
+        {
+          "type": "prompt",
+          "id": "prompt-001",
+          "name": "通用助手Prompt",
+          "count": 12
+        },
+        {
+          "type": "mcp",
+          "id": "mcp-001",
+          "name": "Web Search",
+          "count": 2
+        }
       ]
     },
     {
       "modelId": "model-009",
       "modelName": "DeepSeek-V2.5",
       "relations": [
-        {"type": "capability", "id": "cap-002", "name": "代码生成", "count": 8},
-        {"type": "workflow", "id": "wf-002", "name": "代码评审流", "count": 2},
-        {"type": "prompt", "id": "prompt-002", "name": "代码助手Prompt", "count": 6}
+        {
+          "type": "capability",
+          "id": "cap-002",
+          "name": "代码生成",
+          "count": 8
+        },
+        {
+          "type": "prompt",
+          "id": "prompt-002",
+          "name": "代码助手Prompt",
+          "count": 6
+        }
       ]
     },
     {
       "modelId": "model-005",
       "modelName": "Qwen-Max",
       "relations": [
-        {"type": "capability", "id": "cap-003", "name": "中文理解", "count": 10},
-        {"type": "workflow", "id": "wf-003", "name": "内容审核流", "count": 4},
-        {"type": "prompt", "id": "prompt-003", "name": "中文写作Prompt", "count": 15},
-        {"type": "mcp", "id": "mcp-002", "name": "Document Parser", "count": 3}
+        {
+          "type": "capability",
+          "id": "cap-003",
+          "name": "中文理解",
+          "count": 10
+        },
+        {
+          "type": "prompt",
+          "id": "prompt-003",
+          "name": "中文写作Prompt",
+          "count": 15
+        },
+        {
+          "type": "mcp",
+          "id": "mcp-002",
+          "name": "Document Parser",
+          "count": 3
+        }
       ]
     }
   ]

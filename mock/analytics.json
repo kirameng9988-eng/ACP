@@ -191,12 +191,12 @@
       { "id": "svc-mcp-004", "name": "搜索MCP", "calls": 154320, "responseTime": 203, "failRate": 0.21 },
       { "id": "svc-mcp-005", "name": "邮件MCP", "calls": 132450, "responseTime": 178, "failRate": 0.18 }
     ],
-    "workflow": [
-      { "id": "svc-wf-001", "name": "智能编目工作流", "calls": 489230, "responseTime": 1850, "failRate": 0.14 },
-      { "id": "svc-wf-002", "name": "数据脱敏工作流", "calls": 234560, "responseTime": 1320, "failRate": 0.11 },
-      { "id": "svc-wf-003", "name": "报表生成工作流", "calls": 198230, "responseTime": 2240, "failRate": 0.19 },
-      { "id": "svc-wf-004", "name": "数据清洗工作流", "calls": 176890, "responseTime": 1680, "failRate": 0.16 },
-      { "id": "svc-wf-005", "name": "智能问答工作流", "calls": 154320, "responseTime": 980, "failRate": 0.07 }
+    "agent": [
+      { "id": "svc-agent-001", "name": "智能编目Agent", "calls": 489230, "responseTime": 1850, "failRate": 0.14 },
+      { "id": "svc-agent-002", "name": "数据脱敏Agent", "calls": 234560, "responseTime": 1320, "failRate": 0.11 },
+      { "id": "svc-agent-003", "name": "报表生成Agent", "calls": 198230, "responseTime": 2240, "failRate": 0.19 },
+      { "id": "svc-agent-004", "name": "数据清洗Agent", "calls": 176890, "responseTime": 1680, "failRate": 0.16 },
+      { "id": "svc-agent-005", "name": "智能问答Agent", "calls": 154320, "responseTime": 980, "failRate": 0.07 }
     ]
   },
   "advice": [

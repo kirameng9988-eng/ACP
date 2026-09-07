@@ -52,13 +52,13 @@
     },
     {
       "id": "sug-004",
-      "type": "workflow",
-      "typeLabel": "Workflow优化",
+      "type": "agent",
+      "typeLabel": "Agent优化",
       "capabilityName": "开发助手",
       "capabilityId": "cap-004",
       "priority": "medium",
       "priorityLabel": "中",
-      "reason": "当前Workflow包含12个节点，分析发现可合并为10个节点。",
+      "reason": "当前Agent引用的Skill与MCP工具存在重复调用，分析发现可精简执行配置。",
       "expectedBenefit": "预计响应时间降低20%，维护成本降低30%",
       "status": "pending",
       "statusLabel": "待处理",
@@ -132,7 +132,7 @@
     },
     {
       "id": "task-004",
-      "name": "开发助手Workflow优化",
+      "name": "开发助手Agent优化",
       "capabilityName": "开发助手",
       "capabilityId": "cap-004",
       "owner": "赵强",
@@ -184,7 +184,7 @@
       "capabilityName": "开发助手",
       "version": "v2.8",
       "publishedAt": "2026-06-28",
-      "optimizationContent": "合并Workflow节点从12个减少至10个，优化执行路径",
+      "optimizationContent": "精简Agent引用的Skill与MCP工具，优化执行路径",
       "effectImprovement": "响应时间降低22%，维护成本降低30%",
       "publishRecord": "PUB-20260628-001"
     },
@@ -274,9 +274,9 @@
     },
     {
       "id": "insight-004",
-      "icon": "fa-diagram-project",
-      "title": "Workflow节点可精简",
-      "desc": "分析发现8个Workflow平均节点数为11.5个，其中3个节点可合并或省略，预计整体响应时间降低18%。",
+      "icon": "fa-robot",
+      "title": "Agent工具引用有待精简",
+      "desc": "部分Agent同时引用多个功能重叠的Skill与MCP工具，导致执行链路冗余。建议梳理各Agent的引用清单、保留高价值工具，预计整体响应时间降低15%。",
       "type": "warning"
     },
     {
@@ -291,7 +291,7 @@
     {
       "id": "hist-001",
       "capabilityName": "开发助手",
-      "optimizationType": "Workflow优化",
+      "optimizationType": "Agent优化",
       "optimizedAt": "2026-06-28",
       "optimizer": "赵强",
       "result": "成功",

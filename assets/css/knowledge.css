@@ -38,107 +38,12 @@
 
 /* ---- Section Gap ---- */
 .kb-section-gap {
-  margin-bottom: var(--space-6);
-}
-
-/* ---- ① Overview Cards (置顶 sticky) ---- */
-.kb-overview-sticky {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--color-bg);
-  padding: var(--space-2) 0 var(--space-4);
-  margin-bottom: var(--space-2);
-}
-
-.overview-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.overview-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-4);
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-  position: relative;
-  overflow: hidden;
-}
-
-.overview-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-}
-
-.overview-card.bases::before { background: linear-gradient(90deg, #4F46E5, #818CF8); }
-.overview-card.docs::before { background: linear-gradient(90deg, #06B6D4, #22D3EE); }
-.overview-card.chunks::before { background: linear-gradient(90deg, #8B5CF6, #A78BFA); }
-.overview-card.embedding::before { background: linear-gradient(90deg, #10B981, #34D399); }
-.overview-card.calls::before { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
-.overview-card.storage::before { background: linear-gradient(90deg, #6366F1, #818CF8); }
-
-.overview-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.overview-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  flex-shrink: 0;
-}
-
-.overview-icon.bases { background: #EEF2FF; color: #4F46E5; }
-.overview-icon.docs { background: #ECFEFF; color: #06B6D4; }
-.overview-icon.chunks { background: #F5F3FF; color: #8B5CF6; }
-.overview-icon.embedding { background: #ECFDF5; color: #10B981; }
-.overview-icon.calls { background: #FFFBEB; color: #F59E0B; }
-.overview-icon.storage { background: #EEF2FF; color: #6366F1; }
-
-.overview-content {
   flex: 1;
-  min-width: 0;
-}
-
-.overview-label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  margin-bottom: var(--space-1);
-}
-
-.overview-value {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  line-height: 1.2;
-}
-
-.overview-trend {
-  font-size: var(--font-size-xs);
+  min-height: 0;
   display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-text-muted);
-  margin-top: var(--space-1);
+  flex-direction: column;
+  padding: var(--space-4) var(--space-5);
 }
-
-.overview-trend.up { color: var(--color-success); }
-.overview-trend.down { color: var(--color-danger); }
 
 /* ---- Knowledge Lifecycle ---- */
 .lifecycle-container {
@@ -283,7 +188,7 @@
   visibility: hidden;
   transform: translateY(-6px);
   transition: opacity var(--transition-normal), transform var(--transition-normal), visibility var(--transition-normal);
-  z-index: 100;
+  z-index: var(--z-modal);
 }
 
 .lifecycle-trigger:hover .lifecycle-popup,
@@ -312,6 +217,9 @@
   display: grid;
   grid-template-columns: 320px 1fr;
   gap: var(--space-5);
+  flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 
 /* ---- ② Knowledge Library (Left Panel) ---- */
@@ -323,7 +231,9 @@
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  max-height: 700px;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 
 .library-header {
@@ -512,7 +422,9 @@
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  max-height: 700px;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 
 .manager-header {
@@ -1223,7 +1135,6 @@
 
 .relation-node-icon.knowledge { background: #EEF2FF; color: #4F46E5; }
 .relation-node-icon.capability { background: #F5F3FF; color: #8B5CF6; }
-.relation-node-icon.workflow { background: #FEF3C7; color: #F59E0B; }
 .relation-node-icon.prompt { background: #ECFDF5; color: #10B981; }
 .relation-node-icon.mcp { background: #ECFEFF; color: #06B6D4; }
 

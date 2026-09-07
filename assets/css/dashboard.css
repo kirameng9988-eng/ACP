@@ -19,6 +19,38 @@
   margin-bottom: var(--space-5);
 }
 
+/* ---- Dashboard Top Bar ---- */
+.dashboard-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: var(--space-5);
+}
+
+.dashboard-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.topbar-link:hover {
+  color: var(--color-primary);
+}
+
+.topbar-link i {
+  font-size: var(--font-size-base);
+}
+
 .section-header {
   display: flex;
   align-items: center;

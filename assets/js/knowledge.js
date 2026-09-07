@@ -49,7 +49,6 @@ async function loadKnowledgePage() {
   window.knowledgeData = data;
 
   // Render all sections
-  renderOverview(data.overview);
   renderLifecycle(data.lifecycle);
   renderKnowledgeLibrary();
 
@@ -59,59 +58,6 @@ async function loadKnowledgePage() {
   }
 
   renderRAGTest(data.ragTest);
-}
-
-/**
- * Render overview statistics cards (6 个指标)
- */
-function renderOverview(overview) {
-  const container = document.getElementById('overview-container');
-  if (!container) return;
-
-  container.innerHTML = `
-    <div class="overview-card bases">
-      <div class="overview-icon bases"><i class="fa-solid fa-database"></i></div>
-      <div class="overview-content">
-        <div class="overview-label">知识库数量</div>
-        <div class="overview-value">${overview.totalKnowledgeBases}</div>
-      </div>
-    </div>
-    <div class="overview-card docs">
-      <div class="overview-icon docs"><i class="fa-solid fa-file-alt"></i></div>
-      <div class="overview-content">
-        <div class="overview-label">文档数量</div>
-        <div class="overview-value">${formatNumber(overview.totalDocuments)}</div>
-      </div>
-    </div>
-    <div class="overview-card chunks">
-      <div class="overview-icon chunks"><i class="fa-solid fa-layer-group"></i></div>
-      <div class="overview-content">
-        <div class="overview-label">语义块数量</div>
-        <div class="overview-value">${formatNumber(overview.totalChunks)}</div>
-      </div>
-    </div>
-    <div class="overview-card embedding">
-      <div class="overview-icon embedding"><i class="fa-solid fa-brain"></i></div>
-      <div class="overview-content">
-        <div class="overview-label">Embedding完成率</div>
-        <div class="overview-value">${overview.embeddingCompletionRate}%</div>
-      </div>
-    </div>
-    <div class="overview-card calls">
-      <div class="overview-icon calls"><i class="fa-solid fa-satellite-dish"></i></div>
-      <div class="overview-content">
-        <div class="overview-label">知识调用次数</div>
-        <div class="overview-value">${formatNumber(overview.totalKnowledgeCalls)}</div>
-      </div>
-    </div>
-    <div class="overview-card storage">
-      <div class="overview-icon storage"><i class="fa-solid fa-hard-drive"></i></div>
-      <div class="overview-content">
-        <div class="overview-label">知识库容量</div>
-        <div class="overview-value">${overview.totalStorage}</div>
-      </div>
-    </div>
-  `;
 }
 
 /**

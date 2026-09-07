@@ -14,51 +14,24 @@
   <div class="app-content">
     <!-- Model Hub Container -->
     <div class="model-hub">
-    <!-- ① Model Overview Cards -->
-    <section class="model-overview" id="modelOverview">
-      <!-- Rendered by JS -->
-    </section>
-
     <!-- Tab Navigation -->
-    <div class="tabs" style="background: var(--color-surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-2) var(--space-4);">
+    <div class="tabs" style="padding: var(--space-2) var(--space-4);">
       <button class="tab-item active model-tab-btn" data-tab="library" onclick="switchTab('library')">
         <i class="fa-solid fa-layer-group"></i> 模型列表
       </button>
       <button class="tab-item model-tab-btn" data-tab="playground" onclick="switchTab('playground')">
         <i class="fa-solid fa-play"></i> 在线测试
       </button>
-      <button class="tab-item model-tab-btn" data-tab="analytics" onclick="switchTab('analytics')">
-        <i class="fa-solid fa-chart-bar"></i> 调用统计
-      </button>
-      <button class="tab-item model-tab-btn" data-tab="relations" onclick="switchTab('relations')">
-        <i class="fa-solid fa-link"></i> AI能力关联
-      </button>
     </div>
 
-    <!-- ②③ Provider + Model Library -->
+    <!-- ② Model Library -->
     <div class="model-tabs-content active" id="tab-library">
       <div class="model-main-content">
-        <!-- Provider Panel -->
-        <aside class="provider-panel">
-          <div class="provider-panel-header">
-            <span class="provider-panel-title">模型供应商</span>
-            <button class="btn btn-sm btn-text" onclick="openAddProvider()">
-              <i class="fa-solid fa-plus"></i> 新增
-            </button>
-          </div>
-          <div class="provider-list" id="providerList">
-            <!-- Rendered by JS -->
-          </div>
-        </aside>
-
         <!-- Model Library Panel -->
         <section class="model-library-panel">
           <div class="model-library-header">
             <span class="model-library-title">模型列表</span>
             <div class="model-library-actions">
-              <button class="btn btn-sm btn-secondary" onclick="openImportModal()">
-                <i class="fa-solid fa-upload"></i> 批量导入
-              </button>
               <button class="btn btn-sm btn-primary" onclick="openAddModel()">
                 <i class="fa-solid fa-plus"></i> 添加模型
               </button>
@@ -70,12 +43,18 @@
               <input type="text" class="search-box-input" id="modelSearch" placeholder="搜索模型名称、供应商..." oninput="handleSearch()">
             </div>
             <div class="model-filters">
-              <button class="model-filter-btn active" data-filter="all" onclick="handleFilterClick('all')">全部</button>
-              <button class="model-filter-btn" data-filter="online" onclick="handleFilterClick('online')">在线</button>
-              <button class="model-filter-btn" data-filter="offline" onclick="handleFilterClick('offline')">离线</button>
-              <button class="model-filter-btn" data-filter="default" onclick="handleFilterClick('default')">默认</button>
-              <button class="model-filter-btn" data-filter="multimodal" onclick="handleFilterClick('multimodal')">多模态</button>
-              <button class="model-filter-btn" data-filter="llm" onclick="handleFilterClick('llm')">LLM</button>
+              <select class="form-select model-filter-select" id="typeFilterSelect" onchange="handleTypeFilterChange(this.value)">
+                <option value="all">全部类型</option>
+                <option value="多模态">多模态</option>
+                <option value="大语言模型">大语言模型</option>
+                <option value="向量模型">向量模型</option>
+              </select>
+              <select class="form-select model-filter-select" id="testFilterSelect" onchange="handleTestFilterChange(this.value)">
+                <option value="all">全部状态</option>
+                <option value="online">在线</option>
+                <option value="offline">离线</option>
+                <option value="default">默认</option>
+              </select>
             </div>
             <div class="model-toolbar-right">
               <div class="dropdown">
@@ -96,13 +75,6 @@
                   <div class="dropdown-item" onclick="handleSort('updatedAt', 'asc')">
                     <i class="fa-solid fa-clock-rotate-left"></i> 更新时间最旧
                   </div>
-                  <div class="dropdown-divider"></div>
-                  <div class="dropdown-item" onclick="handleSort('calls', 'desc')">
-                    <i class="fa-solid fa-arrow-trend-up"></i> 调用量最高
-                  </div>
-                  <div class="dropdown-item" onclick="handleSort('calls', 'asc')">
-                    <i class="fa-solid fa-arrow-trend-down"></i> 调用量最低
-                  </div>
                 </div>
               </div>
             </div>
@@ -112,8 +84,9 @@
               <thead>
                 <tr>
                   <th class="sortable" data-sort="name" onclick="handleSort('name')">模型 <i class="fa-solid fa-sort"></i></th>
+                  <th>供应商</th>
                   <th class="sortable" data-sort="type" onclick="handleSort('type')">类型 <i class="fa-solid fa-sort"></i></th>
-                  <th class="sortable" data-sort="status" onclick="handleSort('status')">状态 <i class="fa-solid fa-sort"></i></th>
+                  <th class="sortable" data-sort="testStatus" onclick="handleSort('testStatus')">测试结果 <i class="fa-solid fa-sort"></i></th>
                   <th>默认</th>
                   <th class="sortable" data-sort="updatedAt" onclick="handleSort('updatedAt')">更新时间 <i class="fa-solid fa-sort"></i></th>
                   <th>操作</th>
@@ -131,22 +104,40 @@
     <!-- ⑥ Playground (在线测试) -->
     <div class="model-tabs-content" id="tab-playground">
       <div class="playground-container">
+        <!-- Left: Messages -->
         <div class="playground-main">
           <div class="playground-header">
             <div class="playground-model-select">
               <select class="form-select" id="playgroundModelSelect">
                 <!-- Rendered by JS -->
               </select>
-              <button class="btn btn-primary" id="playgroundRunBtn">
-                <i class="fa-solid fa-play"></i> 运行
-              </button>
             </div>
+            <button class="btn btn-primary" id="playgroundRunBtn">
+              <i class="fa-solid fa-play"></i> 运行
+            </button>
           </div>
           <div class="playground-messages" id="playgroundMessages">
             <!-- Rendered by JS -->
           </div>
-          <div class="playground-input-area">
-            <div class="playground-tabs">
+        </div>
+
+        <!-- Right: Prompt & Params -->
+        <aside class="playground-sidebar">
+          <div class="playground-sidebar-tabs">
+            <button class="playground-sidebar-tab active" data-tab="prompt" onclick="switchPlaygroundSidebarTab('prompt')">
+              <i class="fa-solid fa-comment-dots"></i> Prompt
+            </button>
+            <button class="playground-sidebar-tab" data-tab="params" onclick="switchPlaygroundSidebarTab('params')">
+              <i class="fa-solid fa-sliders"></i> 参数配置
+            </button>
+            <button class="playground-sidebar-tab" data-tab="response" onclick="switchPlaygroundSidebarTab('response')">
+              <i class="fa-solid fa-bolt"></i> 响应
+            </button>
+          </div>
+
+          <!-- Prompt Panel -->
+          <div class="playground-panel" id="playgroundPanelPrompt">
+            <div class="playground-prompt-tabs">
               <button class="playground-tab active" data-tab="user" onclick="switchPlaygroundTab('user')">用户提示词</button>
               <button class="playground-tab" data-tab="system" onclick="switchPlaygroundTab('system')">系统提示词</button>
             </div>
@@ -162,18 +153,19 @@
               </div>
             </div>
             <div class="playground-input-wrapper" id="systemPromptWrapper" style="display: none;">
-              <textarea class="playground-textarea" id="playgroundSystemPrompt" placeholder="系统提示词（可选）..." style="min-height: 80px;"></textarea>
+              <textarea class="playground-textarea" id="playgroundSystemPrompt" placeholder="系统提示词（可选）..." style="min-height: 120px;"></textarea>
             </div>
           </div>
-        </div>
-        <aside class="playground-sidebar">
-          <div class="playground-params">
-            <div class="playground-params-title">参数配置</div>
+
+          <!-- Params Panel -->
+          <div class="playground-panel" id="playgroundPanelParams" style="display:none;">
             <div id="playgroundParamsList">
               <!-- Rendered by JS -->
             </div>
           </div>
-          <div class="playground-response">
+
+          <!-- Response Panel -->
+          <div class="playground-panel" id="playgroundPanelResponse" style="display:none;">
             <div class="playground-response-title">响应信息</div>
             <div class="playground-response-stats" id="playgroundResponseStats">
               <!-- Rendered by JS -->
@@ -183,40 +175,6 @@
       </div>
     </div>
 
-    <!-- ⑦ Analytics (调用统计) -->
-    <div class="model-tabs-content" id="tab-analytics">
-      <div class="analytics-container" id="analyticsTodayStats">
-        <!-- Rendered by JS -->
-      </div>
-      <div class="analytics-charts">
-        <div class="analytics-chart-card">
-          <div class="analytics-chart-header">
-            <span class="analytics-chart-title">7天调用趋势</span>
-            <button class="btn btn-sm btn-text">
-              <i class="fa-solid fa-download"></i> 导出
-            </button>
-          </div>
-          <div class="analytics-chart" id="analyticsTrendChart">
-            <!-- Rendered by JS -->
-          </div>
-        </div>
-        <div class="analytics-chart-card">
-          <div class="analytics-chart-header">
-            <span class="analytics-chart-title">模型使用排行</span>
-          </div>
-          <div class="analytics-chart" id="analyticsTopModels">
-            <!-- Rendered by JS -->
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ⑧ Relations (AI能力关联) -->
-    <div class="model-tabs-content" id="tab-relations">
-      <div class="relations-container" id="relationsContainer">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
   </div>
 
   <!-- Model Detail Drawer -->
@@ -238,68 +196,6 @@
       </button>
     </div>
   </aside>
-
-  <!-- Provider Modal -->
-  <div class="modal-overlay" id="providerModal">
-    <div class="modal">
-      <div class="modal-header">
-        <span class="modal-title" id="providerModalTitle">新增供应商</span>
-        <button class="modal-close" onclick="closeProviderModal()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="modal-body">
-        <form id="providerForm">
-          <input type="hidden" id="providerId">
-          <div class="form-group">
-            <label class="form-label form-label-required">供应商名称</label>
-            <input type="text" class="form-input" id="providerName" placeholder="请输入供应商名称" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label form-label-required">Logo图标</label>
-            <div class="provider-logo-select">
-              <div class="provider-logo-preview" id="providerLogoPreview">🤖</div>
-              <div class="provider-logo-grid" id="providerLogoGrid">
-                <button type="button" class="provider-logo-option" data-logo="🤖">🤖</button>
-                <button type="button" class="provider-logo-option" data-logo="🧠">🧠</button>
-                <button type="button" class="provider-logo-option" data-logo="🐉">🐉</button>
-                <button type="button" class="provider-logo-option" data-logo="🔮">🔮</button>
-                <button type="button" class="provider-logo-option" data-logo="💎">💎</button>
-                <button type="button" class="provider-logo-option" data-logo="🌊">🌊</button>
-                <button type="button" class="provider-logo-option" data-logo="🐧">🐧</button>
-                <button type="button" class="provider-logo-option" data-logo="☁️">☁️</button>
-                <button type="button" class="provider-logo-option" data-logo="✨">✨</button>
-                <button type="button" class="provider-logo-option" data-logo="🎭">🎭</button>
-                <button type="button" class="provider-logo-option" data-logo="🌙">🌙</button>
-                <button type="button" class="provider-logo-option" data-logo="🎯">🎯</button>
-                <button type="button" class="provider-logo-option" data-logo="⚡">⚡</button>
-                <button type="button" class="provider-logo-option" data-logo="🌋">🌋</button>
-                <button type="button" class="provider-logo-option" data-logo="🔧">🔧</button>
-                <button type="button" class="provider-logo-option" data-logo="🚀">🚀</button>
-              </div>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">描述说明</label>
-            <textarea class="form-textarea" id="providerDescription" placeholder="请输入供应商描述（可选）" rows="3"></textarea>
-          </div>
-          <div class="form-group">
-            <label class="form-label">状态</label>
-            <div class="form-switch-wrapper">
-              <input type="checkbox" class="form-switch" id="providerStatus" checked>
-              <span class="form-switch-label" id="providerStatusLabel">启用</span>
-            </div>
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeProviderModal()">取消</button>
-        <button class="btn btn-primary" onclick="saveProvider()">
-          <i class="fa-solid fa-check"></i> 保存
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Delete Confirm Modal -->
   <div class="modal-overlay" id="deleteConfirmModal">
@@ -377,6 +273,16 @@
             <div class="form-help">API Key将加密存储，仅管理员可见</div>
           </div>
           <div class="form-group">
+            <label class="form-label">连通性测试</label>
+            <div class="model-test-row">
+              <button type="button" class="btn btn-sm btn-secondary" id="modelConnTestBtn" onclick="runModelConnTest()">
+                <i class="fa-solid fa-bolt"></i> 运行测试
+              </button>
+              <span class="model-conn-badge" id="modelConnTestResult"></span>
+            </div>
+            <div class="form-help">测试通过后将自动启用模型，列表「测试结果」列显示为正常</div>
+          </div>
+          <div class="form-group">
             <label class="form-label">描述说明</label>
             <textarea class="form-textarea" id="modelDescription" placeholder="请输入模型描述（可选）" rows="2"></textarea>
           </div>
@@ -402,72 +308,6 @@
         <button class="btn btn-secondary" onclick="closeModelModal()">取消</button>
         <button class="btn btn-primary" onclick="saveModel()">
           <i class="fa-solid fa-check"></i> 保存
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Batch Import Modal -->
-  <div class="modal-overlay" id="importModal">
-    <div class="modal" style="max-width: 560px;">
-      <div class="modal-header">
-        <span class="modal-title">批量导入模型</span>
-        <button class="modal-close" onclick="closeImportModal()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="import-steps" id="importSteps">
-          <div class="import-step active" data-step="1">
-            <div class="import-step-number">1</div>
-            <div class="import-step-content">
-              <div class="import-step-title">下载模板</div>
-              <div class="import-step-desc">下载Excel模板文件，填写模型信息</div>
-            </div>
-            <button class="btn btn-sm btn-secondary" onclick="downloadImportTemplate()">
-              <i class="fa-solid fa-download"></i> 下载模板
-            </button>
-          </div>
-          <div class="import-step" data-step="2">
-            <div class="import-step-number">2</div>
-            <div class="import-step-content">
-              <div class="import-step-title">上传文件</div>
-              <div class="import-step-desc">上传填写好的Excel文件</div>
-            </div>
-            <div class="import-upload" id="importUploadArea">
-              <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileSelect(event)">
-              <button class="btn btn-sm btn-primary" onclick="document.getElementById('importFileInput').click()">
-                <i class="fa-solid fa-upload"></i> 选择文件
-              </button>
-              <span class="import-file-name" id="importFileName">未选择文件</span>
-            </div>
-          </div>
-          <div class="import-step" data-step="3">
-            <div class="import-step-number">3</div>
-            <div class="import-step-content">
-              <div class="import-step-title">导入结果</div>
-              <div class="import-step-desc" id="importResultDesc">等待上传文件...</div>
-            </div>
-            <div class="import-result" id="importResult" style="display:none;">
-              <div class="import-result-success"><i class="fa-solid fa-check-circle"></i> <span id="importSuccessCount">0</span> 成功</div>
-              <div class="import-result-failed"><i class="fa-solid fa-times-circle"></i> <span id="importFailedCount">0</span> 失败</div>
-            </div>
-          </div>
-        </div>
-        <div class="import-preview" id="importPreview" style="display:none;">
-          <div class="import-preview-title">预览 (<span id="importPreviewCount">0</span>条)</div>
-          <div class="import-preview-table-wrapper">
-            <table class="import-preview-table">
-              <thead id="importPreviewHead"></thead>
-              <tbody id="importPreviewBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeImportModal()">取消</button>
-        <button class="btn btn-primary" id="importConfirmBtn" onclick="confirmImport()" disabled>
-          <i class="fa-solid fa-upload"></i> 确认导入
         </button>
       </div>
     </div>

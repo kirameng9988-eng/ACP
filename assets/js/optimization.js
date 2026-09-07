@@ -447,7 +447,7 @@ function startOptimization(taskId) {
     });
     showToast(`AI 自动优化完成，已生成草稿版本 ${newVer}，待评测发布`, 'success');
   } else {
-    // knowledge / workflow / mcp：AI 生成方案，卡在人工评审
+    // knowledge / agent / mcp：AI 生成方案，卡在人工评审
     task.progress = type === 'knowledge' ? 40 : 30;
     showToast(`AI 已生成${task.typeLabel || getTaskTypeLabel(type)}方案，等待人工评审后落地`, 'info');
   }
@@ -465,13 +465,13 @@ function getTaskType(task) {
   if (name.includes('Prompt')) return 'prompt';
   if (name.includes('模型')) return 'model';
   if (name.includes('知识')) return 'knowledge';
-  if (name.includes('Workflow')) return 'workflow';
+  if (name.includes('Agent')) return 'agent';
   if (name.includes('MCP')) return 'mcp';
   return 'prompt';
 }
 
 function getTaskTypeLabel(type) {
-  return ({ prompt: 'Prompt优化', model: '模型切换', knowledge: '知识库补充', workflow: 'Workflow优化', mcp: 'MCP升级' })[type] || '优化';
+  return ({ prompt: 'Prompt优化', model: '模型切换', knowledge: '知识库补充', agent: 'Agent优化', mcp: 'MCP升级' })[type] || '优化';
 }
 
 function getOptimizationContent(type) {
@@ -479,7 +479,7 @@ function getOptimizationContent(type) {
     prompt: '基于 bad case 自动重写 Prompt，补充 Few-shot 示例，优化意图识别逻辑',
     model: '切换至性价比更高的模型，保持响应质量，降低单次调用成本',
     knowledge: 'AI 挖掘知识缺口并生成候选片段，待人工校验后入库',
-    workflow: 'AI 建议合并/重排 Workflow 节点，待人工确认编排',
+    agent: 'AI 建议调整 Agent 的 Skill/MCP 引用与执行配置，精简冗余调用，待人工确认',
     mcp: '升级 MCP 服务版本，修复已知问题，待工程发布'
   })[type] || 'AI 自动优化';
 }
