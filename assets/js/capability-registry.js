@@ -65,7 +65,7 @@
       createdAt: now,
       updatedAt: now
     });
-    const raw = window.MockData && window.MockData.market ? window.MockData.market : null;
+    const raw = (typeof MockData !== 'undefined' && MockData.market) ? MockData.market : null;
     const caps = (raw && raw.capabilities) ? raw.capabilities : [];
     const picked = caps.slice(0, 6).concat(
       (raw && raw.recommend && raw.recommend.guessYouLike) ? raw.recommend.guessYouLike.slice(0, 2) : []
