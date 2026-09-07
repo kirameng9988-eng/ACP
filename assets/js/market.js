@@ -80,12 +80,8 @@ const Market = {
     this.agentItems.forEach(c => { const k = c.category || '其他'; byCat[k] = (byCat[k] || 0) + 1; });
     this.data.categories = Object.keys(byCat).map(n => ({ id: n, name: n, count: byCat[n], icon: 'fa-tag' }));
 
-    // Initialize mock applications
-    this.applications = [
-      { id: 'app-1', capabilityId: 'cap-001', capabilityName: '智能编目', appName: '数据治理平台', status: 'approved', time: '2024-01-15' },
-      { id: 'app-2', capabilityId: 'cap-002', capabilityName: '智能取数', appName: '报表中心', status: 'pending', time: '2024-01-18' },
-      { id: 'app-3', capabilityId: 'cap-003', capabilityName: '数据清洗', appName: '质量监控', status: 'pending', time: '2024-01-20' }
-    ];
+    // 申请记录统一来自 ApplyStore
+    this.applications = (typeof ApplyStore !== 'undefined') ? ApplyStore.list() : [];
   },
 
   // Agent -> 市场卡片对象
@@ -770,6 +766,8 @@ const Market = {
     const body = document.getElementById('my-applications-body');
     if (!body) return;
 
+    this.applications = (typeof ApplyStore !== 'undefined') ? ApplyStore.list() : this.applications;
+
     if (this.applications.length === 0) {
       body.innerHTML = `
         <div class="market-empty">
@@ -782,26 +780,26 @@ const Market = {
       `;
     } else {
       body.innerHTML = this.applications.map(app => {
-        const cap = this.data.capabilities.find(c => c.id === app.capabilityId) || {};
+        const cap = this.data.capabilities.find(c => c.id === (app.agentId || app.capabilityId)) || {};
         const statusMap = {
-          pending: { label: '待审核', class: 'pending' },
+          submitted: { label: '待审核', class: 'pending' },
           approved: { label: '已通过', class: 'approved' },
           rejected: { label: '已拒绝', class: 'rejected' }
         };
-        const status = statusMap[app.status] || statusMap.pending;
+        const status = statusMap[app.status] || statusMap.submitted;
         return `
         <div class="list-item">
           <div class="list-item-icon" style="background: ${cap.color || '#4F46E5'}">
             <i class="fa-solid ${cap.icon || 'fa-cube'}"></i>
           </div>
           <div class="list-item-content">
-            <div class="list-item-name">${app.capabilityName}</div>
+            <div class="list-item-name">${app.agentName || app.capabilityName}</div>
             <div class="list-item-desc">应用：${app.appName} | 申请时间：${app.time}</div>
           </div>
           <div class="list-item-meta">
             <span class="list-item-status ${status.class}">${status.label}</span>
             ${app.status === 'approved' ? `
-              <button class="list-item-action primary" onclick="Market.openExperienceModal('${app.capabilityId}')">立即体验</button>
+              <button class="list-item-action primary" onclick="Market.openExperienceModal('${app.agentId || app.capabilityId}')">立即体验</button>
             ` : ''}
           </div>
         </div>
@@ -1149,8 +1147,11 @@ const Market = {
     const capability = this.data.capabilities.find(c => c.id === capabilityId)
       || this.data.featured?.find(c => c.id === capabilityId);
     if (!capability) return;
-    this.selectedCapability = capability;
+    // 注意: openApplyModal -> closeDetailDrawer 会清空 selectedCapability, 先开弹窗再赋值
     this.openApplyModal();
+    this.selectedCapability = capability;
+    const nameInput = document.getElementById('apply-capability-name');
+    if (nameInput) nameInput.value = capability.name;
   },
 
   // Open experience page (navigate iframe to experience.html)
@@ -1179,24 +1180,31 @@ const Market = {
   submitApply() {
     const appName = document.getElementById('apply-app-name')?.value.trim();
     const useCase = document.getElementById('apply-use-case')?.value.trim();
+    const protocol = document.getElementById('apply-protocol')?.value || 'MCP';
 
     if (!appName || !useCase) {
       this.showToast('请填写完整信息', 'warning');
       return;
     }
+    if (!this.selectedCapability) {
+      this.showToast('请先选择能力', 'warning');
+      return;
+    }
+    if (typeof ApplyStore === 'undefined') {
+      this.showToast('申请服务暂不可用', 'error');
+      return;
+    }
 
-    // Add to applications
-    const newApp = {
-      id: 'app-' + Date.now(),
-      capabilityId: this.selectedCapability?.id || '',
-      capabilityName: this.selectedCapability?.name || '',
-      appName: appName,
-      status: 'pending',
-      time: new Date().toISOString().split('T')[0]
-    };
-    this.applications.unshift(newApp);
+    ApplyStore.submit({
+      agentId: this.selectedCapability.agentId || this.selectedCapability.id,
+      agentName: this.selectedCapability.name,
+      appName,
+      useCase,
+      protocol
+    });
+    this.applications = ApplyStore.list();
 
-    this.showToast('申请已提交，请等待审核', 'success');
+    this.showToast('申请已提交,请等待管理员在「系统管理-应用管理」中审核', 'success');
     this.closeApplyModal();
 
     // Reset form
