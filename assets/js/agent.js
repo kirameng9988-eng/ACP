@@ -34,6 +34,7 @@ const RESOURCE_TYPE_META = {
 
 const AGENT_STORE_KEY = 'acp_agent_store';
 const AGENT_RECENT_KEY = 'acp_agent_recent';
+const AGENT_STORE_VERSION = 'v2';
 
 const AGENT_DEFAULT_SETTINGS = {
   temperature: 0.3,
@@ -679,16 +680,29 @@ const AgentStore = {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.agents)) {
           this._state = parsed;
+          this.mergeSeedAgents();
           return parsed;
         }
       }
     } catch (e) {
       console.warn('Agent store 读取失败，使用初始化数据');
     }
-    const fresh = { agents: seedAgents() };
+    const fresh = { version: AGENT_STORE_VERSION, agents: seedAgents() };
     this._state = fresh;
     this.save();
     return fresh;
+  },
+
+  /* 旧版本数据迁移: 保留用户已建/已改的 Agent, 只补缺失的新种子(如市场 Mock 扩充) */
+  mergeSeedAgents() {
+    const state = this._state;
+    if (!state || !Array.isArray(state.agents)) return;
+    const have = new Set(state.agents.map(a => a.id));
+    const missing = seedAgents().filter(s => !have.has(s.id));
+    if (!missing.length) return;
+    state.agents = state.agents.concat(missing);
+    state.version = AGENT_STORE_VERSION;
+    this.save();
   },
 
   save() {
