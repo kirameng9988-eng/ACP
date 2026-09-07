@@ -939,25 +939,29 @@ const AgentWorkbench = {
 
   openPublish() {
     if (this.agent.status === 'stopped') { Toast.warning('已停用的岗位无法发布，请先启用'); return; }
+    if (this.agent.status === 'submitted') { Toast.warning('该Agent已在发布中心待审核，请等待审核结果', '提示'); return; }
     const next = this.agent.status === 'published' ? AgentStore.nextVersion(this.agent) : (this.agent.versions && this.agent.versions.length ? AgentStore.nextVersion(this.agent) : 'v1.0');
+    const isPublished = this.agent.status === 'published';
     const content = `
       <div class="ag-pub-form">
         <div class="ag-pub-row">
           <span class="ag-pub-label">当前版本</span>
-          <span class="ag-pub-ver">${next}<em>${this.agent.status === 'published' ? '（发布后版本自动递增）' : '首次发布'}</em></span>
+          <span class="ag-pub-ver">${next}<em>${isPublished ? '（已上架,发布新版本立即生效）' : '（提交后进入发布中心审核）'}</em></span>
         </div>
         <div class="form-group">
           <label class="form-label">发布说明</label>
           <textarea class="form-textarea" id="pub-note" rows="3" placeholder="请输入本次发布说明"></textarea>
-          <div class="form-help">发布后，该Agent将进入可调用状态，岗位说明与已关联能力将固化为该版本快照。</div>
+          <div class="form-help">${isPublished
+            ? '发布新版本将直接上架,岗位说明与已关联能力固化为该版本快照。'
+            : '提交后需在能力发布中心审核,审核通过即上架能力市场。'}</div>
         </div>
       </div>`;
     const modal = Modal.create({
-      title: '发布Agent',
+      title: isPublished ? '发布新版本' : '提交发布',
       content,
       size: 'sm',
       footer: `<button class="btn btn-secondary" data-close="1">取消</button>
-               <button class="btn btn-primary" id="pub-confirm"><i class="fa-solid fa-rocket"></i> 确认发布</button>`
+               <button class="btn btn-primary" id="pub-confirm"><i class="fa-solid fa-rocket"></i> ${isPublished ? '确认发布' : '提交审核'}</button>`
     });
     modal.element.querySelector('[data-close="1"]').addEventListener('click', () => modal.close());
     modal.open();
@@ -965,10 +969,16 @@ const AgentWorkbench = {
       this.syncFromEditor();
       this.agent.settings = this.collectSettings();
       const note = (modal.element.querySelector('#pub-note') || {}).value || '';
-      AgentStore.publish(this.agent, note);
       modal.close();
       this.savedHtml = this.editorCurrent();
-      Toast.success(`「${this.agent.name}」已发布为 ${this.agent.version}`, '发布成功');
+      if (this.agent.status === 'published') {
+        AgentStore.publishNewVersion(this.agent, note);
+        Toast.success(`「${this.agent.name}」已发布新版本 ${this.agent.version}`, '发布成功');
+      } else {
+        AgentStore.submitForReview(this.agent, note);
+        Toast.success(`「${this.agent.name}」已提交发布审核 (${this.agent.version})`, '已提交');
+        Toast.info('请到「能力发布中心」完成审核上架', '下一步');
+      }
       this.renderHeader();
       this.refreshStatic();
     });

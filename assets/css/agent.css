@@ -218,6 +218,7 @@
 }
 .ag-status .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .ag-status.draft { color: var(--color-text-muted); background: var(--color-bg-alt); }
+.ag-status.warning { color: #B45309; background: #FEF3C7; }
 .ag-status.enabled { color: var(--status-running-text); background: var(--status-running-bg); }
 .ag-status.published { color: var(--status-success-text); background: var(--status-success-bg); }
 .ag-status.stopped { color: var(--status-error-text); background: var(--status-error-bg); }
