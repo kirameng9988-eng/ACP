@@ -492,7 +492,122 @@ function seedAgents() {
     }
   };
 
-  const seeds = [a1, a2, a3, a4, a5, a6];
+  const a7 = {
+    id: 'agt-007',
+    name: '智能问答助手',
+    roleName: '智能问答专员',
+    category: '通用助手',
+    description: '基于知识库与检索增强,提供政务数据领域的多轮问答与溯源引用。',
+    model: 'model-009',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.3 }),
+    skills: ['skl-004'],
+    tools: [],
+    knowledgeBases: ['kb-001', 'kb-003'],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 98600,
+    recent7d: 15200,
+    rating: 4.8,
+    reviews: 126,
+    createdAt: '2026-08-10 09:00',
+    updatedAt: '2026-09-03 09:20'
+  };
+
+  const a8 = {
+    id: 'agt-008',
+    name: '数据脱敏助手',
+    roleName: '数据安全脱敏专员',
+    category: '数据治理',
+    description: '自动识别姓名、证件号、手机号等敏感字段并输出可配置的脱敏结果。',
+    model: 'model-005',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.1 }),
+    skills: [],
+    tools: [],
+    knowledgeBases: ['kb-001'],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 45200,
+    recent7d: 6800,
+    rating: 4.6,
+    reviews: 63,
+    createdAt: '2026-08-12 10:00',
+    updatedAt: '2026-09-04 10:10'
+  };
+
+  const a9 = {
+    id: 'agt-009',
+    name: '报表生成助手',
+    roleName: '数据分析报表专员',
+    category: '数据分析',
+    description: '根据自然语言指标描述自动生成数据报表、图表与解读结论。',
+    model: 'model-005',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.4 }),
+    skills: [],
+    tools: [],
+    knowledgeBases: ['kb-004'],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 66800,
+    recent7d: 9800,
+    rating: 4.7,
+    reviews: 89,
+    createdAt: '2026-08-14 11:00',
+    updatedAt: '2026-09-05 11:15'
+  };
+
+  const a10 = {
+    id: 'agt-010',
+    name: '开发文档助手',
+    roleName: '开发文档生成专员',
+    category: '通用助手',
+    description: '根据接口与代码描述生成接口文档、字段说明与调用示例。',
+    model: 'model-001',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.3 }),
+    skills: [],
+    tools: [],
+    knowledgeBases: [],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 21300,
+    recent7d: 3200,
+    rating: 4.5,
+    reviews: 41,
+    createdAt: '2026-08-18 14:00',
+    updatedAt: '2026-09-06 14:30'
+  };
+
+  const a11 = {
+    id: 'agt-011',
+    name: '数据血缘分析助手',
+    roleName: '数据血缘分析专员',
+    category: '数据治理',
+    description: '追踪数据表与字段级血缘关系,输出链路视图与影响分析。',
+    model: 'model-009',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.2 }),
+    skills: [],
+    tools: [],
+    knowledgeBases: [],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 8200,
+    recent7d: 1100,
+    rating: 4.4,
+    reviews: 28,
+    createdAt: '2026-08-20 15:00',
+    updatedAt: '2026-09-06 15:20'
+  };
+
+  const seeds = [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11];
 
   /* 相互引用（Agent → Agent）的名称解析表 */
   const agentNameById = {};
@@ -526,6 +641,11 @@ function seedAgents() {
   pub(seeds[2], 'v1.0', '首次发布：上线数据资产运营岗位。', '2026-08-26 14:00');
   pub(seeds[2], 'v1.1', '新增协同质量分析专员能力，优化运营周报输出。', '2026-09-02 16:20');
   pub(seeds[4], 'v1.0', '首次发布：上线目录审核岗位。', '2026-09-01 10:00');
+  pub(seeds[6], 'v1.0', '首次发布：上线智能问答岗位。', '2026-09-03 09:20');
+  pub(seeds[7], 'v1.0', '首次发布：上线数据脱敏岗位。', '2026-09-04 10:10');
+  pub(seeds[8], 'v1.0', '首次发布：上线报表生成岗位。', '2026-09-05 11:15');
+  pub(seeds[9], 'v1.0', '首次发布：上线开发文档岗位。', '2026-09-06 14:30');
+  pub(seeds[10], 'v1.0', '首次发布：上线血缘分析岗位。', '2026-09-06 15:20');
 
   return seeds;
 }
