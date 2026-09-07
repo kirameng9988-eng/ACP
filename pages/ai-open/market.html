@@ -63,7 +63,7 @@
             </div>
             <div class="filter-group">
               <span class="filter-label">能力类型</span>
-              <select class="filter-select" id="filter-type" onchange="Market.handleFilterChange()">
+              <select class="filter-select" id="filter-type" style="display:none" onchange="Market.handleFilterChange()">
                 <option value="">全部</option>
                 <option value="Prompt">Prompt</option>
                 <option value="Agent">Agent</option>
@@ -267,6 +267,7 @@
   </div>
 
   <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/agent.js"></script>
   <script src="../../assets/js/market.js"></script>
 
   <script>
