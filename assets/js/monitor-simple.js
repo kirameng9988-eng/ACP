@@ -40,6 +40,37 @@ const MOCK_APP_RANKING = [
   { name: '开放数据门户', calls: 926 }
 ];
 
+const METRIC_POOL = [
+  { status: 'healthy', todayCalls: 5286, successRate: 99.8, avgTime: 312, recentError: '-' },
+  { status: 'healthy', todayCalls: 3842, successRate: 99.2, avgTime: 428, recentError: '-' },
+  { status: 'warning', todayCalls: 1832, successRate: 96.4, avgTime: 1200, recentError: '响应变慢' },
+  { status: 'abnormal', todayCalls: 326, successRate: 82.1, avgTime: 2400, recentError: '模型调用失败' },
+  { status: 'healthy', todayCalls: 956, successRate: 99.6, avgTime: 520, recentError: '-' },
+  { status: 'healthy', todayCalls: 2847, successRate: 99.9, avgTime: 198, recentError: '-' },
+  { status: 'warning', todayCalls: 1243, successRate: 97.2, avgTime: 890, recentError: '响应变慢' },
+  { status: 'stopped', todayCalls: 0, successRate: 0, avgTime: 0, recentError: '-' }
+];
+
+// 运行列表由 AgentStore 已上架 Agent 派生(Agent 即能力)
+function buildRunningList() {
+  const agents = (typeof AgentStore !== 'undefined')
+    ? AgentStore.list().filter(a => a.status === 'published')
+    : [];
+  if (!agents.length) return MOCK_RUNNING;
+  return agents.slice(0, 8).map((a, i) => {
+    const m = METRIC_POOL[i % METRIC_POOL.length];
+    return {
+      id: a.id,
+      name: a.name,
+      status: m.status,
+      todayCalls: m.todayCalls,
+      successRate: m.successRate,
+      avgTime: m.avgTime,
+      recentError: m.recentError
+    };
+  });
+}
+
 const MOCK_TREND_7D = {
   timePoints: ['09-01', '09-02', '09-03', '09-04', '09-05', '09-06', '09-07'],
   calls: [15230, 16840, 17320, 15980, 18120, 17650, 18394]
@@ -52,9 +83,13 @@ const MOCK_TREND_30D = {
 
 document.addEventListener('DOMContentLoaded', async () => {
   await renderMonitor();
+  window.addEventListener('acp-store-change', () => renderMonitor());
 });
 
 async function renderMonitor() {
+  const totalCapabilities = (typeof AgentStore !== 'undefined')
+    ? AgentStore.list().filter(a => a.status === 'published').length
+    : MOCK_OVERVIEW.totalCapabilities;
   const html = `
     <!-- ① 核心运行指标 -->
     <section class="monitor-section">
@@ -63,7 +98,7 @@ async function renderMonitor() {
           <div class="kpi-icon kpi-icon-purple"><i class="fa-solid fa-brain"></i></div>
           <div class="kpi-content">
             <div class="kpi-label">AI能力总数</div>
-            <div class="kpi-value">${MOCK_OVERVIEW.totalCapabilities}</div>
+            <div class="kpi-value">${totalCapabilities}</div>
           </div>
         </div>
         <div class="monitor-kpi-card">
@@ -130,7 +165,7 @@ async function renderMonitor() {
               </tr>
             </thead>
             <tbody>
-              ${MOCK_RUNNING.map(item => `
+              ${buildRunningList().map(item => `
                 <tr>
                   <td><span class="font-medium">${item.name}</span></td>
                   <td><span class="status-badge ${item.status}"><span class="status-dot ${item.status}"></span>${getStatusLabel(item.status)}</span></td>
