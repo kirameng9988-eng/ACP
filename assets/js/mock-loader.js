@@ -16,7 +16,7 @@ const MockData = {
       { stage: "建设", label: "能力建设", icon: "fa-wand-magic-sparkles", page: "pages/ai-build/capability.html", color: "blue", active: true },
       { stage: "开放", label: "能力开放", icon: "fa-door-open", page: "pages/ai-open/open.html", color: "cyan" },
       { stage: "消费", label: "能力消费", icon: "fa-cart-shopping", page: "pages/ai-open/consume.html", color: "purple" },
-      { stage: "运营", label: "能力运营", icon: "fa-chart-line", page: "pages/ai-operate/analytics.html", color: "green" },
+      { stage: "运营", label: "能力运营", icon: "fa-chart-line", page: "pages/ai-operate/monitor.html", color: "green" },
       { stage: "优化", label: "持续优化", icon: "fa-arrows-rotate", page: "pages/ai-build/prompt.html", color: "orange" }
     ],
     stats: {
@@ -43,7 +43,7 @@ const MockData = {
     categories: [
       { label: "数据治理", icon: "fa-database", count: 12, change: 8.3, color: "blue", page: "pages/ai-build/capability.html" },
       { label: "数据检索", icon: "fa-magnifying-glass", count: 9, change: 15.2, color: "purple", page: "pages/ai-build/capability.html" },
-      { label: "运营支持", icon: "fa-headset", count: 8, change: -2.1, color: "cyan", page: "pages/ai-operate/analytics.html" },
+      { label: "运营支持", icon: "fa-headset", count: 8, change: -2.1, color: "cyan", page: "pages/ai-operate/monitor.html" },
       { label: "开发支持", icon: "fa-code", count: 11, change: 22.1, color: "green", page: "pages/ai-build/capability.html" },
       { label: "数据安全", icon: "fa-shield-halved", count: 5, change: 5.7, color: "orange", page: "pages/ai-build/capability.html" },
       { label: "分析洞察", icon: "fa-chart-pie", count: 6, change: 0, color: "gray", page: "pages/ai-build/capability.html" }
@@ -54,7 +54,7 @@ const MockData = {
       { label: "知识库", icon: "fa-books", color: "green", page: "pages/ai-build/knowledge.html" },
       { label: "模型管理", icon: "fa-brain", color: "orange", page: "pages/ai-build/model.html" },
       { label: "MCP服务", icon: "fa-plug", color: "blue", page: "pages/ai-build/mcp.html" },
-      { label: "数据分析", icon: "fa-chart-line", color: "purple", page: "pages/ai-operate/analytics.html" },
+      { label: "数据分析", icon: "fa-chart-line", color: "purple", page: "pages/ai-operate/monitor.html" },
       { label: "开放市场", icon: "fa-store", color: "cyan", page: "pages/ai-open/market.html" }
     ],
     latestCapability: [
