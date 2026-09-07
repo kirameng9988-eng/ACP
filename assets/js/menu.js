@@ -30,7 +30,7 @@ window.MENU_CONFIG = {
         {
           name: '能力管理',
           icon: 'fa-robot',
-          url: 'pages/ai-build/agent.html',
+          url: 'pages/ai-build/capability.html',
           target: 'content-frame'
         },
         {

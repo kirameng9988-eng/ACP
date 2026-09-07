@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>能力管理 - AI能力开放平台</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/component.css">
+  <link rel="stylesheet" href="../../assets/css/form.css">
+  <link rel="stylesheet" href="../../assets/css/button.css">
+  <link rel="stylesheet" href="../../assets/css/agent.css">
+  <style>
+    .cap-page { padding: 24px 28px; }
+    .cap-flow-tip { color: var(--color-text-secondary); font-size: 13px; }
+    .cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }
+    .cap-empty { text-align: center; color: var(--color-text-secondary); padding: 64px 0; }
+    .ag-status.warning { color: #B45309; background: #FEF3C7; }
+  </style>
+</head>
+<body class="content-page">
+  <div class="app-content">
+    <div class="cap-page">
+      <div class="ag-page-head">
+        <div class="ag-page-head-title">
+          <div>
+            <h1 class="ag-page-title">AI能力管理</h1>
+            <p class="ag-page-sub">AI能力是平台对外开放的唯一核心对象,由 Agent 实现并发布上线。</p>
+          </div>
+        </div>
+        <div class="ag-page-head-actions">
+          <button class="btn btn-secondary" id="cap-agent-btn"><i class="fa-solid fa-user-tie"></i> 管理实现Agent</button>
+          <button class="btn btn-primary" id="cap-create-btn"><i class="fa-solid fa-plus"></i> 新建AI能力</button>
+        </div>
+      </div>
+
+      <div class="ag-flow-line">
+        <span class="ag-flow-item"><i class="fa-solid fa-user-tie"></i>实现Agent</span>
+        <i class="fa-solid fa-angle-right ag-flow-arrow"></i>
+        <span class="ag-flow-item"><i class="fa-solid fa-sliders"></i>配置</span>
+        <i class="fa-solid fa-angle-right ag-flow-arrow"></i>
+        <span class="ag-flow-item"><i class="fa-solid fa-rocket"></i>发布</span>
+        <i class="fa-solid fa-angle-right ag-flow-arrow"></i>
+        <span class="ag-flow-item"><i class="fa-solid fa-store"></i>市场</span>
+        <i class="fa-solid fa-angle-right ag-flow-arrow"></i>
+        <span class="ag-flow-item"><i class="fa-solid fa-globe"></i>开放服务</span>
+        <span class="cap-flow-tip">能力与 Agent 一对一绑定;Agent 是内部实现,用户消费的是能力。</span>
+      </div>
+
+      <div class="ag-toolbar">
+        <div class="ag-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="cap-search" placeholder="搜索能力名称 / 分类 / 负责人" autocomplete="off">
+        </div>
+        <select class="ag-filter-select" id="cap-category-filter"><option value="">全部分类</option></select>
+        <select class="ag-filter-select" id="cap-status-filter">
+          <option value="">全部状态</option>
+          <option value="draft">草稿</option>
+          <option value="submitted">待审核</option>
+          <option value="published">已上架</option>
+          <option value="offline">已下架</option>
+        </select>
+      </div>
+      <div class="cap-count muted-text" id="cap-count"></div>
+      <div class="cap-grid" id="cap-grid"></div>
+      <div class="cap-empty" id="cap-empty" style="display:none">
+        <i class="fa-regular fa-folder-open"></i>
+        <div>还没有AI能力。点击「新建AI能力」,选择一个已发布的Agent作为实现主体。</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/utils.js"></script>
+  <script src="../../assets/js/toast.js"></script>
+  <script src="../../assets/js/modal.js"></script>
+  <script src="../../assets/js/agent.js"></script>
+  <script src="../../assets/js/capability-registry.js"></script>
+  <script src="../../assets/js/capability.js"></script>
+  <script>
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'menuHighlight', url: 'capability.html' }, '*');
+      window.parent.postMessage({ type: 'contentLoaded', url: 'capability.html' }, '*');
+    }
+    document.addEventListener('DOMContentLoaded', function () { CapabilityPage.init(); });
+  </script>
+</body>
+</html>
