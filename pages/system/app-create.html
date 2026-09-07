@@ -117,6 +117,9 @@
   <!-- Toast Container -->
   <div id="toast-container"></div>
 
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/capability-registry.js"></script>
+  <script src="../../assets/js/application-store.js"></script>
   <script>
     // Storage key
     const STORAGE_KEY = 'ai_platform_apps';
@@ -133,12 +136,7 @@
 
     // Load app data for edit
     function loadApp(id) {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const apps = JSON.parse(stored);
-        return apps.find(a => a.id === id);
-      }
-      return null;
+      return ApplicationStore.get(id);
     }
 
     // Generate random string
@@ -158,12 +156,7 @@
 
     // Check if code exists (excluding current app in edit mode)
     function isCodeExists(code, excludeId) {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const apps = JSON.parse(stored);
-        return apps.some(a => a.code === code && a.id !== excludeId);
-      }
-      return false;
+      return ApplicationStore.list().some(a => a.code === code && a.id !== excludeId);
     }
 
     // Go back
@@ -244,11 +237,7 @@
       }
 
       // Get stored apps
-      let apps = [];
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        apps = JSON.parse(stored);
-      }
+      const apps = ApplicationStore.list();
 
       if (isEditMode) {
         // Update existing app
@@ -262,7 +251,7 @@
             description,
             status
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+          ApplicationStore.save(apps);
           showToast('应用更新成功');
           setTimeout(() => {
             // Navigate to detail page
@@ -296,8 +285,7 @@
           secretVisible: false,
           authorizedCapabilities: []
         };
-        apps.unshift(newApp);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+        ApplicationStore.upsert(newApp);
         showToast('应用创建成功');
         setTimeout(() => {
           // Navigate to detail page

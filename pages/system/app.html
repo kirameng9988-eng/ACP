@@ -72,6 +72,9 @@
   <!-- Toast Container -->
   <div id="toast-container"></div>
 
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/capability-registry.js"></script>
+  <script src="../../assets/js/application-store.js"></script>
   <script>
     // Storage key
     const STORAGE_KEY = 'ai_platform_apps';
@@ -179,18 +182,16 @@
 
     // Load data from localStorage
     function loadData() {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        apps = JSON.parse(stored);
-      } else {
+      apps = ApplicationStore.list();
+      if (!apps.length) {
         apps = JSON.parse(JSON.stringify(MOCK_APPS));
-        saveData();
+        ApplicationStore.save(apps);
       }
     }
 
     // Save data to localStorage
     function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+      ApplicationStore.save(apps);
     }
 
     // Render table

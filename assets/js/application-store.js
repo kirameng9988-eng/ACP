@@ -39,7 +39,24 @@
     list() {
       try {
         const raw = localStorage.getItem(APP_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const list = JSON.parse(raw);
+          // 迁移旧版授权记录 {id,name} -> {capabilityId,status,grantedAt}
+          let changed = false;
+          (list || []).forEach(a => {
+            const caps = a.authorizedCapabilities;
+            if (Array.isArray(caps) && caps.some(x => !x.capabilityId)) {
+              a.authorizedCapabilities = caps.map(x => ({
+                capabilityId: x.capabilityId || x.id,
+                status: 'approved',
+                grantedAt: x.grantedAt || a.createTime || ''
+              }));
+              changed = true;
+            }
+          });
+          if (changed) this.save(list);
+          return list;
+        }
       } catch (e) { /* ignore */ }
       const seed = readAppSeed();
       this.save(seed);

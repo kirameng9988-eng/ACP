@@ -44,6 +44,9 @@
   <!-- Toast Container -->
   <div id="toast-container"></div>
 
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/capability-registry.js"></script>
+  <script src="../../assets/js/application-store.js"></script>
   <script>
     // Storage key
     const STORAGE_KEY = 'ai_platform_apps';
@@ -56,25 +59,12 @@
 
     // Load app data
     function loadApp(id) {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const apps = JSON.parse(stored);
-        return apps.find(a => a.id === id);
-      }
-      return null;
+      return ApplicationStore.get(id);
     }
 
     // Save app data
     function saveApp(app) {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const apps = JSON.parse(stored);
-        const index = apps.findIndex(a => a.id === app.id);
-        if (index !== -1) {
-          apps[index] = app;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
-        }
-      }
+      ApplicationStore.upsert(app);
     }
 
     // Generate random string
@@ -87,11 +77,44 @@
       return result;
     }
 
+    // 可授权能力选项(已上架且未授权)
+    function grantOptions(app) {
+      const granted = (app.authorizedCapabilities || [])
+        .filter(a => a.status === 'approved')
+        .map(a => a.capabilityId);
+      const available = CapabilityStore.listPublished().filter(c => !granted.includes(c.id));
+      return available.length
+        ? available.map(c => `<option value="${c.id}">${c.name} (v${c.version || '-'})</option>`).join('')
+        : '<option value="">全部已上架能力均已授权</option>';
+    }
+
+    // 添加授权
+    function grantCapability(appId) {
+      const sel = document.getElementById('grant-select');
+      if (!sel || !sel.value) {
+        showToast('请选择要授权的能力', 'error');
+        return;
+      }
+      ApplicationStore.grant(appId, sel.value);
+      showToast('授权成功');
+      renderDetail(loadApp(appId));
+    }
+
+    // 撤销授权
+    function revokeGrant(appId, capabilityId) {
+      if (!confirm('确定撤销该能力授权吗？')) return;
+      ApplicationStore.revoke(appId, capabilityId);
+      showToast('已撤销授权');
+      renderDetail(loadApp(appId));
+    }
+
     // Render app detail
     function renderDetail(app) {
       const content = document.getElementById('app-content');
-      document.getElementById('loading').style.display = 'none';
-      document.getElementById('app-name').textContent = app.name;
+      const loadingEl = document.getElementById('loading');
+      if (loadingEl) loadingEl.style.display = 'none';
+      const nameEl = document.getElementById('app-name');
+      if (nameEl) nameEl.textContent = app.name;
 
       const statusText = app.status === 'active' ? '正常' : '停用';
       const statusClass = app.status === 'active' ? 'admin-status-active' : 'admin-status-inactive';
@@ -194,31 +217,27 @@
             已授权能力
           </h3>
           <div style="background: var(--color-bg); border-radius: var(--radius-lg); padding: var(--space-5);">
-            ${app.authorizedCapabilities && app.authorizedCapabilities.length > 0 ? `
-              <div style="margin-bottom: var(--space-4);">
-                <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">已授权能力：${app.authorizedCapabilities.length}项</span>
-              </div>
-              <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-                ${app.authorizedCapabilities.map(cap => `
-                  <span class="tag tag-success" style="padding: var(--space-2) var(--space-3);">${cap.name}</span>
-                `).join('')}
-              </div>
-              <div style="margin-top: var(--space-4);">
-                <button class="admin-btn admin-btn-ghost" onclick="viewAuthorizedServices()" style="color: var(--color-primary);">
-                  <i class="fa-solid fa-arrow-up-right-from-square"></i> 查看授权
-                </button>
-              </div>
-            ` : `
-              <div style="text-align: center; padding: var(--space-6); color: var(--color-text-muted);">
-                <i class="fa-solid fa-inbox" style="font-size: 32px; margin-bottom: var(--space-3); display: block;"></i>
-                <span>暂无授权能力</span>
-                <div style="margin-top: var(--space-3);">
-                  <button class="admin-btn admin-btn-secondary" onclick="viewAuthorizedServices()">
-                    <i class="fa-solid fa-plus"></i> 去授权
-                  </button>
-                </div>
-              </div>
-            `}
+            ${(app.authorizedCapabilities || []).length > 0 ? `
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4);">
+                ${(app.authorizedCapabilities || []).map(a => {
+                  const c = CapabilityStore.get(a.capabilityId);
+                  const name = c ? c.name : a.capabilityId;
+                  const revoked = a.status !== 'approved';
+                  return `<span class="tag ${revoked ? 'tag-outline' : 'tag-success'}" style="padding: var(--space-2) var(--space-3); display: inline-flex; align-items: center; gap: 6px;">
+                    ${name} ${revoked ? '(已撤销)' : ''}
+                    <i class="fa-solid fa-xmark" style="cursor: pointer; color: var(--color-text-muted);" title="撤销授权" onclick="revokeGrant('${app.id}','${a.capabilityId}')"></i>
+                  </span>`;
+                }).join('')}
+              </div>` : `
+              <div style="margin-bottom: var(--space-4); color: var(--color-text-muted);">暂无授权能力</div>`}
+            <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center;">
+              <select id="grant-select" class="admin-form-select" style="max-width: 300px;">
+                ${grantOptions(app)}
+              </select>
+              <button class="admin-btn admin-btn-primary" onclick="grantCapability('${app.id}')">
+                <i class="fa-solid fa-plus"></i> 添加授权
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -259,15 +278,6 @@
 
       showToast('凭证已重新生成');
       renderDetail(app);
-    }
-
-    // View authorized services
-    function viewAuthorizedServices() {
-      if (window.parent !== window) {
-        window.parent.postMessage({ type: 'navigate', url: 'pages/ai-open/service.html' }, '*');
-      } else {
-        window.location.href = '../ai-open/service.html';
-      }
     }
 
     // Go back
