@@ -966,11 +966,13 @@ const AgentWorkbench = {
       this.agent.settings = this.collectSettings();
       const note = (modal.element.querySelector('#pub-note') || {}).value || '';
       AgentStore.publish(this.agent, note);
+      const linked = CapabilityStore.ensureDraftForAgent(this.agent);
       modal.close();
       this.savedHtml = this.editorCurrent();
       Toast.success(`「${this.agent.name}」已发布为 ${this.agent.version}`, '发布成功');
       this.renderHeader();
       this.refreshStatic();
+      Toast.info(`已同步为AI能力草稿「${linked.name}」,请到能力发布中心提交上架`, '能力草稿已生成');
     });
   },
 
