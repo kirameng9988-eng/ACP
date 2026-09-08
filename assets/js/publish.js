@@ -10,6 +10,54 @@ let publishData = null;
 // 当前正在配置发布的待发布项 id（用于校验时读取该项的就绪状态）
 let currentPublishItemId = null;
 
+// 待审核 Agent(发布中心数据源, Agent 即能力)
+function getPendingAgents() {
+  if (typeof AgentStore === 'undefined') return [];
+  return AgentStore.list()
+    .filter(a => a.status === 'submitted')
+    .map(a => ({
+      id: a.id,
+      name: a.name,
+      type: 'Agent',
+      version: String(a.version || '').replace(/^v/, ''),
+      owner: a.creator || '-',
+      status: '待审核',
+      description: a.description || '',
+      changelog: (a.publishInfo && a.publishInfo.note) || ((a.versions && a.versions[0] && a.versions[0].note)) || '',
+      agentName: a.name,
+      boundResources: { model: a.model || '-', knowledge: '-', mcp: '-' },
+      validation: {
+        promptComplete: true,
+        modelBound: !!a.model,
+        knowledgeBound: true,
+        mcpBound: true,
+        permissionConfigured: (a.protocols && a.protocols.length > 0),
+        documentationComplete: !!(a.description || '').length > 0
+      }
+    }));
+}
+
+// 已上架 Agent 历史(renderHistory 数据源)
+function getPublishedAgents() {
+  if (typeof AgentStore === 'undefined') return [];
+  return AgentStore.list()
+    .filter(a => a.status === 'published')
+    .map(a => ({
+      id: a.id,
+      publishTime: (a.publishInfo && a.publishInfo.time) || '-',
+      publisher: a.creator || '-',
+      capabilityName: a.name,
+      version: String(a.version || '').replace(/^v/, ''),
+      result: '成功',
+      approvalStatus: '已通过',
+      environment: '生产',
+      protocol: (a.protocols || []).join('/'),
+      approver: (a.publishInfo && a.publishInfo.approver) || '-',
+      approvalComment: (a.publishInfo && a.publishInfo.note) || '-',
+      changelog: ((a.versions && a.versions[0] && a.versions[0].note)) || '-'
+    }));
+}
+
 // 发布就绪检查项定义（critical 为 true 的为硬性拦截项）
 const VALIDATION_ITEMS = [
   { key: 'promptComplete',      label: 'Prompt 完成',  icon: 'fa-terminal',        critical: false },
@@ -27,6 +75,13 @@ document.addEventListener('DOMContentLoaded', async function() {
   renderPendingList();
   renderHistory();
   initEventListeners();
+  if (typeof window !== 'undefined') {
+    window.addEventListener('acp-store-change', function () {
+      renderOverview();
+      renderPendingList();
+      renderHistory();
+    });
+  }
 });
 
 // Load mock data
@@ -127,22 +182,30 @@ function getEmbeddedMockData() {
 
 // Render Overview Section
 function renderOverview() {
-  const { overview } = publishData;
+  const agents = (typeof AgentStore !== 'undefined') ? AgentStore.list() : [];
+  const pendingCount = agents.filter(a => a.status === 'submitted').length;
+  const approvingCount = pendingCount;
+  const publishedCount = agents.filter(a => a.status === 'published').length;
 
   // Update KPI values
-  document.querySelector('[data-kpi="pending"]').textContent = overview.pendingCount;
-  document.querySelector('[data-kpi="published"]').textContent = overview.publishedCount;
-  document.querySelector('[data-kpi="approving"]').textContent = overview.approvingCount;
-  document.querySelector('[data-kpi="rate"]').textContent = overview.successRate + '%';
+  document.querySelector('[data-kpi="pending"]').textContent = pendingCount;
+  document.querySelector('[data-kpi="published"]').textContent = publishedCount;
+  document.querySelector('[data-kpi="approving"]').textContent = approvingCount;
+  const rateEl = document.querySelector('[data-kpi="rate"]');
+  rateEl.textContent = ((publishData && publishData.overview && publishData.overview.successRate) || '94.2') + '%';
 }
 
 // Render Pending List
 function renderPendingList(filter = 'all', search = '') {
-  const { pendingList } = publishData;
+  const pendingList = getPendingAgents();
 
   let filtered = pendingList;
   if (filter !== 'all') {
-    filtered = filtered.filter(item => item.type.toLowerCase() === filter.toLowerCase());
+    if (filter === 'submitted') {
+      filtered = filtered.filter(item => item.status === '待审核');
+    } else {
+      filtered = [];
+    }
   }
   if (search) {
     filtered = filtered.filter(item =>
@@ -155,14 +218,17 @@ function renderPendingList(filter = 'all', search = '') {
   tbody.innerHTML = filtered.map(item => `
     <tr>
       <td><strong>${item.name}</strong></td>
-      <td><span class="capability-type-badge type-${item.type.toLowerCase()}">${item.type}</span></td>
-      <td>v${item.version}</td>
+      <td><span class="capability-type-badge type-agent">${item.type}</span></td>
+      <td>${item.version ? 'v' + item.version : '—'}</td>
       <td>${item.owner}</td>
       <td><span class="status-badge status-pending"><i class="fa-solid fa-clock"></i> ${item.status}</span></td>
       <td>
         <div class="table-actions">
-          <button class="btn btn-sm btn-primary" onclick="openPublishDrawer('${item.id}')">
-            <i class="fa-solid fa-rocket"></i> 发布
+          <button class="btn btn-sm btn-primary" onclick="approveAgent('${item.id}')">
+            <i class="fa-solid fa-check"></i> 审核通过
+          </button>
+          <button class="btn btn-sm btn-secondary" onclick="rejectAgent('${item.id}')">
+            <i class="fa-solid fa-xmark"></i> 驳回
           </button>
           <button class="btn-icon" onclick="viewPendingDetail('${item.id}')" title="查看详情">
             <i class="fa-solid fa-eye"></i>
@@ -256,7 +322,7 @@ function closePublishModal() {
 
 // Render History
 function renderHistory() {
-  const { history } = publishData;
+  const history = getPublishedAgents();
   const tbody = document.getElementById('history-table-body');
 
   tbody.innerHTML = history.map(item => `
@@ -351,7 +417,7 @@ function openPublishDrawer(id) {
   currentPublishItemId = id;
 
   // Find the pending item
-  const item = publishData.pendingList.find(p => p.id === id);
+  const item = getPendingAgents().find(p => p.id === id);
   if (item) {
     // Pre-fill form with item data
     document.getElementById('publish-name').value = item.name;
@@ -367,7 +433,7 @@ function openPublishDrawer(id) {
 
 // View Pending Detail
 function viewPendingDetail(id) {
-  const item = publishData.pendingList.find(p => p.id === id);
+  const item = getPendingAgents().find(p => p.id === id);
   if (!item) return;
 
   const res = item.boundResources || {};
@@ -444,12 +510,12 @@ function viewPendingDetail(id) {
   `;
 
   showDetailDrawer('待发布详情', content, {
-    label: '去发布',
+    label: '去审核',
     icon: 'fa-rocket',
     primary: true,
     onClick: () => {
       closeDrawers();
-      setTimeout(() => openPublishDrawer(id), 320);
+      setTimeout(() => approveAgent(id), 320);
     }
   });
 
@@ -460,7 +526,7 @@ function viewPendingDetail(id) {
 
 // View History Detail
 function viewHistoryDetail(id) {
-  const item = publishData.history.find(h => h.id === id);
+  const item = getPublishedAgents().find(h => h.id === id);
   if (!item) return;
 
   const content = `
@@ -561,7 +627,7 @@ function confirmPublish() {
   const isProduction = selectedEnvs.includes('生产');
 
   // 4) 读取当前能力项的就绪检查状态
-  const item = publishData.pendingList.find(p => p.id === currentPublishItemId);
+  const item = getPendingAgents().find(p => p.id === currentPublishItemId);
   const validation = item?.validation || publishData.validation;
 
   // 4a) 硬性拦截项（模型绑定 / 权限配置）任意一项未通过则禁止发布
@@ -611,6 +677,29 @@ function showToast(message, type = 'info') {
     toast.classList.remove('show');
     setTimeout(() => toast.remove(), 300);
   }, 3000);
+}
+
+// 审核通过: submitted -> published, Agent 上架能力市场
+function approveAgent(id) {
+  const agent = AgentStore.get(id);
+  if (!agent) { showToast('Agent 不存在', 'error'); return; }
+  AgentStore.approveReview(agent, '林砚舟');
+  showToast(`「${agent.name}」已上架到能力市场 (${agent.version})`, 'success');
+  renderOverview();
+  renderPendingList();
+  renderHistory();
+}
+
+// 驳回: submitted -> draft
+function rejectAgent(id) {
+  const agent = AgentStore.get(id);
+  if (!agent) { showToast('Agent 不存在', 'error'); return; }
+  const reason = window.prompt('请输入驳回原因(可留空)', '') || '';
+  AgentStore.rejectReview(agent, reason);
+  showToast('已驳回,Agent 回到草稿', 'info');
+  renderOverview();
+  renderPendingList();
+  renderHistory();
 }
 
 // Utility: Debounce

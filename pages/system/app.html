@@ -39,6 +39,15 @@
         </div>
       </div>
 
+      <!-- 能力(Agent)使用申请审批 -->
+      <div class="admin-card" id="apply-panel" style="display:none; margin-bottom: var(--space-4); background:#FFF7ED; border:1px solid #FCD34D; border-radius: var(--radius-lg); padding: var(--space-4);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: var(--space-3);">
+          <span style="font-weight:600; color:#92400E;"><i class="fa-solid fa-file-circle-check"></i> 能力使用申请(待审核)</span>
+          <span style="font-size:var(--font-size-sm); color:#92400E;" id="apply-count"></span>
+        </div>
+        <div id="apply-list"></div>
+      </div>
+
       <!-- Data Table -->
       <div class="admin-table-wrapper">
         <table class="admin-table">
@@ -72,10 +81,10 @@
   <!-- Toast Container -->
   <div id="toast-container"></div>
 
+  <script src="../../assets/js/mock-loader.js"></script>
+  <script src="../../assets/js/agent.js"></script>
+  <script src="../../assets/js/application-store.js"></script>
   <script>
-    // Storage key
-    const STORAGE_KEY = 'ai_platform_apps';
-
     // Mock Data
     const MOCK_APPS = [
       {
@@ -90,10 +99,10 @@
         clientId: 'drs_' + generateRandomString(16),
         clientSecret: 'drs_' + generateRandomString(32),
         secretVisible: false,
-        authorizedCapabilities: [
-          { id: 'cap-001', name: '数据资源智能编目' },
-          { id: 'cap-002', name: '数据质量分析' },
-          { id: 'cap-003', name: '数据摘要生成' }
+        authorizedAgents: [
+          { agentId: 'agt-001', status: 'approved', grantedAt: '2026-07-15 10:30:00' },
+          { agentId: 'agt-002', status: 'approved', grantedAt: '2026-07-15 10:30:00' },
+          { agentId: 'agt-003', status: 'approved', grantedAt: '2026-07-15 10:30:00' }
         ]
       },
       {
@@ -108,9 +117,9 @@
         clientId: 'dps_' + generateRandomString(16),
         clientSecret: 'dps_' + generateRandomString(32),
         secretVisible: false,
-        authorizedCapabilities: [
-          { id: 'cap-001', name: '数据资源智能编目' },
-          { id: 'cap-004', name: '数据分类助手' }
+        authorizedAgents: [
+          { agentId: 'agt-001', status: 'approved', grantedAt: '2026-07-14 09:20:00' },
+          { agentId: 'agt-004', status: 'approved', grantedAt: '2026-07-14 09:20:00' }
         ]
       },
       {
@@ -125,7 +134,7 @@
         clientId: 'pdp_' + generateRandomString(16),
         clientSecret: 'pdp_' + generateRandomString(32),
         secretVisible: false,
-        authorizedCapabilities: []
+        authorizedAgents: []
       },
       {
         id: 'app-004',
@@ -139,8 +148,8 @@
         clientId: 'tds_' + generateRandomString(16),
         clientSecret: 'tds_' + generateRandomString(32),
         secretVisible: false,
-        authorizedCapabilities: [
-          { id: 'cap-002', name: '数据质量分析' }
+        authorizedAgents: [
+          { agentId: 'agt-002', status: 'approved', grantedAt: '2026-07-10 08:00:00' }
         ]
       },
       {
@@ -155,9 +164,9 @@
         clientId: 'dqp_' + generateRandomString(16),
         clientSecret: 'dqp_' + generateRandomString(32),
         secretVisible: false,
-        authorizedCapabilities: [
-          { id: 'cap-002', name: '数据质量分析' },
-          { id: 'cap-003', name: '数据摘要生成' }
+        authorizedAgents: [
+          { agentId: 'agt-002', status: 'approved', grantedAt: '2026-07-08 16:30:00' },
+          { agentId: 'agt-003', status: 'approved', grantedAt: '2026-07-08 16:30:00' }
         ]
       }
     ];
@@ -179,18 +188,16 @@
 
     // Load data from localStorage
     function loadData() {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        apps = JSON.parse(stored);
-      } else {
+      apps = ApplicationStore.list();
+      if (!apps.length) {
         apps = JSON.parse(JSON.stringify(MOCK_APPS));
-        saveData();
+        ApplicationStore.save(apps);
       }
     }
 
     // Save data to localStorage
     function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+      ApplicationStore.save(apps);
     }
 
     // Render table
@@ -377,6 +384,48 @@
       }, 3000);
     }
 
+    // 渲染待审核的能力(Agent)使用申请
+    function renderApplyList() {
+      const panel = document.getElementById('apply-panel');
+      const listEl = document.getElementById('apply-list');
+      const countEl = document.getElementById('apply-count');
+      const items = (typeof ApplyStore !== 'undefined') ? ApplyStore.list().filter(a => a.status === 'submitted') : [];
+      if (!panel) return;
+      panel.style.display = items.length ? 'block' : 'none';
+      if (countEl) countEl.textContent = items.length + ' 条待处理';
+      if (!items.length) return;
+      listEl.innerHTML = items.map(it => `
+        <div style="display:flex; gap: var(--space-3); align-items:center; padding: var(--space-2) 0; border-top:1px solid #FDE68A; flex-wrap:wrap;">
+          <div style="flex:1; min-width: 220px;">
+            <div><strong>${it.appName}</strong> 申请使用 <strong>${it.agentName}</strong>(${it.protocol})</div>
+            <div style="color: var(--color-text-secondary); font-size: var(--font-size-sm);">${it.useCase} · ${it.time}</div>
+          </div>
+          <div style="display:flex; gap: var(--space-2);">
+            <button class="admin-btn admin-btn-primary" onclick="handleApplyApprove('${it.id}')">通过并授权</button>
+            <button class="admin-btn admin-btn-secondary" onclick="handleApplyReject('${it.id}')">拒绝</button>
+          </div>
+        </div>`).join('');
+    }
+
+    // 通过申请: 自动创建/更新应用并授权对应 Agent(能力)
+    function handleApplyApprove(id) {
+      const item = ApplyStore.approve(id);
+      if (!item) { showToast('申请状态已变更或不存在', 'error'); return; }
+      showToast(`已为「${item.appName}」创建/更新应用并授权「${item.agentName}」`);
+      renderApplyList();
+      loadData();
+      renderTable();
+    }
+
+    // 拒绝申请
+    function handleApplyReject(id) {
+      const reason = prompt('拒绝原因(可留空)', '');
+      const item = ApplyStore.reject(id, reason || '');
+      if (!item) { showToast('申请状态已变更或不存在', 'error'); return; }
+      showToast('已拒绝该申请', 'success');
+      renderApplyList();
+    }
+
     // Event bindings
     document.getElementById('btn-search').addEventListener('click', handleSearch);
     document.getElementById('btn-reset').addEventListener('click', handleReset);
@@ -393,6 +442,12 @@
     // Init
     loadData();
     renderTable();
+    renderApplyList();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('acp-store-change', function () {
+        if (typeof ApplyStore !== 'undefined') renderApplyList();
+      });
+    }
   </script>
 </body>
 </html>

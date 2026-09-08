@@ -10,7 +10,8 @@ const AGENT_CATEGORIES = ['数据治理', '数据分析', '数据运营', '业�
 const AGENT_STATUS_META = {
   draft: { label: '草稿', cls: 'draft' },
   enabled: { label: '已启用', cls: 'enabled' },
-  published: { label: '已发布', cls: 'published' },
+  submitted: { label: '待审核', cls: 'warning' },
+  published: { label: '已上架', cls: 'published' },
   stopped: { label: '已停用', cls: 'stopped' }
 };
 
@@ -33,6 +34,7 @@ const RESOURCE_TYPE_META = {
 
 const AGENT_STORE_KEY = 'acp_agent_store';
 const AGENT_RECENT_KEY = 'acp_agent_recent';
+const AGENT_STORE_VERSION = 'v2';
 
 const AGENT_DEFAULT_SETTINGS = {
   temperature: 0.3,
@@ -491,7 +493,122 @@ function seedAgents() {
     }
   };
 
-  const seeds = [a1, a2, a3, a4, a5, a6];
+  const a7 = {
+    id: 'agt-007',
+    name: '智能问答助手',
+    roleName: '智能问答专员',
+    category: '通用助手',
+    description: '基于知识库与检索增强,提供政务数据领域的多轮问答与溯源引用。',
+    model: 'model-009',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.3 }),
+    skills: ['skl-004'],
+    tools: [],
+    knowledgeBases: ['kb-001', 'kb-003'],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 98600,
+    recent7d: 15200,
+    rating: 4.8,
+    reviews: 126,
+    createdAt: '2026-08-10 09:00',
+    updatedAt: '2026-09-03 09:20'
+  };
+
+  const a8 = {
+    id: 'agt-008',
+    name: '数据脱敏助手',
+    roleName: '数据安全脱敏专员',
+    category: '数据治理',
+    description: '自动识别姓名、证件号、手机号等敏感字段并输出可配置的脱敏结果。',
+    model: 'model-005',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.1 }),
+    skills: [],
+    tools: [],
+    knowledgeBases: ['kb-001'],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 45200,
+    recent7d: 6800,
+    rating: 4.6,
+    reviews: 63,
+    createdAt: '2026-08-12 10:00',
+    updatedAt: '2026-09-04 10:10'
+  };
+
+  const a9 = {
+    id: 'agt-009',
+    name: '报表生成助手',
+    roleName: '数据分析报表专员',
+    category: '数据分析',
+    description: '根据自然语言指标描述自动生成数据报表、图表与解读结论。',
+    model: 'model-005',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.4 }),
+    skills: [],
+    tools: [],
+    knowledgeBases: ['kb-004'],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 66800,
+    recent7d: 9800,
+    rating: 4.7,
+    reviews: 89,
+    createdAt: '2026-08-14 11:00',
+    updatedAt: '2026-09-05 11:15'
+  };
+
+  const a10 = {
+    id: 'agt-010',
+    name: '开发文档助手',
+    roleName: '开发文档生成专员',
+    category: '通用助手',
+    description: '根据接口与代码描述生成接口文档、字段说明与调用示例。',
+    model: 'model-001',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.3 }),
+    skills: [],
+    tools: [],
+    knowledgeBases: [],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 21300,
+    recent7d: 3200,
+    rating: 4.5,
+    reviews: 41,
+    createdAt: '2026-08-18 14:00',
+    updatedAt: '2026-09-06 14:30'
+  };
+
+  const a11 = {
+    id: 'agt-011',
+    name: '数据血缘分析助手',
+    roleName: '数据血缘分析专员',
+    category: '数据治理',
+    description: '追踪数据表与字段级血缘关系,输出链路视图与影响分析。',
+    model: 'model-009',
+    settings: Object.assign({}, AGENT_DEFAULT_SETTINGS, { temperature: 0.2 }),
+    skills: [],
+    tools: [],
+    knowledgeBases: [],
+    agents: [],
+    status: 'published',
+    version: 'v1.0',
+    creator: '林砚舟',
+    usageCount: 8200,
+    recent7d: 1100,
+    rating: 4.4,
+    reviews: 28,
+    createdAt: '2026-08-20 15:00',
+    updatedAt: '2026-09-06 15:20'
+  };
+
+  const seeds = [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11];
 
   /* 相互引用（Agent → Agent）的名称解析表 */
   const agentNameById = {};
@@ -514,11 +631,22 @@ function seedAgents() {
   });
   const pub = (agent, version, note, date) => {
     agent.versions.unshift({ version, note, state: 'published', createdAt: date, creator: agent.creator, snap: snap(agent) });
+    agent.publishInfo = { time: date, approver: '林砚舟', result: 'approved', note };
+    agent.calls = agent.usageCount || 0;
+    agent.rating = agent.rating || 4.5;
+    agent.reviews = agent.reviews || 0;
+    agent.protocols = agent.protocols || ['MCP', 'OpenAPI', 'SDK'];
+    agent.applyMode = agent.applyMode || 'approval';
   };
   pub(seeds[0], 'v1.0', '首次发布：上线数据资源编目岗位。', '2026-08-20 09:30');
   pub(seeds[2], 'v1.0', '首次发布：上线数据资产运营岗位。', '2026-08-26 14:00');
   pub(seeds[2], 'v1.1', '新增协同质量分析专员能力，优化运营周报输出。', '2026-09-02 16:20');
   pub(seeds[4], 'v1.0', '首次发布：上线目录审核岗位。', '2026-09-01 10:00');
+  pub(seeds[6], 'v1.0', '首次发布：上线智能问答岗位。', '2026-09-03 09:20');
+  pub(seeds[7], 'v1.0', '首次发布：上线数据脱敏岗位。', '2026-09-04 10:10');
+  pub(seeds[8], 'v1.0', '首次发布：上线报表生成岗位。', '2026-09-05 11:15');
+  pub(seeds[9], 'v1.0', '首次发布：上线开发文档岗位。', '2026-09-06 14:30');
+  pub(seeds[10], 'v1.0', '首次发布：上线血缘分析岗位。', '2026-09-06 15:20');
 
   return seeds;
 }
@@ -552,16 +680,29 @@ const AgentStore = {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.agents)) {
           this._state = parsed;
+          this.mergeSeedAgents();
           return parsed;
         }
       }
     } catch (e) {
       console.warn('Agent store 读取失败，使用初始化数据');
     }
-    const fresh = { agents: seedAgents() };
+    const fresh = { version: AGENT_STORE_VERSION, agents: seedAgents() };
     this._state = fresh;
     this.save();
     return fresh;
+  },
+
+  /* 旧版本数据迁移: 保留用户已建/已改的 Agent, 只补缺失的新种子(如市场 Mock 扩充) */
+  mergeSeedAgents() {
+    const state = this._state;
+    if (!state || !Array.isArray(state.agents)) return;
+    const have = new Set(state.agents.map(a => a.id));
+    const missing = seedAgents().filter(s => !have.has(s.id));
+    if (!missing.length) return;
+    state.agents = state.agents.concat(missing);
+    state.version = AGENT_STORE_VERSION;
+    this.save();
   },
 
   save() {
@@ -626,6 +767,10 @@ const AgentStore = {
       version: 'v1.0',
       creator: '林砚舟',
       usageCount: 0, recent7d: 0,
+      protocols: (src.protocols || ['MCP', 'OpenAPI', 'SDK']).slice(),
+      applyMode: src.applyMode || 'approval',
+      calls: 0, rating: src.rating || 0, reviews: 0,
+      publishInfo: null,
       versions: [],
       createdAt: fmtNow(), updatedAt: fmtNow()
     };
@@ -644,8 +789,8 @@ const AgentStore = {
     return maxMinor >= 0 ? 'v1.' + (maxMinor + 1) : 'v1.0';
   },
 
-  /* 发布 Agent：生成已发布版本快照 */
-  publish(row, note) {
+  /* 提交发布审核: draft/enabled/stopped -> submitted, 生成候选版本快照 */
+  submitForReview(row, note) {
     const now = fmtNow();
     const version = this.nextVersion(row);
     const rowSnap = {
@@ -657,11 +802,65 @@ const AgentStore = {
     };
     row.versions = row.versions || [];
     row.versions.unshift({
-      version, state: 'published', note: (note && note.trim()) || '发布智能岗位。',
+      version, state: 'submitted', note: (note && note.trim()) || '提交发布审核。',
       createdAt: now, creator: '林砚舟', snap: rowSnap
     });
     row.version = version;
+    row.status = 'submitted';
+    row.publishInfo = { time: now, result: 'submitted', note: (note && note.trim()) || '' };
+    row.updatedAt = now;
+    this.upsert(row);
+    return row;
+  },
+
+  /* 审核通过: submitted -> published, 上架市场 */
+  approveReview(row, approver) {
+    const now = fmtNow();
+    if (!row || row.status !== 'submitted') return null;
     row.status = 'published';
+    if (row.versions && row.versions[0]) row.versions[0].state = 'published';
+    row.publishInfo = Object.assign({}, row.publishInfo || {}, {
+      time: now, approver: approver || '林砚舟', result: 'approved'
+    });
+    row.updatedAt = now;
+    this.upsert(row);
+    return row;
+  },
+
+  /* 驳回: submitted -> draft */
+  rejectReview(row, reason) {
+    const now = fmtNow();
+    if (!row || row.status !== 'submitted') return null;
+    row.status = 'draft';
+    if (row.versions && row.versions[0]) row.versions[0].state = 'rejected';
+    row.publishInfo = Object.assign({}, row.publishInfo || {}, {
+      time: now, result: 'rejected', reason: reason || ''
+    });
+    row.updatedAt = now;
+    this.upsert(row);
+    return row;
+  },
+
+  /* 已上架 Agent 发布新版本: 保持 published, 直接生成新版本快照 */
+  publishNewVersion(row, note) {
+    const now = fmtNow();
+    const version = this.nextVersion(row);
+    const rowSnap = {
+      name: row.name, roleName: row.roleName, category: row.category, description: row.description,
+      instructionsHtml: row.instructionsHtml, instructions: row.instructions,
+      skills: (row.skills || []).slice(), tools: (row.tools || []).map(t => ({ ...t })),
+      knowledgeBases: (row.knowledgeBases || []).slice(), agents: (row.agents || []).slice(),
+      model: row.model, settings: Object.assign({}, row.settings)
+    };
+    row.versions = row.versions || [];
+    row.versions.unshift({
+      version, state: 'published', note: (note && note.trim()) || '发布新版本。',
+      createdAt: now, creator: '林砚舟', snap: rowSnap
+    });
+    row.version = version;
+    row.publishInfo = Object.assign({}, row.publishInfo || {}, {
+      time: now, approver: '林砚舟', result: 'approved', note: (note && note.trim()) || ''
+    });
     row.updatedAt = now;
     this.upsert(row);
     return row;

@@ -103,6 +103,12 @@ const AgentCreate = {
       creator: '林砚舟',
       usageCount: 0,
       recent7d: 0,
+      protocols: ['MCP', 'OpenAPI', 'SDK'],
+      applyMode: 'approval',
+      calls: 0,
+      rating: 0,
+      reviews: 0,
+      publishInfo: null,
       versions: [],
       createdAt: now,
       updatedAt: now
